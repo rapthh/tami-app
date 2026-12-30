@@ -1,0 +1,48 @@
+import Link from "next/link";
+
+type Props = {
+  title?: string;
+  /** href atau onClick membuat seluruh card bisa ditekan. */
+  href?: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  padding?: "p-0" | "p-4" | "p-8";
+  className?: string;
+  children: React.ReactNode;
+};
+
+export function Card({ title, href, onClick, disabled, padding = "p-4", className = "", children }: Props) {
+  const interactive = !disabled && (href || onClick);
+  const classes = `flex flex-col gap-2 rounded-card border border-line/40 bg-surface shadow-card ${padding} ${
+    interactive
+      ? "cursor-pointer transition-[background-color,border-color,scale] duration-(--dur-press) ease-out hover:border-primary active:scale-[0.98] active:bg-bg"
+      : ""
+  } ${disabled ? "opacity-45" : ""} ${className}`;
+  const content = (
+    <>
+      {title && <h3 className="font-display text-base font-semibold">{title}</h3>}
+      {children}
+    </>
+  );
+
+  if (interactive && href) {
+    return (
+      <Link href={href} className={classes}>
+        {content}
+      </Link>
+    );
+  }
+  if (interactive) {
+    return (
+      // text-left hanya untuk <button>, yang bawaannya rata tengah.
+      <button type="button" onClick={onClick} className={`${classes} text-left`}>
+        {content}
+      </button>
+    );
+  }
+  return (
+    <div aria-disabled={disabled || undefined} className={classes}>
+      {content}
+    </div>
+  );
+}

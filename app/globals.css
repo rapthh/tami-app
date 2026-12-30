@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* Nilai dari DESIGN.md. Nilai baru ditulis di sana dulu. */
+@theme {
+  --color-*: initial;
+  --color-white: #FFFFFF;
+  --color-transparent: transparent;
+  --color-bg: #F8F7FC;          /* latar halaman */
+  --color-surface: #FFFFFF;     /* card, sidebar */
+  --color-lavender: #E9E3F5;    /* yang dipilih */
+  --color-blue: #D9E4F2;        /* biru muda */
+  --color-line: #A9B8D0;        /* garis hiasan saja */
+  --color-control: #7884A3;     /* garis input dan kontrol */
+  --color-primary: #646C91;     /* tombol, aktif, fokus */
+  --color-ink: #2F3350;         /* teks utama */
+  --color-muted: #545A7E;       /* teks pendukung */
+  --color-income: #3F7D5C;
+  --color-warning: #9A6700;
+  --color-expense: #B4443C;     /* juga bahaya */
+  --color-income-strong: #346B4E;   /* di atas lavender atau blue */
+  --color-warning-strong: #855900;  /* di atas lavender atau blue */
+  --color-expense-strong: #A03B34;  /* di atas lavender/blue, dan tekan destructive */
+  --color-header-end: #6B7398;
+
+  --radius-*: initial;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  /* pil: rounded-full */
+
+  --shadow-*: initial;
+  --shadow-card: 0 12px 36px -8px rgb(100 108 145 / 0.16);
+  --shadow-float: 0 16px 40px -10px rgb(100 108 145 / 0.24), inset 0 1px 1px rgb(255 255 255 / 0.95);
+
+  --font-display: var(--font-jakarta), sans-serif;
+  --font-sans: var(--font-instrument), sans-serif;
+
+  --text-*: initial;
+  --text-xs: 12px;   --text-xs--line-height: 16px;
+  --text-sm: 14px;   --text-sm--line-height: 20px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 18px;   --text-lg--line-height: 24px;
+  --text-xl: 22px;   --text-xl--line-height: 28px;
+  --text-2xl: 28px;  --text-2xl--line-height: 36px;
+
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --animate-denyut: denyut 1.2s ease-in-out infinite;
+  @keyframes denyut { 50% { opacity: 0.5; } }
+}
+
+:root {
+  color-scheme: light;
+  --dur-press: 120ms;
+  --dur-enter: 220ms;
+  --dur-exit: 150ms;
+}
+
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.on-header :focus-visible { outline-color: #FFFFFF; }
+header.on-header { background-image: linear-gradient(135deg, var(--color-primary), var(--color-header-end)); }
+
+a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* Halaman di belakang bottom sheet tidak ikut ter-scroll. */
+html:has(dialog:modal) { overflow: hidden; }
+
+/* Skeleton baru muncul kalau muat lebih dari 100ms. */
+.muat-tunda { animation: muncul 0s linear 100ms both; }
+@keyframes muncul { from { visibility: hidden; } to { visibility: visible; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* spinner tetap tampil, hanya diam. Teks "Memuat" tetap ada untuk pembaca layar. */
+}
