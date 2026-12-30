@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Logout } from "@/components/auth/logout";
+import { MenuRow } from "@/components/menu-row";
 import { PageBody, PageHeader } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Icon, type IconName } from "@/components/ui/icon";
+import type { IconName } from "@/components/ui/icon";
 
 export const metadata: Metadata = { title: "Lainnya" };
 
@@ -40,13 +42,7 @@ export default function Lainnya() {
                 <ul className="divide-y divide-lavender">
                   {group.rows.map(([title, description, icon]) => (
                     <li key={title} className="flex min-h-18 items-center gap-4 p-4">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lavender">
-                        <Icon name={icon} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold">{title}</p>
-                        <p className="text-xs font-medium text-muted">{description}</p>
-                      </div>
+                      <MenuRow icon={icon} title={title} description={description} />
                       <Badge>Segera hadir</Badge>
                     </li>
                   ))}
@@ -55,6 +51,7 @@ export default function Lainnya() {
             </section>
           ))}
         </div>
+        <Logout />
       </PageBody>
     </>
   );

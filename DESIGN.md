@@ -351,3 +351,171 @@ Semua baris belum bisa dibuka: elemen `li` biasa (bukan link atau tombol), tanpa
 - 320, 375, 768, 1024, 1280px: tidak ada scroll samping, tidak ada isi tertutup navbar.
 - Navbar: tap, geser ke tiap item, back browser, buka URL langsung, keyboard Tab, reduced motion.
 - Tidak ada nilai warna, radius, atau jarak di komponen selain token dan ukuran di dokumen ini.
+
+## 7. Layar akun
+
+Acuan: `all_design/stitch_tami_ui_ux_design_system/tami_masuk`, `tami_daftar`, `tami_lupa_password`. Susunan dan isinya diambil dari sana; bentuk, ukuran, dan warna ikut bagian 1 dan 2 (tanpa gelombang, lingkaran hiasan, ikon di dalam input, dan panah di tombol).
+
+### 7.1 Rute dan pengalihan
+
+| Rute | H1 | `<title>` |
+|---|---|---|
+| `/masuk` | Masuk | Masuk |
+| `/daftar` | Daftar | Daftar |
+| `/lupa-password` | Lupa password | Lupa password |
+| `/password-baru` | Buat password baru | Password baru |
+
+- Keempatnya di route group `app/(auth)/` dengan layout sendiri: **tanpa** navbar bawah, rail, dan sidebar.
+- Belum login lalu membuka rute di `(app)` (termasuk `/`): diarahkan ke `/masuk` sebelum halaman tampil, tanpa sekilas isi aplikasi. Tidak ada halaman Landing.
+- Sudah login lalu membuka `/masuk`, `/daftar`, atau `/lupa-password`: diarahkan ke `/`.
+- `/password-baru` dibuka dari link di email. Tanpa sesi yang sah, atau link membawa error: tampil keadaan "link kedaluwarsa" (7.8), bukan dialihkan.
+- Pindah sesudah masuk, daftar, dan keluar pakai `replace`, supaya tombol back tidak balik ke form.
+- Verifikasi email dimatikan sementara: daftar berhasil = langsung masuk. Tidak ada layar "cek email" sesudah daftar.
+
+### 7.2 Layout
+
+Mobile (375px), urut dari atas:
+
+1. Header: `header.on-header`, gradasi dan `rounded-b-sheet` seperti bagian 4. Isinya baris merek (logo 32 + "TAMI" `font-display text-lg font-bold`, `gap-2`), `gap-4`, lalu H1. Rata tengah.
+2. `main`: `p-4`, `gap-4`. Isi: satu Card, lalu baris tautan bawah (di luar card, rata tengah).
+
+- Kolom isi header dan `main`: `max-w-100` (400px), di tengah. Latar halaman `bg`, tinggi minimal `100dvh`, bawah ditambah `env(safe-area-inset-bottom)`.
+- 768px ke atas (tablet dan desktop): sama, satu kolom 400px di tengah; header selebar layar; Card jadi `p-8`. Tidak ada panel samping.
+- Halaman ikut ter-scroll. Saat keyboard HP muncul, field aktif dan tombol kirim harus bisa dicapai dengan scroll.
+- Logo: empat elips dari `code.html` acuan sebagai SVG inline 32px, warna `white`, `blue`, `lavender`, `white`, `aria-hidden`.
+
+Isi Card, urut: kalimat pengantar (`text-sm text-muted`), pesan form (hanya saat ada), field, tombol utama. Jarak antar blok `gap-4`.
+
+### 7.3 Komponen
+
+Card (statis), Input, Button primary `fullWidth`, Icon, EmptyState, Skeleton, BottomSheet. Tambahan hanya:
+
+- **Input password**: `Input` yang sama, plus tombol 44x44 di ujung kanan field (ikon `visibility` / `visibility_off`, `aria-label` "Tampilkan password" / "Sembunyikan password", `aria-pressed`). Field `pr-12`. Tombol tidak mencuri fokus dari field (`preventDefault` di `pointerdown`), supaya validasi blur tidak terpicu. Hover `bg-bg`, ditekan `bg-lavender scale(0.97)`, fokus outline ke dalam. Tiap field punya tombolnya sendiri.
+- **Pesan form** (`FormAlert`), untuk error yang bukan milik satu field: `flex gap-2 rounded-card bg-lavender p-4 text-sm text-ink`, ikon `error` 16 `text-expense-strong`, `role="alert"`, `tabindex="-1"`. Muncul di bawah kalimat pengantar, difokus dan digulir ke tampilan. Hilang saat form dikirim lagi.
+- **Tautan**: `Link` bergaya Button tertiary (tinggi 44, `text-sm font-semibold`). Yang berupa aksi utama di keadaan sukses/error bergaya Button primary.
+- Ikon baru: `check_circle`, `logout`, `mail`, `visibility`, `visibility_off`. Daftar `icon_names` jadi: `account_balance_wallet,apps,bar_chart,check_circle,close,error,event_repeat,flag,group,home,logout,mail,progress_activity,receipt_long,settings,upload_file,visibility,visibility_off,workspaces`.
+
+### 7.4 Perilaku form (semua layar akun)
+
+- `<form noValidate>`. Enter mengirim. Tombol kirim **tidak pernah** `disabled`.
+- Field yang belum pernah ditinggalkan tidak pernah ditandai error selagi diketik. Cek pertama saat blur; error hilang begitu isian sudah benar (perilaku `Input` sekarang).
+- Tekan kirim saat ada yang salah: semua field dicek, tiap field salah menampilkan pesannya (lewat prop `error`, yang juga harus hilang begitu isian benar), fokus ke field salah pertama. Tidak ada request ke server.
+- Saat mengirim: tombol `loading`, semua field `readOnly`, kirim kedua diabaikan.
+- Gagal dari server atau jaringan: semua isian tetap ada, `FormAlert` tampil, tombol kembali normal.
+- Field tidak difokus otomatis saat halaman dibuka (keyboard HP jangan langsung muncul).
+- Tidak ada placeholder nama atau email contoh. Placeholder hanya yang tertulis di tabel.
+
+| Field | Atribut | Cek | Pesan |
+|---|---|---|---|
+| Nama lengkap | `autoComplete="name"`, `autoCapitalize="words"` | kosong sesudah di-trim | Isi nama kamu dulu, ya. |
+| | | lebih dari 80 karakter | Kepanjangan, maksimal 80 karakter. |
+| Email | `type="email"`, `autoComplete="email"`, `autoCapitalize="none"`, `spellCheck={false}`, placeholder `nama@email.com` | kosong | Isi email kamu dulu, ya. |
+| | | bukan bentuk `x@y.z` (sesudah di-trim) | Tulis email lengkap, contoh nama@email.com. |
+| Password (Masuk) | `autoComplete="current-password"` | kosong | Isi password kamu dulu, ya. |
+| Password (Daftar, Password baru) | `autoComplete="new-password"`, hint "Minimal 8 karakter." | kosong | Bikin password dulu, ya. |
+| | | kurang dari 8 | Tambahin lagi, minimal 8 karakter. |
+| | | lebih dari 72 | Kepanjangan, maksimal 72 karakter. |
+| Konfirmasi password | `autoComplete="new-password"` | kosong | Ulangi password kamu, ya. |
+| | | beda dengan password | Belum sama dengan password di atas. |
+
+Kalau password diubah sesudah konfirmasi terisi, konfirmasi dicek ulang. Password tidak di-trim.
+
+Pesan form yang dipakai bersama:
+
+| Kejadian | Teks |
+|---|---|
+| Jaringan putus atau request tidak sampai | Nggak bisa nyambung. Cek internet kamu, lalu coba lagi. |
+| Terlalu banyak percobaan (`over_request_rate_limit`) | Kebanyakan nyoba. Tunggu beberapa menit, lalu coba lagi. |
+| Lainnya (tak dikenal) | Ada yang nggak beres di kami. Coba lagi sebentar lagi, ya. |
+
+Teks error mentah dari server tidak pernah ditampilkan.
+
+Loading halaman: form tampil langsung, tidak pakai Skeleton (kecuali `/password-baru`, 7.8). Keadaan kosong: form belum diisi, tidak ada tampilan khusus. Halaman gagal dibuka: `error.tsx` seperti 5.1.
+
+### 7.5 Masuk (`/masuk`)
+
+| Urut | Isi |
+|---|---|
+| Pengantar | Lanjut catat keuangan kamu. |
+| Field | Email; Password |
+| Tautan | "Lupa password?" rata kanan, tepat di bawah field password |
+| Tombol | **Masuk** |
+| Bawah | Belum punya akun? [Daftar] |
+
+- Email atau password salah (`invalid_credentials`), `FormAlert`: "Email atau password-nya belum cocok. Cek lagi, atau pakai Lupa password." Tidak menyebut mana yang salah; kedua field tidak diberi garis merah.
+- Sukses: tombol tetap loading sampai pindah ke `/`. Tanpa toast.
+
+### 7.6 Daftar (`/daftar`)
+
+| Urut | Isi |
+|---|---|
+| Pengantar | Bikin akun buat mulai catat keuangan kamu. |
+| Field | Nama lengkap; Email; Password; Konfirmasi password |
+| Tombol | **Daftar** |
+| Bawah | Sudah punya akun? [Masuk] |
+
+- Email sudah dipakai (`user_already_exists`), `FormAlert`: "Email ini udah terdaftar." diikuti tautan "Masuk aja" ke `/masuk` (email tidak ditaruh di URL).
+- Password ditolak server (`weak_password`): pesan di bawah field password "Password-nya gampang ditebak. Coba yang lain."
+- Sukses: tombol tetap loading sampai pindah ke `/`. Nama lengkap ikut tersimpan di akun.
+
+### 7.7 Lupa password (`/lupa-password`)
+
+| Urut | Isi |
+|---|---|
+| Pengantar | Tulis email akun kamu, nanti kami kirim link buat ganti password. |
+| Field | Email |
+| Tombol | **Kirim link** |
+| Bawah | [Balik ke Masuk] |
+
+- Sukses: Card form diganti EmptyState (ikon `mail`), fokus ke judulnya. Judul "Cek email kamu". Teks "Kalau {email} terdaftar, link ganti password sudah dikirim ke sana. Cek folder spam juga." Tombol secondary **Kirim ulang**. Tautan bawah tetap. Pesannya sama untuk email terdaftar atau tidak.
+- **Kirim ulang**: jeda 60 detik sejak kirim terakhir. Tombol tetap bisa ditekan; selama jeda labelnya "Kirim ulang (45 dtk)" dan ketukan tidak mengirim apa-apa. Pembaca layar tidak dibacakan tiap detik. Sesudah terkirim ulang, teks tambahan "Sudah dikirim lagi." (`role="status"`).
+- Batas kirim email (`over_email_send_rate_limit`): "Email belum bisa dikirim lagi. Tunggu dulu, paling lama sekitar satu jam, lalu coba lagi." Tampil sebagai `FormAlert` di form, atau di atas EmptyState kalau dari **Kirim ulang**.
+- Gagal kirim ulang karena jaringan: `FormAlert` yang sama seperti 7.4, di atas EmptyState.
+
+### 7.8 Buat password baru (`/password-baru`)
+
+| Urut | Isi |
+|---|---|
+| Pengantar | Bikin password baru buat akun kamu. |
+| Field | Password baru (aturan Password Daftar); Konfirmasi password |
+| Tombol | **Simpan password** |
+| Bawah | tidak ada |
+
+- Selagi link diperiksa: Card berisi Skeleton 2 field + 1 tombol (tinggi 44).
+- Link kedaluwarsa, sudah dipakai, atau tidak sah: EmptyState varian error. Judul "Link-nya udah nggak berlaku". Teks "Minta link baru, lalu buka dari browser yang sama." Tombol primary **Minta link baru** ke `/lupa-password`. Tautan bawah "Balik ke Masuk" (kalau masih ada sesi: "Ke Beranda").
+- Sesi habis saat menyimpan: ganti ke keadaan yang sama.
+- Sama dengan password lama (`same_password`): pesan di bawah field "Pakai password yang beda dari sebelumnya." `weak_password`: seperti 7.6.
+- Sukses: Card diganti EmptyState (ikon `check_circle`), fokus ke judulnya. Judul "Password sudah diganti". Teks "Lain kali masuk pakai password yang baru." Tombol primary **Lanjut ke Beranda**.
+
+### 7.9 Keluar (di Lainnya)
+
+Melengkapi 5.3. Posisi: **paling bawah**, sesudah grup "Space dan preferensi", `gap-4`; di `lg` di bawah kedua kolom, selebar kolom konten. Tidak ada di navbar atau sidebar.
+
+Bentuk: Card `p-0` tanpa judul grup, satu baris `button` selebar card: tinggi minimal 72, `p-4 gap-4`, kotak ikon 40 `bg-lavender` berisi `logout`, judul "Keluar" `text-sm font-semibold`, keterangan "Keluar dari akun di perangkat ini" `text-xs text-muted`, rata kiri, tanpa chevron dan badge. Hover `bg-bg`, ditekan `bg-lavender`, fokus outline ke dalam.
+
+Konfirmasi: `BottomSheet`.
+
+| Bagian | Isi |
+|---|---|
+| Judul | Keluar dari TAMI? |
+| Body | Buat lihat catatan kamu lagi di perangkat ini, kamu perlu masuk ulang. |
+| Footer (menumpuk, `gap-2`) | Button destructive `fullWidth` **Ya, keluar**, lalu Button secondary `fullWidth` **Batal** |
+
+- Batal, tombol tutup, Escape, geser, atau ketuk latar: sheet tutup, fokus balik ke baris Keluar.
+- **Ya, keluar**: loading; selama itu sheet tidak bisa ditutup dan Batal diabaikan. Hanya sesi di perangkat ini yang diakhiri (`scope: "local"`).
+- Sukses: pindah ke `/masuk`.
+- Gagal: sheet tetap terbuka, `FormAlert` di body: "Belum berhasil keluar. Cek internet kamu, lalu coba lagi."
+
+### 7.10 Sentuhan dan akses
+
+| Elemen | Tekan | Geser | Fokus |
+|---|---|---|---|
+| Input | 2.2 | scroll halaman biasa | 2.2 |
+| Button, tautan | 2.1 | tidak ada | outline global; di header putih |
+| Tombol lihat password | 7.3 | tidak ada | outline ke dalam |
+| Baris Keluar | 7.9 | scroll halaman biasa | outline ke dalam |
+| Sheet Keluar | 2.4 | 2.4 | 2.4 |
+
+Urutan Tab mengikuti urutan visual: field, tombol lihat password milik field itu, "Lupa password?", tombol kirim, tautan bawah.
+
+Cek tambahan: empat rute di 320, 375, 768, 1280px; keyboard HP terbuka; kirim form kosong; mode offline; link reset lama; tombol back sesudah masuk dan keluar.

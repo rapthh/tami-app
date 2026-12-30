@@ -86,6 +86,7 @@ export function Demo() {
           <Input label="Nama contoh" placeholder="Contoh: catatan" hint="Kosongkan lalu pindah untuk lihat error." validate={required} />
           <Input label="Isian salah" defaultValue="abc" error="Format belum sesuai." />
           <Input label="Isian nonaktif" defaultValue="Tidak bisa diubah" disabled />
+          <Input label="Isian password" type="password" autoComplete="off" />
           <Input label="Isian hanya baca" defaultValue="Sedang disimpan" readOnly />
         </Section>
 

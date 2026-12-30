@@ -1,27 +1,28 @@
+import Link from "next/link";
 import { Icon, type IconName } from "./icon";
 
 const VARIANTS = {
-  primary: "bg-primary text-white px-6 enabled:hover:bg-muted enabled:active:bg-ink",
-  secondary: "bg-lavender text-ink px-6 enabled:hover:bg-blue enabled:active:bg-blue",
+  primary: "bg-primary text-white px-6 not-disabled:hover:bg-muted not-disabled:active:bg-ink",
+  secondary: "bg-lavender text-ink px-6 not-disabled:hover:bg-blue not-disabled:active:bg-blue",
   tertiary:
-    "bg-transparent text-primary px-4 enabled:hover:bg-lavender enabled:hover:text-ink enabled:active:bg-lavender enabled:active:text-ink",
-  destructive: "bg-expense text-white px-6 enabled:hover:bg-expense-strong enabled:active:bg-expense-strong",
+    "bg-transparent text-primary px-4 not-disabled:hover:bg-lavender not-disabled:hover:text-ink not-disabled:active:bg-lavender not-disabled:active:text-ink",
+  destructive: "bg-expense text-white px-6 not-disabled:hover:bg-expense-strong not-disabled:active:bg-expense-strong",
 };
 
-type Props = React.ComponentProps<"button"> & {
-  variant?: keyof typeof VARIANTS;
-  icon?: IconName;
-  loading?: boolean;
-  fullWidth?: boolean;
-};
+type Look = { variant?: keyof typeof VARIANTS; fullWidth?: boolean; className?: string };
+
+const look = ({ variant = "primary", fullWidth, className = "" }: Look) =>
+  `relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[background-color,color,scale] duration-(--dur-press) ease-out not-disabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${VARIANTS[variant]} ${fullWidth ? "w-full" : ""} ${className}`;
+
+type Props = React.ComponentProps<"button"> & Look & { icon?: IconName; loading?: boolean };
 
 export function Button({
-  variant = "primary",
+  variant,
   icon,
   loading = false,
-  fullWidth = false,
+  fullWidth,
   type = "button",
-  className = "",
+  className,
   children,
   onClick,
   ...props
@@ -39,11 +40,21 @@ export function Button({
       aria-busy={loading || undefined}
       // preventDefault juga menahan submit form selama loading.
       onClick={loading ? (event) => event.preventDefault() : onClick}
-      className={`relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[background-color,color,scale] duration-(--dur-press) ease-out enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${VARIANTS[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={look({ variant, fullWidth, className })}
     >
       {icon && (loading ? spinner : <Icon name={icon} size={16} />)}
       <span className={loading && !icon ? "opacity-0" : undefined}>{children}</span>
       {loading && !icon && <span className="absolute inset-0 flex items-center justify-center">{spinner}</span>}
     </button>
   );
+}
+
+/** Tautan yang tampil seperti tombol. */
+export function ButtonLink({
+  variant = "tertiary",
+  fullWidth,
+  className,
+  ...props
+}: React.ComponentProps<typeof Link> & Look) {
+  return <Link {...props} className={look({ variant, fullWidth, className })} />;
 }
