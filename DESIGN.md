@@ -2,7 +2,7 @@
 
 Sumber nilai tunggal untuk warna, ukuran, radius, dan komponen. Kalau butuh nilai yang belum ada di sini, tambahkan di sini dulu, jangan di komponen.
 
-Cakupan sekarang: token, komponen dasar, navbar, sidebar, layar akun, lima menu, akun uang (bagian 10), dan transaksi, transfer, kategori (bagian 11). Belum ada Scan.
+Cakupan sekarang: token, komponen dasar, navbar, sidebar, layar akun, lima menu, akun uang (bagian 10), transaksi, transfer, kategori (bagian 11), dan profil (bagian 12). Belum ada Scan.
 
 Acuan gambar: `all_design/stitch_tami_ui_ux_design_system/<layar>/screen.png` (disebut di tiap layar). Kalau gambar dan dokumen ini berbeda, dokumen ini yang dipakai.
 
@@ -265,12 +265,13 @@ Tanpa blur dan bayangan. Wordmark: teks "TAMI" `font-display font-bold`, `text-l
 
 ### 2.8 Avatar
 
-Lingkaran berisi inisial user yang sedang login. Bukan tombol (halaman profil belum ada): tanpa hover, tekan, fokus; `aria-hidden`, karena namanya sudah tertulis di Beranda dan Lainnya.
+Lingkaran berisi inisial user yang sedang login. Bukan tombol: tanpa hover, tekan, fokus; `aria-hidden`, karena namanya sudah tertulis di Beranda, Lainnya, dan Profil. Pintu ke Profil adalah Card akun di Lainnya (5.3).
 
 | Tempat | Ukuran | Tampilan |
 |---|---|---|
 | Header lima menu | 40 | `bg-ink/25 border border-white/35 text-white text-xs font-semibold` |
 | Card akun di Lainnya | 56 | `bg-primary text-white font-display text-lg font-semibold` |
+| Header Profil (12.2) | 56 | warna dan garis seperti header lima menu, huruf seperti Card akun |
 
 Data dari sesi (`getClaims`): `user_metadata.full_name` dan `email`. Inisial huruf besar: huruf pertama kata pertama dan kata terakhir; satu kata = dua huruf pertamanya; tanpa nama = huruf pertama email.
 
@@ -381,9 +382,9 @@ Header `relative isolate overflow-x-clip on-header text-white`. Isinya di atas s
 | jarak | 8 | |
 | 2 | 48 | kiri H1 (`min-w-0 truncate`); kanan chip bulan, hanya di Beranda dan Transaksi (`shrink-0`) |
 | jarak | 8 (Beranda 16) | |
-| 3 | 64 (Beranda 240) | angka utama, atau lingkaran saldo di Beranda (5.2) |
+| 3 | 64 (Beranda 240) | angka utama, lingkaran saldo di Beranda (5.2), atau identitas di Profil (12.2) |
 
-- Tinggi header tetap, ditambah `env(safe-area-inset-top)`: **220** untuk Transaksi, Jadwal, Goals, Lainnya, My Wallet, Kategori; **420** untuk Beranda.
+- Tinggi header tetap, ditambah `env(safe-area-inset-top)`: **220** untuk Transaksi, Jadwal, Goals, Lainnya, My Wallet, Kategori, Profil; **420** untuk Beranda.
 - Baris 1 dan 2 menempati posisi yang sama persis di lima menu.
 - Angka utama, rata tengah: label `text-sm font-medium`, lalu angka (1.2).
 - Chip bulan: `rounded-full bg-ink/25 border border-white/25 px-2 py-1 gap-1 text-xs font-medium`, ikon `calendar_today` 16, bulan berjalan ("Desember 2026", `id-ID`, zona `Asia/Jakarta`); di Transaksi: bulan yang sedang dipilih (11.2). Keterangan, bukan tombol: tanpa panah, hover, tekan, atau fokus.
@@ -404,7 +405,7 @@ Pola halaman: Beranda = dashboard, Transaksi, Jadwal, Goals = list, Lainnya = me
 
 | Keadaan | Isi |
 |---|---|
-| Loading (`loading.tsx`) | header asli tetap (judul menu, bukan Skeleton), isi: Skeleton 88 lalu Skeleton 224. Lainnya: Skeleton 88 (card akun) lalu 6 baris Skeleton 72. Aturan tampil di 8.6 |
+| Loading (`loading.tsx`) | header asli tetap (judul menu, bukan Skeleton), isi: Skeleton 88 lalu Skeleton 224. Lainnya: Skeleton 96 (card akun), 288, lalu 144 (dua grup). Aturan tampil di 8.6 |
 | Error (`error.tsx`) | Empty state varian error. Judul "Halaman gagal dibuka". Teks "Cek koneksi kamu, lalu coba lagi." Tombol primary "Coba lagi" memanggil `retry()` (isi diambil ulang dari server; `reset()` hanya menggambar ulang), loading sampai selesai |
 | Sukses | halaman di bawah ini tampil; belum ada aksi simpan, jadi tidak ada toast |
 
@@ -424,7 +425,7 @@ Lingkaran saldo 240x240, rata tengah:
 
 Isi, urut:
 
-1. **Empat card ringkas**, `grid grid-cols-2 gap-2` (kolom boleh menyusut, isi `min-w-0`). Tiap card = Card interaktif `href` (2.3), `p-4`, `gap-2`: baris atas lingkaran ikon 32 (ikon 16) di kiri dan `arrow_outward` 16 `text-muted` di kanan; label `text-sm text-muted`; nilai.
+1. **Empat card ringkas**, `flex flex-wrap gap-2`, tiap card `flex-1 basis-[calc(50%-4px)]`: normalnya dua per baris. Nominal tidak pernah dipotong atau turun baris (`whitespace-nowrap`), jadi card yang nominalnya tidak muat di setengah baris mengambil satu baris penuh. Card berikutnya mengisi baris sesudahnya, dan yang tersisa sendirian juga selebar penuh. Urutan tetap. Tiap card = Card interaktif `href` (2.3), `p-4`, `gap-2`: baris atas lingkaran ikon 32 (ikon 16) di kiri dan `arrow_outward` 16 `text-muted` di kanan; label `text-sm text-muted`; nilai.
 
    | Card | Tujuan | Ikon, lingkaran | Nilai |
    |---|---|---|---|
@@ -468,11 +469,11 @@ Header: H1 "Goals", angka utama "Dialokasikan ke goals" `Rp0`.
 
 Acuan: `tami_lainnya/screen.png`. Header: H1 "Lainnya", angka utama "Total saldo" `Rp0`.
 
-Urutan: Card akun, grup "Kelola keuangan", grup "Space dan preferensi", Keluar (7.9).
+Urutan: Card akun, grup "Kelola keuangan", grup "Space". Keluar ada di Profil (7.9).
 
-Card akun: `flex-row items-center gap-4`, Avatar 56, lalu nama `font-display text-lg font-semibold` dan email `text-sm text-muted`, keduanya `truncate` di wadah `min-w-0`. Tanpa nama: hanya email. Statis, tanpa chevron.
+Card akun: `flex-row items-center gap-4`, Avatar 56, lalu nama `font-display text-lg font-semibold` dan email `text-sm text-muted`, keduanya `truncate` di wadah `min-w-0 flex-1`, lalu "Nama, password, dan keluar" `text-xs text-muted`. Tanpa nama: baris nama tidak ada. Seluruh Card satu `Link` ke `/lainnya/profil` (Card interaktif 2.3), diawali teks `sr-only` "Profil:", dengan `chevron_right` 24 `text-muted` di kanan.
 
- Judul grup H2 `text-sm font-semibold text-muted`, `gap-2` ke daftarnya. Tiap grup satu Card `p-0` berisi baris yang dipisah garis `lavender`. Satu kolom di semua ukuran.
+Judul grup H2 `text-sm font-semibold text-muted`, `gap-2` ke daftarnya. Tiap grup satu Card `p-0` berisi baris yang dipisah garis `lavender`. Satu kolom di semua ukuran.
 
 Baris: tinggi minimal 72, `p-4 gap-4`; lingkaran ikon 40x40 (warna per baris: lavender, blue, line, lalu lavender lagi); judul `text-sm font-semibold` + keterangan `text-xs text-muted` (`min-w-0`); badge "Segera hadir" di kanan (`shrink-0`).
 
@@ -482,9 +483,10 @@ Baris: tinggi minimal 72, `p-4 gap-4`; lingkaran ikon 40x40 (warna per baris: la
 | Kelola keuangan | Kategori | Kelompok uang masuk dan keluar | `category` |
 | Kelola keuangan | Analytics | Cek arus kas dan kategori | `bar_chart` |
 | Kelola keuangan | Import | Masukin file mutasi | `upload_file` |
-| Space dan preferensi | My Spaces | Pindah atau bikin space baru | `workspaces` |
-| Space dan preferensi | Members | Atur akses pasangan atau grup | `group` |
-| Space dan preferensi | Settings | Atur akun dan tampilan | `settings` |
+| Space | My Spaces | Pindah atau bikin space baru | `workspaces` |
+| Space | Members | Atur akses pasangan atau grup | `group` |
+
+Baris Settings tidak ditampilkan: urusan akunnya sudah di Profil, sisanya belum ada.
 
 Baris My Wallet dan Kategori sudah bisa dibuka: `Link` ke `/lainnya/wallet` dan `/lainnya/kategori` dengan chevron `chevron_right` 24 `text-muted`, tanpa badge. Baris lain belum bisa dibuka: elemen `li` biasa (bukan link atau tombol), tanpa chevron, tanpa hover, tekan, atau fokus. Teks tetap warna penuh supaya terbaca. Saat fiturnya jadi: baris jadi `Link`, badge diganti chevron, hover `bg-bg`, ditekan `bg-lavender`, fokus outline ke dalam (`-outline-offset-2`).
 
@@ -635,9 +637,9 @@ Loading halaman: form tampil langsung, tidak pakai Skeleton (kecuali `/password-
 - Sama dengan password lama (`same_password`): pesan di bawah field "Pakai password yang beda dari sebelumnya." `weak_password`: seperti 7.6.
 - Sukses: Card diganti EmptyState (ikon `check_circle`), fokus ke judulnya. Judul "Password sudah diganti". Teks "Lain kali masuk pakai password yang baru." Tombol primary **Lanjut ke Beranda**.
 
-### 7.9 Keluar (di Lainnya)
+### 7.9 Keluar (di Profil)
 
-Melengkapi 5.3. Posisi: **paling bawah**, sesudah grup "Space dan preferensi", jarak 16, selebar kolom konten. Tidak ada di navbar atau sidebar.
+Posisi: **paling bawah** di halaman Profil (12.2), jarak 16, selebar kolom konten. Hanya di sana; tidak ada di Lainnya, navbar, atau sidebar.
 
 Bentuk: Card `p-0` tanpa judul grup, satu baris `button` selebar card: tinggi minimal 72, `p-4 gap-4`, kotak ikon 40 `bg-lavender` berisi `logout`, judul "Keluar" `text-sm font-semibold`, keterangan "Keluar dari akun di perangkat ini" `text-xs text-muted`, rata kiri, tanpa chevron dan badge. Hover `bg-bg`, ditekan `bg-lavender`, fokus outline ke dalam.
 
@@ -661,7 +663,7 @@ Konfirmasi: `BottomSheet`.
 | Body | Sesi di perangkat ini sudah dihapus. Server belum sempat dikasih tahu karena koneksinya bermasalah. |
 | Footer | Button primary `fullWidth` **Ke halaman Masuk** (tidak ada Batal) |
 
-  - Fokus pindah ke judul. Tombol tutup, Escape, geser, dan ketuk latar menjalankan hal yang sama dengan **Ke halaman Masuk**; tidak pernah kembali ke Lainnya seolah masih login.
+  - Fokus pindah ke judul. Tombol tutup, Escape, geser, dan ketuk latar menjalankan hal yang sama dengan **Ke halaman Masuk**; tidak pernah kembali ke Profil seolah masih login.
   - **Ke halaman Masuk**: kalau `navigator.onLine` false, tetap di sheet dan tampilkan `FormAlert` "Internet masih putus. Sambungin dulu, lalu coba lagi." Selain itu `location.replace("/masuk")`, tombol loading.
 - Sesi lokal **masih ada**: sheet tetap terbuka, `FormAlert` di body: "Belum berhasil keluar. Cek internet kamu, lalu coba lagi."
 
@@ -714,7 +716,7 @@ Bandingkan posisi rute lama dan baru di daftar. Naik = **maju** (isi masuk dari 
 
 | Kelompok | Urutan |
 |---|---|
-| Lima menu | Transaksi, Jadwal, Beranda, Goals, Lainnya, My Wallet (`/lainnya/wallet`), Kategori (`/lainnya/kategori`) |
+| Lima menu | Transaksi, Jadwal, Beranda, Goals, Lainnya, My Wallet (`/lainnya/wallet`), Kategori (`/lainnya/kategori`), Profil (`/lainnya/profil`) |
 | Akun | Masuk, Daftar, Lupa password, Password baru |
 
 - Back dan forward browser memakai aturan yang sama, jadi back otomatis berlawanan dengan perpindahan sebelumnya. `replace` juga sama.
@@ -1220,3 +1222,121 @@ Tablet dan desktop: kolom 448 yang sama, sheet jadi dialog 480 (2.4).
 | 28 | Reduced motion | Sheet dan pindah halaman berganti seketika |
 | 29 | Regresi | Bagian 9 dan 10.9 tetap lulus |
 | 30 | Warna akun di form | Lingkaran di field Akun, Dari akun, dan Ke akun langsung ikut warna dan ikon jenis saat pilihan diganti; pilihan terkelompok per jenis |
+
+## 12. Profil dan menu Lainnya
+
+Acuan: `tami_profil`, `tami_lainnya`. Tidak dipakai dari acuan: ganti email, Tema, lonceng, pemilih space, chip "Akun Aktif", dan tombol Keluar merah (pakai baris 7.9).
+
+Tidak ada komponen baru. Perilaku form mengikuti 7.4, ikon field 7.3.
+
+### 12.1 Menu Lainnya
+
+Isi dan urutan di 5.3. Yang berubah: Card akun membuka Profil, Settings hilang, grup kedua bernama "Space", Keluar pindah ke Profil. Yang belum jadi (Analytics, Import, My Spaces, Members) tetap berbadge "Segera hadir" dan tidak bisa ditekan.
+
+### 12.2 Halaman Profil (`/lainnya/profil`)
+
+H1 dan `<title>` "Profil". Header 220 dengan tombol kembali (10.1); Lainnya tetap aktif di navigasi.
+
+Baris 3 header, rata kiri, `gap-4`, tengah vertikal: Avatar 56 (2.8), lalu nama `font-display text-lg font-semibold` dan email `text-sm`, keduanya putih dan `truncate` di wadah `min-w-0`. Tanpa nama: hanya email.
+
+Isi, jarak antar blok 16:
+
+1. **Card Info akun** (12.3)
+2. **Card Password** (12.4)
+3. **Keluar** (7.9)
+
+Kedua Card: `p-4 gap-4`, diawali lingkaran ikon 40 (`ink`) + H2 `font-display text-lg font-semibold`, `gap-2`. Info akun: `person`, blue. Password: `lock`, lavender. Keduanya `<form>` terpisah: mengirim yang satu tidak mengubah isian yang lain. Tombol `fullWidth`.
+
+### 12.3 Ubah nama
+
+| Urut | Isi |
+|---|---|
+| 1 | Input "Nama lengkap", isi awal nama sekarang (kosong kalau belum ada). Atribut, cek, dan pesan sama dengan Daftar (7.4) |
+| 2 | Email, teks biasa, bukan Input: label "Email" `text-sm font-semibold`, alamat lengkap `text-base wrap-anywhere`, lalu "Dipakai buat masuk. Belum bisa diganti." `text-xs text-muted` |
+| 3 | Button primary **Simpan nama** |
+
+- Nama disimpan sesudah di-trim, di `user_metadata.full_name` (tempat yang sama dengan Daftar).
+- Tidak ada yang berubah: tidak ada request, tampil "Namanya masih sama."
+- Sukses: "Nama sudah disimpan.", field berisi nama yang sudah di-trim, dan semua tempat di 12.5 sudah memakai nama baru.
+- **Token perlu diperbarui.** Header membaca nama dari token sesi (`getClaims`), dan token lama masih berisi nama lama. Sesudah `updateUser` berhasil: `refreshSession`, lalu `router.refresh()`. Kalau hanya langkah pembaruan ini yang gagal, nama **sudah** tersimpan, jadi jangan bilang gagal: "Nama sudah disimpan. Di layar lain mungkin baru ikut sebentar lagi."
+
+### 12.4 Ganti password
+
+| Urut | Isi |
+|---|---|
+| 1 | "Password sekarang", `autoComplete="current-password"` |
+| 2 | Tautan "Lupa password?" rata kanan, tepat di bawahnya, ke `/lupa-password` |
+| 3 | "Password baru", aturan Password Daftar (7.4) |
+| 4 | "Konfirmasi password" (7.4) |
+| 5 | Button secondary **Ganti password** |
+
+Sertakan input `autoComplete="username"` tersembunyi berisi email (`readOnly`, `tabIndex={-1}`, `aria-hidden`) supaya pengelola password memperbarui akun yang benar.
+
+| Kejadian | Tampilan |
+|---|---|
+| Password sekarang kosong | di bawah field: "Isi password kamu dulu, ya." |
+| Password sekarang salah | di bawah field: "Belum cocok. Cek lagi, atau pakai Lupa password." Password **tidak** diganti |
+| Baru sama dengan lama, atau gampang ditebak | di bawah Password baru, teks 7.8 dan 7.6 |
+| Sukses | "Password sudah diganti." Ketiga field kosong dan kembali tersembunyi, tetap login di perangkat ini |
+
+Password sekarang **wajib benar-benar diperiksa server** sebelum diganti. Jangan hanya mengandalkan `current_password` di `updateUser`: menurut tipe di `auth-js`, itu untuk proyek yang setelannya mewajibkannya. Cara yang tidak bergantung setelan: `signInWithPassword` dengan email sesi, lalu `updateUser`.
+
+### 12.5 Pemakaian nama
+
+| Tempat | Isi | Tanpa nama |
+|---|---|---|
+| Sapaan Beranda (5.2) | "Hai, {kata pertama}!" | "Hai!" |
+| Avatar di header, Card akun, Profil | inisial (2.8) | huruf pertama email |
+| Card akun di Lainnya, header Profil | nama lengkap, `truncate` | hanya email |
+
+Sumbernya satu: `sessionUser`. Sesudah disimpan, semua ikut berubah tanpa muat ulang. Perangkat lain ikut saat token sesinya diperbarui.
+
+### 12.6 Keadaan
+
+| Keadaan | Tampilan |
+|---|---|
+| Loading halaman | `loading.tsx` sendiri: Skeleton 320, lalu 480 (8.6). Header tetap |
+| Gagal dibuka | `error.tsx` (5.1). Tanpa sesi: ke `/masuk` (7.1) |
+| Kosong | Tanpa nama: field kosong, tidak ditandai error sebelum disentuh |
+| Menyimpan | Tombol form itu `loading`, fieldnya `readOnly`, kirim kedua diabaikan |
+| Sukses | Pesan di bawah tombol, `role="status"`: ikon `check_circle` 16 `income`, teks `text-sm text-ink`, `gap-2`. Hilang saat form itu diketik atau dikirim lagi, atau halaman ditinggalkan. Fokus tetap di tombol. Pesan "Namanya masih sama." tanpa ikon |
+| Gagal | `FormAlert` di bawah judul Card yang bersangkutan, teks 7.4 (jaringan, kebanyakan nyoba, lainnya). Semua isian tetap ada, tombol normal lagi |
+| Sesi habis saat menyimpan | `FormAlert` "Sesi kamu udah habis. Masuk lagi dulu, ya." dan tautan **Masuk lagi** (gaya "Masuk aja" di 7.6). Tautan ini menghapus sesi di perangkat dulu, baru ke `/masuk`; kalau tidak, `/masuk` bisa melempar balik ke Beranda. Jangan pakai teks "Link-nya udah nggak berlaku" |
+
+Meninggalkan halaman saat ada isian: isian hilang tanpa bertanya.
+
+### 12.7 Sentuhan
+
+| Elemen | Tekan | Geser | Fokus |
+|---|---|---|---|
+| Card akun di Lainnya | 2.3, lalu geser maju ke Profil | scroll halaman | outline global |
+| Tombol kembali | 10.1 | tidak ada | outline putih |
+| Field, tombol lihat password | 2.2, 7.3 | scroll halaman | 2.2, 7.3 |
+| Tombol, "Lupa password?" | 2.1 | tidak ada | outline global |
+| Identitas di header, email | tidak bereaksi (teks email bisa diseleksi) | scroll halaman | tidak bisa difokus |
+| Baris dan sheet Keluar | 7.9 | 7.10 | 7.10 |
+
+Tablet dan desktop: kolom 448 yang sama, tanpa susunan khusus.
+
+### 12.8 Daftar cek QC
+
+375x812 kecuali disebut lain, pakai akun tes.
+
+| # | Cek | Lulus kalau |
+|---|---|---|
+| 1 | Menu Lainnya | Isi dan urutan sesuai 5.3; Card akun, My Wallet, dan Kategori bisa dibuka; empat baris "Segera hadir" tidak bisa difokus atau ditekan; tidak ada Settings dan Keluar |
+| 2 | Navigasi | Lainnya aktif di `/lainnya/profil`; tombol kembali, menu Lainnya, dan back browser benar; masuk geser maju, keluar mundur |
+| 3 | Ubah nama | Sapaan, semua avatar, Card akun, dan header Profil berubah tanpa muat ulang; tetap sama sesudah muat ulang serta keluar lalu masuk lagi |
+| 4 | Batas nama | Kosong dan spasi saja ditolak; 80 karakter diterima, 81 ditolak; spasi di ujung dibuang; nama sama tidak mengirim request |
+| 5 | Tanpa nama | Akun tanpa nama: "Hai!", inisial dari email, tidak ada baris kosong; bisa mengisi nama |
+| 6 | Ganti password | Password lama ditolak dan yang baru diterima saat masuk; tetap login sesudah mengganti; field kosong lagi |
+| 7 | Password sekarang salah | Pesan di field yang benar, dan password lama masih bisa dipakai masuk |
+| 8 | Batas password | Pesan 7.4 pada 7 dan 8 karakter, 72 dan 73 byte, konfirmasi beda, dan sama dengan yang lama |
+| 9 | Gagal | Offline: `FormAlert` di Card yang benar, isian utuh, coba lagi berhasil; tekan berkali-kali hanya mengirim satu. Sesi dicabut: "Masuk lagi" sampai di `/masuk` |
+| 10 | Dua form | Menyimpan nama tidak menghapus isian password, dan sebaliknya; Enter mengirim form tempat kursor berada |
+| 11 | Keluar | Semua keadaan 7.9 jalan dari Profil |
+| 12 | Lebar | 320, 375, 768, 1024, 1280 dengan nama 80 karakter dan email panjang: tidak ada scroll samping; email di Card Info akun tampil lengkap; teks kecil di header tidak menyentuh lingkaran hiasan |
+| 13 | Keyboard | Urutan Tab sesuai urutan visual, fokus selalu terlihat; di 375x667 dengan keyboard HP terbuka, field dan tombol bisa dicapai |
+| 14 | Card ringkas Beranda | Nominal pendek: dua per baris. 99.999.999.999 di 320 dan 375: utuh, card melebar bila tidak muat, tanpa scroll samping |
+| 15 | Rahasia | Password tidak muncul di URL, log, atau pesan; tidak ada teks error mentah dari server |
+| 16 | Regresi | Bagian 9, 10.9, dan 11.9 tetap lulus; reduced motion berganti seketika |

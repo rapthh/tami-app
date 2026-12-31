@@ -21,6 +21,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const header = {
     initials: initials(user.name, user.email),
+    name: user.name,
+    email: user.email,
     firstName: firstName(user.name),
     month: new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date()),
     total,

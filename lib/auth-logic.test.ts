@@ -2,6 +2,7 @@ import { createChunks, stringToBase64URL } from "@supabase/ssr";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  changePassword,
   checkConfirmation,
   checkCurrentPassword,
   checkEmail,
@@ -9,12 +10,13 @@ import {
   checkNewPassword,
   explainError,
   redirectFor,
+  saveName,
   sessionOwner,
   sessionRemoved,
 } from "./auth-logic.ts";
 
 test("belum login: semua halaman selain layar akun dialihkan ke /masuk", () => {
-  for (const path of ["/", "/transaksi", "/jadwal", "/goals", "/lainnya", "/komponen", "/rute-baru", "/masuk/lain", "/masukan", "//evil.com"]) {
+  for (const path of ["/", "/transaksi", "/jadwal", "/goals", "/lainnya", "/lainnya/profil", "/komponen", "/rute-baru", "/masuk/lain", "/masukan", "//evil.com"]) {
     assert.equal(redirectFor(path, false), "/masuk", path);
   }
   for (const path of ["/masuk", "/daftar", "/lupa-password", "/password-baru"]) {
@@ -84,4 +86,53 @@ test("error server diterjemahkan dan tidak pernah bocor mentah", () => {
   assert.equal(explainError({ name: "AuthSessionMissingError" }).reason, "session");
   const unknown = Object.assign(new Error("database error at 10.0.0.1"), { code: "unexpected_failure" });
   assert.doesNotMatch(explainError(unknown).text, /database/);
+});
+
+// Auth tiruan: `errors` menentukan langkah mana yang gagal; `calls` mencatat urutan panggilan.
+function fakeAuth(errors: { signIn?: string; update?: string; refresh?: string } = {}) {
+  const calls: unknown[][] = [];
+  const step = (name: string, code: string | undefined) => async (input?: unknown) => {
+    calls.push([name, input]);
+    return { error: code ? { code } : null };
+  };
+  return {
+    calls,
+    signInWithPassword: step("signIn", errors.signIn),
+    updateUser: step("update", errors.update),
+    refreshSession: step("refresh", errors.refresh),
+  };
+}
+
+test("ganti password: password sekarang diperiksa dulu; kalau salah, tidak diganti", async () => {
+  const change = (auth: ReturnType<typeof fakeAuth>) => changePassword(auth, "a@b.co", "lama-sekali", "baru-sekali");
+
+  const wrong = fakeAuth({ signIn: "invalid_credentials" });
+  assert.equal((await change(wrong))?.field, "sekarang");
+  assert.deepEqual(wrong.calls.map(([name]) => name), ["signIn"]);
+
+  const limited = fakeAuth({ signIn: "over_request_rate_limit" });
+  assert.match((await change(limited))!.text, /Kebanyakan nyoba/);
+  assert.equal(limited.calls.length, 1);
+
+  const right = fakeAuth();
+  assert.equal(await change(right), undefined);
+  assert.deepEqual(right.calls, [
+    ["signIn", { email: "a@b.co", password: "lama-sekali" }],
+    ["update", { password: "baru-sekali", current_password: "lama-sekali" }],
+  ]);
+
+  assert.equal((await change(fakeAuth({ update: "same_password" })))?.field, "password");
+});
+
+test("ubah nama: gagal memperbarui token bukan berarti gagal simpan", async () => {
+  const ok = fakeAuth();
+  assert.deepEqual(await saveName(ok, "Uji"), { synced: true });
+  assert.deepEqual(ok.calls[0], ["update", { data: { full_name: "Uji" } }]);
+
+  assert.deepEqual(await saveName(fakeAuth({ refresh: "unexpected_failure" }), "Uji"), { synced: false });
+
+  const failed = fakeAuth({ update: "session_not_found" });
+  const result = await saveName(failed, "Uji");
+  assert.ok("failure" in result && result.failure.reason === "session");
+  assert.equal(failed.calls.length, 1);
 });

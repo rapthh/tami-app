@@ -1,6 +1,7 @@
 const SIZES = {
   header: "size-10 border border-white/35 bg-ink/25 text-xs",
   card: "size-14 bg-primary font-display text-lg",
+  profile: "size-14 border border-white/35 bg-ink/25 font-display text-lg",
 };
 
 /** Inisial user yang login (DESIGN.md 2.8). Bukan tombol; namanya sudah tertulis di tempat lain. */

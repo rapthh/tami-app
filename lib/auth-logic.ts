@@ -68,7 +68,7 @@ export function checkConfirmation(value: string, password: string) {
 export type Failure = {
   text: string;
   /** Milik satu field; tanpa ini tampil sebagai pesan form. */
-  field?: "email" | "password";
+  field?: "email" | "password" | "sekarang";
   /** taken: email sudah terdaftar. session: sesi habis, perlu link baru. */
   reason?: "taken" | "session";
 };
@@ -106,4 +106,41 @@ export function explainError(error: { name?: string; code?: string; status?: num
     return { text: "Nggak bisa nyambung. Cek internet kamu, lalu coba lagi." };
   }
   return BY_CODE.get(error.code) ?? UNKNOWN;
+}
+
+type AuthResult = Promise<{ error: { name?: string; code?: string; status?: number } | null }>;
+
+/**
+ * Ganti password saat sudah login. Password sekarang diperiksa server lewat masuk ulang: `current_password`
+ * saja hanya diperiksa kalau setelan proyeknya menyala. Kalau salah, updateUser tidak pernah dipanggil.
+ */
+export async function changePassword(
+  auth: {
+    signInWithPassword(credentials: { email: string; password: string }): AuthResult;
+    updateUser(attributes: { password: string; current_password: string }): AuthResult;
+  },
+  email: string,
+  current: string,
+  password: string,
+): Promise<Failure | undefined> {
+  const check = await auth.signInWithPassword({ email, password: current });
+  if (check.error) {
+    if (check.error.code !== "invalid_credentials") return explainError(check.error);
+    return { text: "Belum cocok. Cek lagi, atau pakai Lupa password.", field: "sekarang" };
+  }
+  const { error } = await auth.updateUser({ password, current_password: current });
+  if (error) return explainError(error);
+}
+
+/**
+ * Simpan nama tampilan, lalu perbarui token (header membaca nama dari token).
+ * `synced: false` = nama sudah tersimpan, hanya tokennya yang belum baru.
+ */
+export async function saveName(
+  auth: { updateUser(attributes: { data: { full_name: string } }): AuthResult; refreshSession(): AuthResult },
+  name: string,
+): Promise<{ failure: Failure } | { synced: boolean }> {
+  const { error } = await auth.updateUser({ data: { full_name: name } });
+  if (error) return { failure: explainError(error) };
+  return { synced: await auth.refreshSession().then((result) => !result.error, () => false) };
 }

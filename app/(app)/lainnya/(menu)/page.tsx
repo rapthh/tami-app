@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Logout } from "@/components/auth/logout";
 import { Avatar } from "@/components/avatar";
 import { MenuRow } from "@/components/menu-row";
 import { PageBody } from "@/components/page";
@@ -27,11 +26,10 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: "Space dan preferensi",
+    title: "Space",
     rows: [
       ["My Spaces", "Pindah atau bikin space baru", "workspaces"],
       ["Members", "Atur akses pasangan atau grup", "group"],
-      ["Settings", "Atur akun dan tampilan", "settings"],
     ],
   },
 ];
@@ -44,14 +42,19 @@ export default async function Lainnya() {
 
   return (
     <PageBody>
-      <Card>
-        <div className="flex items-center gap-4">
+      <Card href="/lainnya/profil">
+        <span className="flex items-center gap-4">
+          <span className="sr-only">Profil:</span>
           <Avatar initials={initials(user.name, user.email)} size="card" />
-          <div className="min-w-0">
-            {user.name && <p className="truncate font-display text-lg font-semibold">{user.name}</p>}
-            <p className="truncate text-sm text-muted">{user.email}</p>
-          </div>
-        </div>
+          <span className="min-w-0 flex-1">
+            {user.name && <span className="block truncate font-display text-lg font-semibold">{user.name}</span>}
+            <span className="block truncate text-sm text-muted">{user.email}</span>
+            <span className="block text-xs text-muted">Nama, password, dan keluar</span>
+          </span>
+          <span className="flex text-muted">
+            <Icon name="chevron_right" />
+          </span>
+        </span>
       </Card>
       {GROUPS.map((group) => (
         <section key={group.title} className="flex flex-col gap-2">
@@ -83,7 +86,6 @@ export default async function Lainnya() {
           </Card>
         </section>
       ))}
-      <Logout />
     </PageBody>
   );
 }

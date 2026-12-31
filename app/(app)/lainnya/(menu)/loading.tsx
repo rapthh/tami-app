@@ -5,10 +5,9 @@ export default function Loading() {
   return (
     <PageBody>
       <SkeletonStatus className="gap-4">
-        <Skeleton className="h-22" />
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-18" />
-        ))}
+        <Skeleton className="h-24" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-36" />
       </SkeletonStatus>
     </PageBody>
   );

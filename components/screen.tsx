@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { amountSize, formatRupiah } from "@/lib/format";
 import { AuthHeader } from "./auth/auth-page";
+import { Avatar } from "./avatar";
 import { CatatContext, CatatOffContext, FigureContext, TotalContext, useFreshTotal, type Figure as PageFigure } from "./header-total";
 import { BOTTOM_NAV } from "./nav-items";
 import { slideClass } from "./nav-logic.ts";
@@ -15,7 +16,7 @@ import { Skeleton, SkeletonStatus } from "./ui/skeleton";
 
 // Urutan menentukan arah geser (DESIGN.md 8.3); teksnya jadi H1.
 const ROUTES = {
-  app: [...BOTTOM_NAV.map((item) => [item.href, item.label]), ["/lainnya/wallet", "My Wallet"], ["/lainnya/kategori", "Kategori"]],
+  app: [...BOTTOM_NAV.map((item) => [item.href, item.label]), ["/lainnya/wallet", "My Wallet"], ["/lainnya/kategori", "Kategori"], ["/lainnya/profil", "Profil"]],
   auth: [
     ["/masuk", "Masuk"],
     ["/daftar", "Daftar"],
@@ -35,10 +36,13 @@ const AMOUNT_LABELS: Record<string, string> = {
 };
 
 /** Halaman di bawah Lainnya yang punya tombol kembali. */
-const SUB_PAGES = ["/lainnya/wallet", "/lainnya/kategori"];
+const SUB_PAGES = ["/lainnya/wallet", "/lainnya/kategori", "/lainnya/profil"];
 
 export type HeaderData = {
   initials: string;
+  /** Nama lengkap; "" = belum diisi. */
+  name: string;
+  email: string;
   firstName: string;
   month: string;
   /** Total saldo dalam rupiah. null = gagal dibaca. */
@@ -82,6 +86,16 @@ function MenuHeader({ pathname, title, data, total, page, onCatat, catatOff, fad
   const totalText = total === null ? null : formatRupiah(total);
   const text = label === "Total saldo" ? totalText : page ? page.text : data.figures[pathname];
   const figure = <Figure label={label} text={text} />;
+  // Profil: baris 3 berisi identitas, bukan angka (DESIGN.md 12.2).
+  const identity = (
+    <div className="mt-2 flex h-16 items-center gap-4">
+      <Avatar initials={data.initials} size="profile" />
+      <div className="min-w-0">
+        {data.name && <p className="truncate font-display text-lg font-semibold">{data.name}</p>}
+        <p className="truncate text-sm">{data.email}</p>
+      </div>
+    </div>
+  );
   const greeting = data.firstName ? (
     <>
       <span className="block font-sans text-sm font-normal">Hai,</span>{" "}
@@ -131,6 +145,8 @@ function MenuHeader({ pathname, title, data, total, page, onCatat, catatOff, fad
             </Button>
           </div>
         </div>
+      ) : pathname === "/lainnya/profil" ? (
+        identity
       ) : (
         <div className="mt-2 flex h-16 flex-col items-center text-center">{figure}</div>
       )}

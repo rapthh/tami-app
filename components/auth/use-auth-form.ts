@@ -8,11 +8,12 @@ type Values<N extends string> = Record<N, string>;
 /**
  * Perilaku form akun (DESIGN.md 7.4). Isian tetap di DOM dan dibaca saat perlu, jadi isian otomatis browser ikut terbaca.
  * `rules` ditulis sesuai urutan field di layar. `send` mengembalikan Failure kalau gagal; kalau sukses tombol tetap
- * loading sampai pemanggilnya pindah halaman.
+ * loading sampai pemanggilnya pindah halaman, kecuali `staysOnPage`.
  */
 export function useAuthForm<N extends string>(
   rules: Record<N, (values: Values<N>) => string | undefined>,
-  send: (values: Values<N>) => Promise<Failure | undefined>,
+  send: (values: Values<N>, form: HTMLFormElement) => Promise<Failure | undefined>,
+  staysOnPage = false,
 ) {
   const [errors, setErrors] = useState<Partial<Values<N>>>({});
   const [failure, setFailure] = useState<Failure>();
@@ -65,9 +66,10 @@ export function useAuthForm<N extends string>(
     if (firstWrong) return focus(form, firstWrong);
 
     setBusy(true);
-    const result = await send(values).catch(explainError);
-    if (!result) return;
+    const result = await send(values, form).catch(explainError);
+    if (!result && !staysOnPage) return;
     setBusy(false);
+    if (!result) return;
     if (result.field) {
       setErrors({ [result.field]: result.text } as Partial<Values<N>>);
       focus(form, result.field);

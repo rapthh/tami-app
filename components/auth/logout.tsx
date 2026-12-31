@@ -37,7 +37,7 @@ export function Logout() {
     setFailed(true);
   }
 
-  // Satu-satunya jalan keluar sesudah sesi hilang; tidak pernah balik ke Lainnya seolah masih login.
+  // Satu-satunya jalan keluar sesudah sesi hilang; tidak pernah balik ke Profil seolah masih login.
   function leave() {
     if (busy) return;
     // Saat offline, pindah halaman cuma menampilkan halaman error browser.
@@ -55,7 +55,7 @@ export function Logout() {
             setFailed(false);
             setOpen(true);
           }}
-          className="flex min-h-18 w-full cursor-pointer items-center gap-4 rounded-card p-4 text-left transition-colors duration-(--dur-press) ease-out hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
+          className="flex min-h-18 w-full scroll-mb-24 cursor-pointer items-center gap-4 rounded-card p-4 text-left transition-colors duration-(--dur-press) ease-out hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
         >
           <MenuRow icon="logout" title="Keluar" description="Keluar dari akun di perangkat ini" />
         </button>

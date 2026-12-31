@@ -42,7 +42,6 @@ export const ICON_NAMES = [
   "savings",
   "school",
   "send",
-  "settings",
   "shopping_bag",
   "smartphone",
   "storefront",
