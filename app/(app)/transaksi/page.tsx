@@ -1,42 +1,40 @@
 import type { Metadata } from "next";
 import { PageBody } from "@/components/page";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Icon, type IconName } from "@/components/ui/icon";
+import { Ledger } from "@/components/transactions/ledger";
+import { getAccounts } from "@/lib/accounts-data";
+import { dateString, monthOf, parseMonth } from "@/lib/transactions";
+import { getCategories, getLatest, getMonthRows, getMonthTotals } from "@/lib/transactions-data";
 
 export const metadata: Metadata = { title: "Transaksi" };
 
-// Belum jalan: bukan tombol, jadi tidak bisa ditekan atau difokus.
-const ACTIONS: [label: string, icon: IconName, circle: string][] = [
-  ["Tambah", "add", "bg-lavender"],
-  ["Scan", "document_scanner", "bg-lavender"],
-  ["Laporan", "bar_chart", "bg-blue"],
-  ["Transfer", "swap_horiz", "bg-blue"],
-];
+export default async function Transaksi({ searchParams }: { searchParams: Promise<{ bulan?: string | string[] }> }) {
+  const { bulan } = await searchParams;
+  const today = dateString(new Date(), "Asia/Jakarta");
+  const current = monthOf(today);
+  const [accounts, categories, latest] = await Promise.all([getAccounts(), getCategories(), getLatest()]);
 
-export default function Transaksi() {
+  // Paling akhir bulan berjalan atau bulan transaksi terbaru, mana yang lebih baru.
+  const maxMonth = latest?.date && monthOf(latest.date) > current ? monthOf(latest.date) : current;
+  const month = parseMonth(bulan, current, maxMonth);
+  const [rows, totals] = await Promise.all([getMonthRows(month), getMonthTotals(month)]);
+  const failed = !latest || !rows || !totals;
+
+  // Gagal saat membuka halaman: error.tsx. Gagal saat ganti bulan (?bulan): pesan di dalam halaman.
+  if (!accounts || !categories || (failed && bulan === undefined)) throw new Error("Gagal membaca transaksi");
+
   return (
     <PageBody>
-      <Card>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-semibold">Catat transaksi</h2>
-            <Badge>Segera hadir</Badge>
-          </div>
-          <ul className="grid grid-cols-4 gap-2">
-            {ACTIONS.map(([label, icon, circle]) => (
-              <li key={label} className="flex min-w-0 flex-col items-center gap-2 text-center">
-                <span className={`flex size-12 items-center justify-center rounded-full ${circle}`}>
-                  <Icon name={icon} />
-                </span>
-                <span className="text-xs font-medium">{label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Card>
-      <EmptyState icon="receipt_long" title="Belum ada transaksi" description="Semua uang masuk dan keluar bakal tercatat di sini." />
+      <Ledger
+        month={month}
+        maxMonth={maxMonth}
+        serverToday={today}
+        rows={failed ? null : rows}
+        cash={failed ? null : totals.income - totals.expense}
+        recorded={Boolean(latest?.date)}
+        accounts={accounts}
+        categories={categories}
+        lastAccountId={latest?.accountId ?? null}
+      />
     </PageBody>
   );
 }

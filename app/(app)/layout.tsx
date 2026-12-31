@@ -6,22 +6,31 @@ import { totalBalance } from "@/lib/accounts";
 import { getAccounts } from "@/lib/accounts-data";
 import { firstName, initials } from "@/lib/format";
 import { sessionUser } from "@/lib/supabase/server";
+import { dateString, formatSigned, monthOf } from "@/lib/transactions";
+import { getCategories, getMonthTotals } from "@/lib/transactions-data";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Lapis kedua sesudah proxy.ts, kalau suatu saat matcher-nya terlewat.
   const user = await sessionUser();
   if (!user) redirect("/masuk");
 
-  // Layout ini tidak tertangkap error.tsx, jadi getAccounts tidak pernah melempar: gagal = null.
-  const accounts = await getAccounts();
+  // Layout ini tidak tertangkap error.tsx, jadi bacaan data tidak pernah melempar: gagal = null.
+  const month = monthOf(dateString(new Date(), "Asia/Jakarta"));
+  const [accounts, totals, categories] = await Promise.all([getAccounts(), getMonthTotals(month), getCategories()]);
   const total = accounts && totalBalance(accounts);
 
   const header = {
     initials: initials(user.name, user.email),
     firstName: firstName(user.name),
     month: new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date()),
-    // Angka utama per menu, dalam rupiah. Selain total saldo belum ada datanya.
-    amounts: { "/": total, "/transaksi": 0, "/jadwal": 0, "/goals": 0, "/lainnya": total, "/lainnya/wallet": total },
+    total,
+    // Angka utama menu lain. Halaman Transaksi dan Kategori menggantinya dengan bacaannya sendiri.
+    figures: {
+      "/transaksi": totals && formatSigned(totals.income - totals.expense),
+      "/jadwal": "Rp0",
+      "/goals": "Rp0",
+      "/lainnya/kategori": categories && String(categories.filter((category) => !category.archived_at).length),
+    },
   };
 
   return (

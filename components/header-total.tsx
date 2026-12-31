@@ -15,6 +15,38 @@ export function HeaderTotal({ value }: { value: number }) {
   return null;
 }
 
+/** Angka utama dan chip yang ditentukan halaman. `text`: undefined = sedang memuat, null = gagal dibaca. */
+export type Figure = { text?: string | null; chip?: string };
+
+/** Diisi Screen; halaman memakainya lewat HeaderFigure. */
+export const FigureContext = createContext<(figure: Figure | null) => void>(() => {});
+
+/** Ditaruh di halaman yang angka headernya bukan total saldo (bulan terpilih, jumlah kategori). */
+export function HeaderFigure({ text, chip }: Figure) {
+  const publish = useContext(FigureContext);
+  useLayoutEffect(() => {
+    publish({ text, chip });
+    return () => publish(null);
+  }, [publish, text, chip]);
+  return null;
+}
+
+/** Berapa kali tombol Catat di lingkaran saldo ditekan sejak halaman ini dibuka. Sheet-nya milik Beranda. */
+export const CatatContext = createContext(0);
+
+/** Diisi Screen: mematikan tombol Catat. */
+export const CatatOffContext = createContext<(off: boolean) => void>(() => {});
+
+/** Ditaruh di halaman gagal: di situ tidak ada sheet yang bisa dibuka, jadi tombol Catat dinonaktifkan. */
+export function CatatOff() {
+  const setOff = useContext(CatatOffContext);
+  useLayoutEffect(() => {
+    setOff(true);
+    return () => setOff(false);
+  }, [setOff]);
+  return null;
+}
+
 const WITH_TOTAL = ["/", "/lainnya", "/lainnya/wallet"];
 
 /** Cocokkan saat pindah menu atau kembali ke tab, karena data bisa berubah dari tab atau perangkat lain. */

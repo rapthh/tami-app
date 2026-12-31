@@ -9,8 +9,8 @@ type Props = {
   id?: string;
   disabled?: boolean;
   padding?: "p-0" | "p-4" | "p-6" | "p-8";
-  /** Warna latar; hanya My Wallet di Beranda yang biru. */
-  tone?: "bg-surface" | "bg-blue";
+  /** Warna latar: biru untuk My Wallet kosong di Beranda, dan warna jenis akun (10.2). */
+  tone?: "bg-surface" | "bg-blue" | "bg-akun-bank" | "bg-akun-ewallet" | "bg-akun-tunai" | "bg-akun-custom";
   className?: string;
   children: React.ReactNode;
 };

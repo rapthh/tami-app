@@ -21,6 +21,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     title: "Kelola keuangan",
     rows: [
       ["My Wallet", "Bank, e-wallet, sama dompet tunai", "account_balance_wallet", "/lainnya/wallet"],
+      ["Kategori", "Kelompok uang masuk dan keluar", "category", "/lainnya/kategori"],
       ["Analytics", "Cek arus kas dan kategori", "bar_chart"],
       ["Import", "Masukin file mutasi", "upload_file"],
     ],
@@ -58,21 +59,21 @@ export default async function Lainnya() {
           <Card padding="p-0">
             <ul className="divide-y divide-lavender">
               {group.rows.map(([title, description, icon, href], i) => (
-                <li key={title}>
+                <li key={title} className="group/row">
                   {href ? (
                     <Link
                       href={href}
                       prefetch={true}
-                      className="flex min-h-18 items-center gap-4 rounded-t-card p-4 transition-colors duration-(--dur-press) ease-out hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
+                      className="flex min-h-18 items-center gap-4 p-4 transition-colors duration-(--dur-press) ease-out group-first/row:rounded-t-card group-last/row:rounded-b-card hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
                     >
-                      <MenuRow icon={icon} tone={TONES[i]} title={title} description={description} />
+                      <MenuRow icon={icon} tone={TONES[i % TONES.length]} title={title} description={description} />
                       <span className="flex text-muted">
                         <Icon name="chevron_right" />
                       </span>
                     </Link>
                   ) : (
                     <div className="flex min-h-18 items-center gap-4 p-4">
-                      <MenuRow icon={icon} tone={TONES[i]} title={title} description={description} />
+                      <MenuRow icon={icon} tone={TONES[i % TONES.length]} title={title} description={description} />
                       <Badge>Segera hadir</Badge>
                     </div>
                   )}

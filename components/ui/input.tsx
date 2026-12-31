@@ -58,7 +58,7 @@ export function Input({ label, icon, prefix, hint, error, validate, id, type, cl
             }}
             className={`h-12 w-full rounded-full border bg-bg px-4 text-base transition-colors duration-(--dur-press) ease-out placeholder:text-muted focus:bg-white disabled:bg-bg disabled:text-muted disabled:opacity-45 ${
               shownError ? "border-expense" : "border-control enabled:hover:border-primary focus:border-primary"
-            } ${icon || prefix ? "pl-12" : ""} ${isPassword ? "pr-12" : ""} ${className}`}
+            } ${icon || prefix ? "pl-12" : ""} ${isPassword ? "pr-12" : ""} ${type === "date" ? "min-w-0 appearance-none" : ""} ${className}`}
           />
           {isPassword && !props.disabled && (
             <button

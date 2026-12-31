@@ -77,7 +77,8 @@ test("total hanya akun aktif, grup sesuai urutan jenis", () => {
     id: kind,
     kind,
     name: kind,
-    opening_balance,
+    opening_balance: 0,
+    balance: opening_balance,
     created_at: "2026-12-31T00:00:00Z",
     archived_at: archived ? "2026-12-31T01:00:00Z" : null,
   });

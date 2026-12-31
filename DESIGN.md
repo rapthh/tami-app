@@ -2,7 +2,7 @@
 
 Sumber nilai tunggal untuk warna, ukuran, radius, dan komponen. Kalau butuh nilai yang belum ada di sini, tambahkan di sini dulu, jangan di komponen.
 
-Cakupan sekarang: token, komponen dasar, navbar, sidebar, layar akun, lima menu, dan akun uang (bagian 10). Belum ada transaksi atau Scan.
+Cakupan sekarang: token, komponen dasar, navbar, sidebar, layar akun, lima menu, akun uang (bagian 10), dan transaksi, transfer, kategori (bagian 11). Belum ada Scan.
 
 Acuan gambar: `all_design/stitch_tami_ui_ux_design_system/<layar>/screen.png` (disebut di tiap layar). Kalau gambar dan dokumen ini berbeda, dokumen ini yang dipakai.
 
@@ -37,6 +37,11 @@ Stack: Next.js (App Router), Tailwind CSS v4, TypeScript.
   --color-warning-strong: #855900;  /* di atas lavender atau blue */
   --color-expense-strong: #A03B34;  /* di atas lavender/blue, dan tekan destructive */
   --color-header-end: #6B7398;
+  /* warna jenis akun uang, hanya untuk itu (10.2) */
+  --color-akun-bank: #D9E4F2;     /* = blue */
+  --color-akun-ewallet: #E9E3F5;  /* = lavender */
+  --color-akun-tunai: #FFFFFF;
+  --color-akun-custom: #DCEBE8;
 
   --radius-*: initial;
   --radius-card: 24px;
@@ -129,7 +134,7 @@ Hanya `transform`, `opacity`, warna (dan `width`/`height` khusus indikator navba
 **Material Symbols Outlined** (Google, Apache 2.0), sama dengan acuan. Muat subset saja di `<head>` root layout (nama ikon wajib urut abjad; ikon baru ditambahkan ke daftar ini):
 
 ```
-https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance,account_balance_wallet,add,apps,arrow_back,arrow_downward,arrow_forward,arrow_outward,arrow_upward,bar_chart,calendar_today,category,check_circle,chevron_right,close,document_scanner,error,event_repeat,expand_more,flag,group,home,lock,logout,mail,payments,person,progress_activity,receipt_long,send,settings,smartphone,swap_horiz,upload_file,visibility,visibility_off,workspaces&display=block
+https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance,account_balance_wallet,add,apps,arrow_back,arrow_downward,arrow_forward,arrow_outward,arrow_upward,bar_chart,calendar_today,category,check_circle,chevron_left,chevron_right,close,computer,cottage,directions_car,document_scanner,error,event_repeat,expand_more,family_restroom,flag,group,home,lock,logout,mail,medical_services,movie,payments,percent,person,progress_activity,receipt_long,redeem,restaurant,savings,school,send,settings,shopping_bag,smartphone,storefront,swap_horiz,upload_file,visibility,visibility_off,workspaces&display=block
 ```
 
 Komponen `<Icon name size={24} filled />`: `span.material-symbols-outlined`, `aria-hidden="true"`, `font-size` = size, kotak `width/height` = size dengan `overflow:hidden` (cegah loncat saat font belum termuat), `filled` = `font-variation-settings: 'FILL' 1`. Ukuran: 24 (standar), 16 (di dalam tombol, chip, dan card kecil Beranda), 32 (EmptyState).
@@ -140,6 +145,7 @@ Komponen `<Icon name size={24} filled />`: `span.material-symbols-outlined`, `ar
 |---|---|---|
 | ink di bg / white / lavender / blue | 11.5 / 12.3 / 9.8 / 9.6 | lolos |
 | muted `#545A7E` di bg / white / lavender / blue | 6.3 / 6.7 / 5.3 / 5.2 | lolos |
+| ink / muted di `akun-custom` | 10.0 / 5.4 | lolos |
 | putih di primary, primary di white / bg | 5.1 / 5.1 / 4.8 | lolos |
 | income / warning / expense di white | 4.9 / 4.9 / 5.5 | lolos |
 | income / warning / expense di bg | 4.6 / 4.6 / 5.1 | lolos |
@@ -197,7 +203,7 @@ Susunan: label (`text-sm font-semibold`), `gap-2`, field, `gap-1`, pesan bantu a
 
 ### 2.3 Card
 
-`bg-surface rounded-card p-4 shadow-card border border-line/40`. Judul card opsional, isi `gap-2`. Jangan menaruh card di dalam card. Varian warna: hanya `bg-blue` (My Wallet di Beranda).
+`bg-surface rounded-card p-4 shadow-card border border-line/40`. Judul card opsional, isi `gap-2`. Jangan menaruh card di dalam card. Varian warna: `bg-blue` (My Wallet di Beranda saat kosong) dan warna jenis akun (10.2).
 
 - Statis (default): tanpa hover atau tekan.
 - Interaktif (seluruh card adalah `Link` atau `button`): hover `border-primary`, ditekan `scale(0.98) bg-bg`, fokus outline global.
@@ -377,10 +383,10 @@ Header `relative isolate overflow-x-clip on-header text-white`. Isinya di atas s
 | jarak | 8 (Beranda 16) | |
 | 3 | 64 (Beranda 240) | angka utama, atau lingkaran saldo di Beranda (5.2) |
 
-- Tinggi header tetap, ditambah `env(safe-area-inset-top)`: **220** untuk Transaksi, Jadwal, Goals, Lainnya, My Wallet; **420** untuk Beranda.
+- Tinggi header tetap, ditambah `env(safe-area-inset-top)`: **220** untuk Transaksi, Jadwal, Goals, Lainnya, My Wallet, Kategori; **420** untuk Beranda.
 - Baris 1 dan 2 menempati posisi yang sama persis di lima menu.
 - Angka utama, rata tengah: label `text-sm font-medium`, lalu angka (1.2).
-- Chip bulan: `rounded-full bg-ink/25 border border-white/25 px-2 py-1 gap-1 text-xs font-medium`, ikon `calendar_today` 16, bulan berjalan ("Desember 2026", `id-ID`, zona `Asia/Jakarta`). Keterangan, bukan tombol: tanpa panah, hover, tekan, atau fokus.
+- Chip bulan: `rounded-full bg-ink/25 border border-white/25 px-2 py-1 gap-1 text-xs font-medium`, ikon `calendar_today` 16, bulan berjalan ("Desember 2026", `id-ID`, zona `Asia/Jakarta`); di Transaksi: bulan yang sedang dipilih (11.2). Keterangan, bukan tombol: tanpa panah, hover, tekan, atau fokus.
 - Pemilih space dan lonceng notifikasi tidak ditampilkan sampai fiturnya ada. Pemilih space nanti menggantikan teks "TAMI" di baris 1.
 - Rute di luar lima menu (`/komponen`): latar yang sama, hanya baris 1 dan 2, tinggi 156.
 
@@ -402,7 +408,7 @@ Pola halaman: Beranda = dashboard, Transaksi, Jadwal, Goals = list, Lainnya = me
 | Error (`error.tsx`) | Empty state varian error. Judul "Halaman gagal dibuka". Teks "Cek koneksi kamu, lalu coba lagi." Tombol primary "Coba lagi" memanggil `retry()` (isi diambil ulang dari server; `reset()` hanya menggambar ulang), loading sampai selesai |
 | Sukses | halaman di bawah ini tampil; belum ada aksi simpan, jadi tidak ada toast |
 
-**Aturan isi selama belum ada data.** Yang boleh tampil: saldo asli dari akun uang (bagian 10), `Rp0` untuk angka yang fiturnya belum ada, nama dan email user yang login, bulan berjalan. Dilarang: angka, nama, akun uang, transaksi, atau persentase contoh. Fitur yang belum ada ditiadakan, atau ditandai "Segera hadir" tanpa bentuk tombol. `Rp0` dikirim sebagai nilai (prop), bukan teks tetap di komponen, supaya tinggal diganti data asli.
+**Aturan isi selama belum ada data.** Yang boleh tampil: saldo asli dari akun uang (bagian 10), angka dari transaksi asli (bagian 11), `Rp0` untuk angka yang fiturnya belum ada, nama dan email user yang login, bulan berjalan. Dilarang: angka, nama, akun uang, transaksi, atau persentase contoh. Fitur yang belum ada ditiadakan, atau ditandai "Segera hadir" tanpa bentuk tombol. `Rp0` dikirim sebagai nilai (prop), bukan teks tetap di komponen, supaya tinggal diganti data asli.
 
 ### 5.2 Beranda, Transaksi, Jadwal, Goals
 
@@ -412,10 +418,9 @@ Header: H1 dua baris, "Hai," `text-sm font-normal` lalu "{nama depan}!" `text-xl
 
 Lingkaran saldo 240x240, rata tengah:
 
-- Cincin: lingkaran jari-jari 115, garis 10, `line` 55%. Cincin putih (porsi pengeluaran, `stroke-linecap="round"`, mulai dari atas) baru digambar kalau ada pemasukan; sekarang tidak ada.
+- Cincin: lingkaran jari-jari 115, garis 10, `line` 55%. Cincin putih (porsi pengeluaran, `stroke-linecap="round"`, mulai dari atas) belum digambar (11.7).
 - Piringan dalam: diameter 208, `bg-ink/15 border border-white/30`, tanpa blur.
-- Isi rata tengah: "Total saldo" `text-sm font-medium`; `Rp0` angka utama; "Belum ada transaksi" `text-xs`.
-- Tombol "Tambah transaksi" dari acuan ditiadakan sampai fiturnya ada.
+- Isi rata tengah: "Total saldo" `text-sm font-medium`; total saldo sebagai angka utama; lalu tombol **Catat** (11.3).
 
 Isi, urut:
 
@@ -423,24 +428,19 @@ Isi, urut:
 
    | Card | Tujuan | Ikon, lingkaran | Nilai |
    |---|---|---|---|
-   | Pemasukan | `/transaksi` | `arrow_downward` `income-strong`, lavender | Rp0 |
-   | Pengeluaran | `/transaksi` | `arrow_upward` `expense-strong`, lavender | Rp0 |
+   | Pemasukan | `/transaksi` | `arrow_downward` `income-strong`, lavender | bulan ini (11.7) |
+   | Pengeluaran | `/transaksi` | `arrow_upward` `expense-strong`, lavender | bulan ini (11.7) |
    | Goals | `/goals` | `flag` `ink`, blue | "Segera hadir" `text-xs text-muted` |
    | Jadwal | `/jadwal` | `event_repeat` `ink`, blue | "Segera hadir" `text-xs text-muted` |
 
-2. **My Wallet**: H2, `gap-2`, Card `bg-blue`. Isinya di 10.3.
-3. **Transaksi terbaru**: H2, `gap-2`, Card berisi MenuRow `receipt_long`: "Belum ada transaksi", "Yang terakhir dicatat bakal muncul di sini."
+2. **My Wallet**: H2, `gap-2`, Card. Isinya di 10.3.
+3. **Transaksi terbaru**: H2, `gap-2`, Card. Isinya di 11.7.
 
-Jarak antar tiga bagian 24. Tautan "Lihat semua" di Transaksi terbaru muncul saat ada isinya. Perpindahan lewat card memakai geseran dan indikator navbar yang sama dengan menekan menu; `prefetch={true}` seperti navbar.
+Jarak antar tiga bagian 24. Perpindahan lewat card memakai geseran dan indikator navbar yang sama dengan menekan menu; `prefetch={true}` seperti navbar.
 
 #### Transaksi (`/transaksi`), acuan `tami_transaksi_rancangan_ulang/screen.png`
 
-Header: H1 "Transaksi", chip bulan, angka utama "Arus kas bulan ini" `Rp0`.
-
-1. Card **Catat transaksi**: judul card di kiri dan Badge "Segera hadir" di kanan, `gap-4`, lalu daftar 4 kolom sama lebar (`ul`, `gap-2`): lingkaran 48 + label `text-xs font-medium`, `gap-2`, rata tengah. Tambah `add` lavender, Scan `document_scanner` lavender, Laporan `bar_chart` blue, Transfer `swap_horiz` blue. Elemen `li` biasa: tanpa bayangan, hover, tekan, atau fokus.
-2. EmptyState `receipt_long`: "Belum ada transaksi", "Semua uang masuk dan keluar bakal tercatat di sini."
-
-Kolom cari dan chip saring dari acuan ditiadakan sampai ada data.
+Isi lengkapnya di 11.2.
 
 #### Jadwal (`/jadwal`), acuan `tami_jadwal_menabung/screen.png`
 
@@ -474,18 +474,19 @@ Card akun: `flex-row items-center gap-4`, Avatar 56, lalu nama `font-display tex
 
  Judul grup H2 `text-sm font-semibold text-muted`, `gap-2` ke daftarnya. Tiap grup satu Card `p-0` berisi baris yang dipisah garis `lavender`. Satu kolom di semua ukuran.
 
-Baris: tinggi minimal 72, `p-4 gap-4`; lingkaran ikon 40x40 (warna per baris: pertama lavender, kedua blue, ketiga line); judul `text-sm font-semibold` + keterangan `text-xs text-muted` (`min-w-0`); badge "Segera hadir" di kanan (`shrink-0`).
+Baris: tinggi minimal 72, `p-4 gap-4`; lingkaran ikon 40x40 (warna per baris: lavender, blue, line, lalu lavender lagi); judul `text-sm font-semibold` + keterangan `text-xs text-muted` (`min-w-0`); badge "Segera hadir" di kanan (`shrink-0`).
 
 | Grup | Judul | Keterangan | Ikon |
 |---|---|---|---|
 | Kelola keuangan | My Wallet | Bank, e-wallet, sama dompet tunai | `account_balance_wallet` |
+| Kelola keuangan | Kategori | Kelompok uang masuk dan keluar | `category` |
 | Kelola keuangan | Analytics | Cek arus kas dan kategori | `bar_chart` |
 | Kelola keuangan | Import | Masukin file mutasi | `upload_file` |
 | Space dan preferensi | My Spaces | Pindah atau bikin space baru | `workspaces` |
 | Space dan preferensi | Members | Atur akses pasangan atau grup | `group` |
 | Space dan preferensi | Settings | Atur akun dan tampilan | `settings` |
 
-Baris My Wallet sudah bisa dibuka: `Link` ke `/lainnya/wallet` dengan chevron `chevron_right` 24 `text-muted`, tanpa badge. Baris lain belum bisa dibuka: elemen `li` biasa (bukan link atau tombol), tanpa chevron, tanpa hover, tekan, atau fokus. Teks tetap warna penuh supaya terbaca. Saat fiturnya jadi: baris jadi `Link`, badge diganti chevron, hover `bg-bg`, ditekan `bg-lavender`, fokus outline ke dalam (`-outline-offset-2`).
+Baris My Wallet dan Kategori sudah bisa dibuka: `Link` ke `/lainnya/wallet` dan `/lainnya/kategori` dengan chevron `chevron_right` 24 `text-muted`, tanpa badge. Baris lain belum bisa dibuka: elemen `li` biasa (bukan link atau tombol), tanpa chevron, tanpa hover, tekan, atau fokus. Teks tetap warna penuh supaya terbaca. Saat fiturnya jadi: baris jadi `Link`, badge diganti chevron, hover `bg-bg`, ditekan `bg-lavender`, fokus outline ke dalam (`-outline-offset-2`).
 
 ## 6. Cek sebelum dianggap selesai
 
@@ -713,7 +714,7 @@ Bandingkan posisi rute lama dan baru di daftar. Naik = **maju** (isi masuk dari 
 
 | Kelompok | Urutan |
 |---|---|
-| Lima menu | Transaksi, Jadwal, Beranda, Goals, Lainnya, My Wallet (`/lainnya/wallet`) |
+| Lima menu | Transaksi, Jadwal, Beranda, Goals, Lainnya, My Wallet (`/lainnya/wallet`), Kategori (`/lainnya/kategori`) |
 | Akun | Masuk, Daftar, Lupa password, Password baru |
 
 - Back dan forward browser memakai aturan yang sama, jadi back otomatis berlawanan dengan perpindahan sebelumnya. `replace` juga sama.
@@ -797,8 +798,8 @@ Diukur di browser pada 375x812 kecuali disebut lain. Satu poin gagal = tampilan 
 | 6 | Avatar | Inisial cocok dengan nama akun tes; akun tanpa nama memakai huruf pertama email |
 | 7 | Radius | Card 24, input dan tombol pil, sheet 24 |
 | 8 | Input dan tombol | Tinggi 48; ikon kiri sesuai 7.3; field `bg`, jadi putih saat fokus; tombol lihat password 44x44 |
-| 9 | Isi jujur | Angka selain saldo akun uang hanya Rp0 dan bulan berjalan; tidak ada nama, akun uang, transaksi, atau persentase contoh |
-| 10 | Tanpa tombol palsu | Tidak ada pemilih space, lonceng, cari, atau saring. Yang "Segera hadir" tidak bisa difokus Tab dan tidak berubah saat ditekan atau di-hover |
+| 9 | Isi jujur | Semua angka berasal dari akun uang dan transaksi asli akun tes; yang fiturnya belum ada Rp0; tidak ada nama, akun uang, transaksi, atau persentase contoh |
+| 10 | Tanpa tombol palsu | Tidak ada pemilih space, lonceng, atau kolom cari. Yang "Segera hadir" tidak bisa difokus Tab dan tidak berubah saat ditekan atau di-hover |
 | 11 | Card ringkas Beranda | Empat-empatnya bisa ditekan, menuju rute di 5.2, navbar ikut pindah |
 | 12 | Isi tiap layar | Urutan, teks, dan ikon sama dengan 5.2, 5.3, dan 7.5 sampai 7.8 |
 | 13 | Kontras | Teks kecil 4.5 ke atas, teks besar dan garis kontrol 3 ke atas. Teks kecil di header tidak menyentuh lingkaran hiasan di 320 dan 375 |
@@ -827,34 +828,48 @@ Istilah: tempatnya **My Wallet**, isinya **akun**. "Hapus" di TAMI = **Arsipkan*
 
 Urutan tetap, dipakai di semua tempat:
 
-| Jenis | Label | Ikon | Lingkaran di My Wallet | Contoh di field nama |
+| Jenis | Label | Ikon | Token warna | Contoh di field nama |
 |---|---|---|---|---|
-| Bank/Debit | Bank / Debit | `account_balance` | blue | Contoh: BCA |
-| E-wallet | E-wallet | `smartphone` | lavender | Contoh: GoPay |
-| Cash/Tunai | Tunai | `payments` | line | Contoh: Dompet harian |
-| Custom | Custom | `category` | line | Contoh: Celengan |
+| Bank/Debit | Bank / Debit | `account_balance` | `akun-bank` #D9E4F2 | Contoh: BCA |
+| E-wallet | E-wallet | `smartphone` | `akun-ewallet` #E9E3F5 | Contoh: GoPay |
+| Cash/Tunai | Tunai | `payments` | `akun-tunai` #FFFFFF | Contoh: Dompet harian |
+| Custom | Custom | `category` | `akun-custom` #DCEBE8 | Contoh: Celengan |
+
+**Warna jenis.** Bank, e-wallet, dan tunai diambil dari `tami_akun_keuangan` dan `tami_dashboard_rancangan_ulang`. Di gambar, Custom sama putihnya dengan Tunai; hijau kebiruan pucat ini pilihan sendiri supaya bisa dibedakan.
+
+| Tempat | Pemakaian |
+|---|---|
+| My Wallet, grup akun (10.4) | Seluruh Card berwarna jenisnya. Garis pemisah `white` (Tunai: `lavender`) |
+| My Wallet di Beranda (10.3) | Tiap baris jenis berwarna jenisnya |
+| Diarsipkan (10.7) | Hanya lingkaran ikonnya yang berwarna jenis |
+| Select akun di form transaksi (11.8) | Lingkaran ikon akun yang sedang terpilih |
+
+- Lingkaran ikon di atas warna jenis: `white`. Lingkaran yang putih di atas putih (Tunai) diberi `border border-line`.
+- Teks tetap `ink` dan `muted`. Warna selalu ditemani ikon dan nama jenis atau judul grup, tidak pernah sendirian.
+- Baris akun di atas warna jenis: hover `bg-ink/5`, ditekan `bg-ink/10` (menggantikan `bg-bg` dan `bg-lavender` di 10.8, yang tidak kelihatan di Card e-wallet).
+- **Tidak** dipakai di pilihan Jenis akun (10.6), karena lavender di sana berarti terpilih, dan di daftar transaksi, karena lingkarannya milik kategori dan nama akun sudah tertulis.
 
 ### 10.3 Total saldo dan Beranda
 
 - Total saldo = jumlah saldo semua akun **aktif**. Sama persis di Beranda, Lainnya, dan My Wallet, dan ikut berubah begitu tambah, ubah, arsip, atau pulihkan berhasil, tanpa muat ulang. Saldo negatif: `-Rp250.000`.
 - Total gagal dibaca: angka diganti teks "Belum kebaca" `text-xl font-bold`. Jangan tampilkan `Rp0`, karena itu angka yang salah.
-- "Belum ada transaksi" di lingkaran saldo tetap.
+- Saldo akun = saldo awal + pemasukan - pengeluaran + transfer masuk - transfer keluar (11.1). Semua kata "saldo" di bagian 10 berarti angka ini, kecuali field "Saldo awal".
 
-**Card My Wallet di Beranda**: seluruh Card satu `Link` ke `/lainnya/wallet` (Card interaktif 2.3, `tone="bg-blue"`).
+**Card My Wallet di Beranda**: seluruh Card satu `Link` ke `/lainnya/wallet` (Card interaktif 2.3; `bg-blue` saat kosong, `surface` saat ada akun).
 
 | Keadaan | Isi |
 |---|---|
 | Belum ada akun aktif | `p-4`, MenuRow `account_balance_wallet` (white): "Belum ada akun", "Tambah bank, e-wallet, atau dompet tunai kamu.", `chevron_right` di kanan |
 | Ada akun | `p-0`, satu baris per **jenis** yang ada isinya (paling banyak 4), garis pemisah `white`. Baris terakhir: "Kelola akun" `text-sm font-semibold` di kiri, `chevron_right` di kanan, tinggi 48, `px-4` |
 
-Baris jenis: tinggi minimal 72, `p-4 gap-4`, MenuRow (white), judul = label jenis, keterangan = nama akunnya kalau cuma satu (`truncate`), selain itu "3 akun". Kanan: jumlah saldo jenis itu, `text-sm font-semibold tabular-nums shrink-0`.
+Baris jenis: tinggi minimal 72, `p-4 gap-4`, latar warna jenis (10.2) yang ikut sudut Card, MenuRow (white), judul = label jenis, keterangan = nama akunnya kalau cuma satu (`truncate`), selain itu "3 akun". Kanan: jumlah saldo jenis itu, `text-sm font-semibold tabular-nums shrink-0`.
 
 ### 10.4 Halaman My Wallet
 
 Urutan isi, jarak antar blok 16:
 
 1. **Card Tambah akun** (Card interaktif, `p-4`): MenuRow `add` (lavender), "Tambah akun", "Bank, e-wallet, tunai, atau custom". Membuka sheet Tambah.
-2. **Satu grup per jenis** yang ada isinya, urutan 10.2: H2 bergaya judul grup 5.3, `gap-2`, Card `p-0` berisi `ul` dengan garis `lavender`. Di dalam grup, akun lama di atas.
+2. **Satu grup per jenis** yang ada isinya, urutan 10.2: H2 bergaya judul grup 5.3, `gap-2`, Card `p-0` berwarna jenis berisi `ul` (10.2). Di dalam grup, akun lama di atas.
 3. **Diarsipkan** (10.7), hanya kalau ada isinya.
 
 Baris akun = satu `button` selebar Card, tinggi minimal 72, `p-4 gap-4`, rata kiri: lingkaran ikon 40; nama `text-sm font-semibold truncate`, di bawahnya saldo `font-display text-lg font-semibold tabular-nums`; `chevron_right` 24 `text-muted` di kanan. Saldo tidak pernah dipotong. Menekan baris membuka sheet Ubah.
@@ -916,7 +931,7 @@ Perilaku form mengikuti 7.4 (tombol tidak pernah `disabled`, cek saat blur, foku
 | Bagian | Isi |
 |---|---|
 | Judul | Arsipkan {nama}? |
-| Body | Saldo {saldo tersimpan} nggak dihitung lagi di total saldo. Akunnya pindah ke Diarsipkan dan bisa dipulihkan kapan aja. |
+| Body | Saldo {saldo akun} nggak dihitung lagi di total saldo. Transaksinya tetap ada. Akunnya pindah ke Diarsipkan dan bisa dipulihkan kapan aja. |
 | Footer | destructive **Ya, arsipkan**, lalu secondary **Batal** |
 
 - Batal, tombol tutup, Escape, geser, latar: balik ke form Ubah dengan isian terakhir. **Ya, arsipkan** tidak menyimpan perubahan form.
@@ -926,7 +941,7 @@ Perilaku form mengikuti 7.4 (tombol tidak pernah `disabled`, cek saat blur, foku
 
 Card `p-0`, awalnya tertutup. Baris atas `button aria-expanded`, tinggi minimal 72, `p-4`: "Diarsipkan" `text-sm font-semibold`, "2 akun" `text-xs text-muted`, `expand_more` 24 di kanan (berputar 180 derajat saat terbuka, 120ms). Isi muncul seketika di bawahnya, dipisah garis `lavender`, yang terakhir diarsipkan di atas.
 
-Baris akun arsip: elemen `li`, `p-4 gap-4`: ikon jenis (line), nama `truncate`, keterangan "{jenis}, {saldo}" `text-xs text-muted`, kanan Button tertiary **Pulihkan** (`aria-label="Pulihkan {nama}"`). Barisnya sendiri tidak bisa ditekan; akun arsip tidak bisa diubah sebelum dipulihkan.
+Baris akun arsip: elemen `li`, `p-4 gap-4`: ikon jenis (lingkaran warna jenis, 10.2), nama `truncate`, keterangan "{jenis}, {saldo}" `text-xs text-muted`, kanan Button tertiary **Pulihkan** (`aria-label="Pulihkan {nama}"`). Barisnya sendiri tidak bisa ditekan; akun arsip tidak bisa diubah sebelum dipulihkan.
 
 - Pulihkan jalan langsung tanpa konfirmasi: tombol `loading`, lalu akun kembali ke grup jenisnya, total bertambah, fokus dan scroll ke baris akun itu. Kalau itu yang terakhir, blok Diarsipkan hilang.
 - Gagal: `FormAlert` di bawah baris atas: "Belum berhasil dipulihkan. Cek internet kamu, lalu coba lagi."
@@ -936,7 +951,8 @@ Baris akun arsip: elemen `li`, `p-4 gap-4`: ikon jenis (line), nama `truncate`, 
 | Elemen | Tekan | Geser | Fokus |
 |---|---|---|---|
 | Card Beranda, Card Tambah akun | 2.3 | scroll halaman | outline global |
-| Baris akun, baris Diarsipkan | `bg-lavender`, hover `bg-bg` | scroll halaman | outline ke dalam |
+| Baris akun | 10.2 | scroll halaman | outline ke dalam |
+| Baris Diarsipkan | `bg-lavender`, hover `bg-bg` | scroll halaman | outline ke dalam |
 | Tombol kembali | 10.1 | tidak ada | outline putih |
 | Sheet | 2.4 | 2.4 | kembali ke baris atau tombol pemicu |
 
@@ -949,7 +965,7 @@ Tablet dan desktop: kolom 448 yang sama, sheet jadi dialog 480 di tengah (2.4). 
 | # | Cek | Lulus kalau |
 |---|---|---|
 | 1 | Akun baru dan akun lama | Bisa langsung menambah akun, tanpa layar pilih space. Keadaan kosong di Beranda dan My Wallet sesuai 10.3 dan 10.4 |
-| 2 | Tambah empat jenis | Masuk ke grup yang benar dengan urutan dan ikon 10.2; saldo sesuai isian |
+| 2 | Tambah empat jenis | Masuk ke grup yang benar dengan urutan dan ikon 10.2; saldo akun baru sama dengan saldo awalnya |
 | 3 | Total | Angka di Beranda, Lainnya, dan My Wallet sama dan cocok dengan hitungan manual sesudah tambah, ubah, arsip, pulihkan, tanpa muat ulang; tetap sama sesudah muat ulang |
 | 4 | Ketik Rupiah | `1500000` tampil `1.500.000`; `007` jadi `7`; huruf, koma, dan minus tidak masuk; hapus dan sisip di tengah tidak melempar kursor; keyboard HP angka |
 | 5 | Tempel Rupiah | `Rp 1.500.000,00` dan `1,500,000.00` jadi `1.500.000` |
@@ -968,3 +984,239 @@ Tablet dan desktop: kolom 448 yang sama, sheet jadi dialog 480 di tengah (2.4). 
 | 18 | Lebar | 320, 375, 768, 1024, 1280 dengan nama 40 karakter dan saldo 99.999.999.999: tidak ada scroll samping atau angka terpotong; total 12 digit muat di lingkaran Beranda |
 | 19 | Reduced motion | Sheet, panah Diarsipkan, dan pindah halaman berganti seketika |
 | 20 | Regresi | Daftar cek bagian 9 tetap lulus, dan baris "Segera hadir" lain di Lainnya tetap tidak bisa ditekan |
+| 21 | Warna jenis | Latar grup di My Wallet dan baris di Beranda: Bank #D9E4F2, E-wallet #E9E3F5, Tunai #FFFFFF, Custom #DCEBE8. Lingkaran di Diarsipkan sama. Hover dan tekan terlihat di keempatnya |
+| 22 | Bukan warna saja | Dalam mode abu-abu, tiap jenis tetap dikenali dari ikon dan tulisannya; teks di atas keempat warna kontras 4.5 ke atas |
+
+## 11. Transaksi, transfer, dan kategori
+
+Acuan: `tami_transaksi_rancangan_ulang`, `tami_tambah_transaksi` (juga `_pemasukan` dan `_transfer`), `tami_dashboard_rancangan_ulang`. Tidak dipakai dari acuan: kolom cari, Scan, Laporan, nominal cepat, alokasi anggota, "Detail tambahan", header gelombang di dalam sheet, dan pratinjau "Nanti jadi".
+
+Yang tidak ditulis di sini mengikuti bagian 10: perilaku form dan simpan (10.6), Diarsipkan (10.7), sentuhan (10.8).
+
+### 11.1 Aturan angka
+
+- Tiga jenis: **Pemasukan**, **Pengeluaran**, **Transfer**. Nominal selalu positif; jenisnya yang menentukan tambah atau kurang.
+- **Arus kas** = pemasukan - pengeluaran. Transfer tidak pernah masuk pemasukan, pengeluaran, arus kas, atau jumlah harian.
+- Transaksi yang diarsipkan tidak dihitung di mana pun.
+- Transaksi milik akun arsip tetap tampil dan tetap masuk hitungan bulanan; saldo akunnya saja yang tidak masuk total.
+- Saldo akun boleh jadi minus karena pengeluaran atau transfer. Simpan tidak dihalangi.
+- Sesudah simpan, arsip, atau pulihkan, semua angka (Beranda, Transaksi, Lainnya, My Wallet) langsung cocok tanpa muat ulang.
+
+| Tampilan nominal | Tanda | Warna |
+|---|---|---|
+| Pemasukan | `+Rp500.000` | `income-strong` |
+| Pengeluaran | `-Rp125.000` | `expense-strong` |
+| Transfer | `Rp1.500.000` | `ink` |
+
+Arus kas dan jumlah harian: `+` kalau lebih dari nol, `-` kalau kurang, tanpa tanda kalau `Rp0`.
+
+### 11.2 Halaman Transaksi (`/transaksi`)
+
+Header 220: H1 "Transaksi", chip bulan yang dipilih, angka utama "Arus kas" bulan itu. Gagal dibaca: "Belum kebaca" (10.3).
+
+Bulan yang dipilih ada di URL (`?bulan=2026-11`), ditulis dengan `replace` supaya tombol back tidak menelusuri bulan. Tanpa nilai atau nilainya ngawur: bulan berjalan.
+
+Urutan isi, jarak antar blok 16:
+
+1. **Card Catat transaksi** (`p-4`, `gap-4`): judul card, lalu tiga `button` sama lebar (`grid grid-cols-3 gap-2`): lingkaran 48 + label `text-xs font-medium`, `gap-2`, rata tengah. Pemasukan `arrow_downward` lavender, Pengeluaran `arrow_upward` lavender, Transfer `swap_horiz` blue. Membuka sheet 11.4 dengan jenis itu terpilih. Hover lingkaran `border border-primary`, ditekan `scale(0.97)`, fokus outline global (`rounded-tile`). Scan dan Laporan ditambahkan saat fiturnya ada.
+2. **Card Pilih bulan** (`p-4`, `gap-4`):
+   - Baris bulan, tinggi 44: tombol `chevron_left` di kiri ("Bulan sebelumnya"), nama bulan di tengah `text-sm font-semibold` (`aria-live="polite"`), tombol `chevron_right` di kanan ("Bulan berikutnya"). Tombol 44x44 `rounded-full`, hover dan ditekan `bg-lavender`, ditekan juga `scale(0.97)`.
+   - `Select` (11.8) berlabel "Tampilkan": Semua transaksi, Pemasukan, Pengeluaran, Transfer. Disembunyikan kalau bulan itu tidak punya transaksi.
+   - Batas: paling awal Januari 2000; paling akhir bulan berjalan atau bulan transaksi terbaru, mana yang lebih baru. Di ujungnya tombol `disabled` (`opacity-45`).
+   - Pilihan "Tampilkan" bertahan saat ganti bulan, kembali ke Semua saat pindah halaman. Tidak mengubah angka di header.
+3. **Satu grup per tanggal**, terbaru di atas: baris judul (`justify-between`, `text-sm font-semibold text-muted`): kiri H2 "Hari ini, 31 Des", "Kemarin, 30 Des", selain itu "Sel, 29 Des"; kanan jumlah hari itu dari baris yang tampil (`tabular-nums`), tidak ada kalau isinya cuma transfer. `gap-2`, lalu Card `p-0` berisi `ul` bergaris `lavender`. Di hari yang sama, yang terakhir dicatat di atas.
+4. **Diarsipkan** (11.6), hanya kalau ada isinya di bulan itu.
+
+**Baris transaksi** = satu `button` selebar Card, tinggi minimal 72, `p-4 gap-4`, tanpa chevron. MenuRow di kiri, nominal di kanan (`text-sm font-semibold tabular-nums shrink-0`, tidak pernah dipotong; judul dan keterangan yang `truncate`). Menekan baris membuka sheet Ubah.
+
+| | Judul | Keterangan | Ikon |
+|---|---|---|---|
+| Ada catatan | catatan | "{kategori}, {akun}" | ikon kategori, lavender |
+| Tanpa catatan | nama kategori | "{akun}" | ikon kategori, lavender |
+| Tanpa kategori | catatan, atau "Tanpa kategori" | "{akun}" | `category`, lavender |
+| Transfer | catatan, atau "Transfer" | "{akun asal} ke {akun tujuan}" | `swap_horiz`, blue |
+
+| Keadaan | Tampilan (menggantikan blok 3) |
+|---|---|
+| Belum pernah mencatat | EmptyState `receipt_long`: "Belum ada transaksi", "Mulai dari satu pengeluaran hari ini, yang kecil juga boleh.", tanpa tombol karena Card Catat ada di atasnya |
+| Bulan ini kosong | EmptyState `receipt_long`: "Bulan ini masih kosong", "Nggak ada transaksi di {November 2026}." |
+| Saringan kosong | EmptyState `receipt_long`: "Nggak ada {pemasukan}", "Nggak ada {pemasukan} di {November 2026}.", Button secondary **Lihat semua** (mengembalikan saringan) |
+| Loading, buka halaman | `loading.tsx` sendiri: Skeleton 144, 168, lalu 224 (aturan 8.6) |
+| Loading, ganti bulan | Nama bulan dan chip langsung berganti; header menampilkan Skeleton di tempat angka; blok 3 dan 4 jadi satu Skeleton 224 (aturan 8.6). Ketuk cepat berkali-kali: hanya bulan terakhir yang tampil |
+| Gagal, buka halaman | `error.tsx` (5.1) |
+| Gagal, ganti bulan | Blok 3 jadi EmptyState varian error 5.1 dengan "Coba lagi"; Card di atasnya tetap bisa dipakai |
+
+### 11.3 Membuka form
+
+| Dari | Cara | Jenis awal |
+|---|---|---|
+| Beranda | Tombol **Catat** di lingkaran saldo, sheet terbuka di Beranda | Pengeluaran |
+| Navbar | Tekan Transaksi, lalu salah satu dari tiga tombol di Card Catat | sesuai tombol |
+
+Navbar tidak diubah: tetap lima menu, tanpa tombol melayang.
+
+Tombol Catat: Button secondary (2.1), ikon kiri `add`, teks "Catat", `aria-label="Catat transaksi"`, 8 di bawah angka. Label, angka, dan tombol rata tengah di lingkaran.
+
+### 11.4 Sheet Catat dan Ubah
+
+Satu `BottomSheet` yang sama di Beranda dan Transaksi.
+
+| Urut | Field | Komponen | Isi awal (Catat) |
+|---|---|---|---|
+| 1 | Jenis | ChoiceGroup tiga kolom (11.8) | 11.3 |
+| 2 | Nominal | RupiahInput | kosong |
+| 3 | Akun; saat Transfer jadi **Dari akun** lalu **Ke akun** | Select | Akun / Dari akun: akun yang terakhir dipakai mencatat kalau masih aktif, selain itu akun aktif pertama. Ke akun: akun satunya kalau pas ada dua, selain itu "Pilih akun" |
+| 4 | Kategori (tidak ada saat Transfer) | Select | "Tanpa kategori" |
+| 5 | Tanggal | Input `type="date"` | hari ini |
+| 6 | Catatan (opsional) | Input, `autoComplete="off"`, `autoCapitalize="sentences"` | kosong |
+
+- Judul: "Catat transaksi" / "Ubah transaksi". Footer Catat: primary `fullWidth` **Simpan transaksi**. Ubah: primary **Simpan perubahan**, lalu secondary **Arsipkan transaksi** (`gap-2`).
+- Isi pilihan akun: "{nama} ({saldo})", dikelompokkan per jenis dengan `optgroup` (label dan urutan 10.2), hanya yang aktif. Akun terpilih ditandai lingkaran warna jenisnya (11.8). Isi pilihan kategori: "Tanpa kategori", lalu kategori aktif jenis itu, urutan 11.5.
+- Transaksi lama yang akun atau kategorinya sudah diarsipkan: pilihan itu tetap ada dengan akhiran "(diarsipkan)" dan boleh dipertahankan. Yang arsip lainnya tidak muncul.
+- Ganti jenis: nominal, tanggal, dan catatan tetap; Akun dan Dari akun berbagi isi; kategori diingat per jenis. Jenis juga boleh diganti saat Ubah.
+- "Hari ini" memakai tanggal perangkat, bukan Asia/Jakarta, supaya benar di WITA dan WIT lewat tengah malam. Server memberi kelonggaran satu hari.
+
+| Field | Cek | Pesan |
+|---|---|---|
+| Nominal | kosong atau 0 | Isi nominalnya dulu, ya. |
+| | lebih dari 99.999.999.999 | Kegedean, maksimal Rp99.999.999.999. |
+| Ke akun | belum dipilih | Pilih akun tujuannya dulu, ya. |
+| | sama dengan Dari akun | Pilih akun yang beda dari asalnya. |
+| Tanggal | kosong atau tidak lengkap | Pilih tanggalnya dulu, ya. |
+| | sesudah hari ini | Belum bisa buat tanggal nanti. Paling akhir hari ini. |
+| | sebelum 1 Januari 2000 | Kelamaan. Paling awal 1 Januari 2000. |
+| Catatan (di-trim) | lebih dari 80 karakter (`[...v].length`) | Kepanjangan, maksimal 80 karakter. |
+
+Kalau Dari akun diganti, Ke akun yang sudah terisi dicek ulang.
+
+| Keadaan | Tampilan |
+|---|---|
+| Belum ada akun aktif | Body hanya EmptyState `account_balance_wallet`: "Belum ada akun aktif", "Transaksi perlu tempat uangnya. Tambah atau pulihkan satu akun dulu.", primary **Buka My Wallet** (`Link` ke `/lainnya/wallet`). Tanpa footer |
+| Transfer, akun aktif cuma satu | Jenis tetap di atas, di bawahnya EmptyState `swap_horiz`: "Butuh dua akun", "Transfer itu mindahin uang antar akun kamu. Tambah satu akun lagi, ya.", tombol yang sama. Tanpa footer. Tidak berlaku saat mengubah transfer lama |
+| Menyimpan | 10.6: tombol `loading`, isian tidak bisa diubah, sheet tidak bisa ditutup |
+| Gagal | `FormAlert` 10.6, isian utuh, coba lagi tidak membuat transaksi dobel |
+| Transaksi sudah diarsipkan di tempat lain | `FormAlert` "Transaksi ini udah diarsipkan. Tutup, lalu cek lagi daftarnya." |
+| Akun atau kategori baru saja diarsipkan di tempat lain | `FormAlert` "Akun atau kategorinya udah nggak aktif. Tutup, lalu coba lagi." |
+| Sukses di Transaksi | Sheet tutup. Pindah ke bulan transaksi itu kalau beda, saringan kembali ke Semua kalau menyembunyikannya, lalu fokus dan scroll ke barisnya |
+| Sukses di Beranda | Sheet tutup, tetap di Beranda, fokus kembali ke pemicu |
+
+Tanpa toast; hasilnya dibacakan lewat `role="status"` `sr-only`: "Transaksi disimpan" / "diubah" / "diarsipkan" / "dipulihkan". **Buang isian** (10.6) berlaku kalau ada isian selain Jenis yang beda dari isi awal.
+
+### 11.5 Kategori (`/lainnya/kategori`)
+
+Pintu masuk: baris Kategori di Lainnya, tepat di bawah My Wallet (5.3). Header dan tombol kembali sama dengan My Wallet (10.1); H1 dan `<title>` "Kategori", angka utama "Kategori aktif" (bilangan biasa, tanpa Rp). Lainnya tetap aktif di navigasi.
+
+Isi: Card **Tambah kategori** (MenuRow `add`, "Buat uang masuk atau keluar"), grup **Pengeluaran**, grup **Pemasukan**, lalu **Diarsipkan**. Grup dan baris sama dengan 10.4, tanpa saldo: ikon 40 lavender, nama `truncate`, `chevron_right`.
+
+Kategori bawaan, dibuat untuk tiap space baru dan space yang sudah ada, urut:
+
+| Pengeluaran | Ikon | Pemasukan | Ikon |
+|---|---|---|---|
+| Makan & minum | `restaurant` | Gaji | `payments` |
+| Belanja | `shopping_bag` | Usaha | `storefront` |
+| Transportasi | `directions_car` | Freelance | `computer` |
+| Tagihan & pulsa | `receipt_long` | Uang saku | `savings` |
+| Rumah | `cottage` | Bonus & hadiah | `redeem` |
+| Kesehatan | `medical_services` | Lainnya | `category` |
+| Hiburan | `movie` | | |
+| Pendidikan | `school` | | |
+| Keluarga | `family_restroom` | | |
+| Sedekah & hadiah | `redeem` | | |
+| Biaya admin | `percent` | | |
+| Lainnya | `category` | | |
+
+Buatan user selalu berikon `category` dan diletakkan sesudah yang bawaan, yang lama di atas. Yang bawaan boleh diubah namanya dan diarsipkan juga.
+
+| Sheet | Tambah kategori | Ubah kategori |
+|---|---|---|
+| 1. Jenis | ChoiceGroup dua kolom: Pengeluaran (awal), Pemasukan | tidak ada; keterangan `text-sm text-muted` "Kategori pengeluaran" |
+| 2. Nama kategori | Input, placeholder "Contoh: Jajan" / "Contoh: Komisi" ikut jenis | sesuai data, hint "Transaksi lama ikut pakai nama baru." |
+| Footer | primary **Simpan kategori** | primary **Simpan perubahan**, secondary **Arsipkan kategori** |
+
+- Nama di-trim. Kosong: "Kasih nama kategorinya dulu, ya." Lebih dari 40 karakter: "Kepanjangan, maksimal 40 karakter." Nama boleh sama.
+- Arsipkan, isi sheet berganti: judul "Arsipkan {nama}?", body "Nggak muncul lagi waktu nyatat. Transaksi lama tetap pakai kategori ini, dan bisa dipulihkan kapan aja.", destructive **Ya, arsipkan**, secondary **Batal**.
+- Sudah diarsipkan di tempat lain: `FormAlert` "Kategori ini udah nggak aktif. Tutup, lalu cek lagi daftarnya."
+- Diarsipkan: sama dengan 10.7, "3 kategori", keterangan baris = jenisnya.
+
+| Keadaan | Tampilan |
+|---|---|
+| Satu jenis kosong | Grup itu tidak tampil |
+| Semua diarsipkan | Card Tambah dan grup diganti EmptyState `category`: "Nggak ada kategori aktif", "Tambah yang baru, atau pulihkan yang ada di bawah.", primary **Tambah kategori** |
+| Loading | Skeleton 72, lalu Skeleton 224 |
+| Gagal, sukses | sama dengan 10.4 |
+
+### 11.6 Arsipkan dan batalkan transaksi
+
+Arsipkan memakai konfirmasi di sheet yang sama, dengan perilaku 10.6:
+
+| Bagian | Isi |
+|---|---|
+| Judul | Arsipkan transaksi ini? |
+| Body | "{judul baris}, {nominal dengan tanda}, {31 Des 2026}." lalu "Saldo akun dihitung ulang tanpa transaksi ini. Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi." |
+| Footer | destructive **Ya, arsipkan**, secondary **Batal** |
+
+- Sukses: sheet tutup, baris hilang, angka dihitung ulang. Fokus ke baris berikutnya, kalau tidak ada ke baris sebelumnya, kalau tidak ada juga ke tombol Pengeluaran di Card Catat (di Beranda: tombol Catat).
+- **Membatalkan**: blok Diarsipkan (10.7) di bawah daftar, berisi arsip bulan yang dipilih, "2 transaksi", tidak ikut saringan. Baris: judul dan ikon 11.2 (lingkaran line), keterangan "{nominal dengan tanda}, {31 Des}", tombol **Pulihkan** (`aria-label="Pulihkan {judul}, {nominal}"`). Tidak ada batas waktu dan tidak ada hapus permanen.
+- Pulihkan: saldo kembali seperti semula, fokus dan scroll ke barisnya (saringan kembali ke Semua kalau menyembunyikannya). Berhasil juga kalau akun atau kategorinya sudah diarsipkan.
+
+### 11.7 Beranda
+
+- Lingkaran saldo: "Total saldo", angka, tombol **Catat**. Cincin pengeluaran belum digambar.
+- Card Pemasukan dan Pengeluaran: jumlah bulan berjalan, tanpa tanda, warna `ink`. Tetap membuka `/transaksi`.
+- **Transaksi terbaru**: lima transaksi terakhir menurut tanggal lalu waktu dicatat, dari bulan mana pun. Card `p-0`, baris 11.2 dengan keterangan "{akun}, {30 Des}" (transfer: "{asal} ke {tujuan}, {30 Des}"). Menekan baris membuka sheet Ubah di Beranda. Baris terakhir `Link` ke `/transaksi`: "Lihat semua", bentuknya sama dengan "Kelola akun" (10.3), garis pemisah `lavender`.
+- Kosong: Card `p-4`, MenuRow `receipt_long`: "Belum ada transaksi", "Tekan Catat di atas buat mulai."
+- Loading dan gagal: 5.1. Gagal dibaca tidak pernah tampil sebagai Rp0 atau "Belum ada transaksi".
+
+### 11.8 Komponen
+
+**Select** (baru, `components/ui/`): `<select>` asli, jadi pemilihnya bawaan HP. Label, field, pesan, dan semua keadaan sama dengan Input (2.2); `appearance-none pl-4 pr-12 truncate`, ikon `expand_more` 24 `text-muted` 16 dari tepi kanan, `pointer-events-none`. Saat menyimpan: perubahan diabaikan dan tampilan tetap (`readOnly` tidak berlaku untuk select). Khusus pilihan akun: lingkaran 32 berwarna jenis (10.2) dengan ikon jenis 16 `ink` di kiri, 8 dari tepi, `aria-hidden`, `pointer-events-none`, field `pl-12`. Selama "Pilih akun": tanpa lingkaran, `pl-4`. Daftar pilihannya sendiri milik HP, jadi tidak diwarnai.
+
+**ChoiceGroup tiga kolom** (tambahan pada 10.5): `grid-cols-3 gap-2`, tinggi 56, `px-1`, ikon 16 di atas label `text-xs`. Warna dan keadaan tetap. Ikon: Pemasukan `arrow_downward`, Pengeluaran `arrow_upward`, Transfer `swap_horiz`.
+
+**Input tanggal**: Input biasa, ditambah `appearance-none min-w-0` supaya di iOS tidak keluar dari kolom dan tetap setinggi 48.
+
+| Elemen | Tekan | Geser | Fokus |
+|---|---|---|---|
+| Tombol di Card Catat, tombol bulan | 11.2 | scroll halaman, tidak mengganti bulan | outline global |
+| Baris transaksi, baris kategori | `bg-lavender`, hover `bg-bg` | scroll halaman, tanpa usap untuk hapus | outline ke dalam |
+| Tombol Catat | 2.1 | scroll halaman | outline putih |
+| Select, tanggal | membuka pemilih bawaan | tidak ada | 2.2 |
+
+Tablet dan desktop: kolom 448 yang sama, sheet jadi dialog 480 (2.4).
+
+### 11.9 Daftar cek QC
+
+375x812 kecuali disebut lain, pakai akun tes dengan minimal dua akun uang.
+
+| # | Cek | Lulus kalau |
+|---|---|---|
+| 1 | Buka form | Catat di Beranda membuka Pengeluaran; tiga tombol di Transaksi membuka jenisnya masing-masing; navbar tetap lima menu |
+| 2 | Pemasukan dan pengeluaran | Tersimpan dengan tanda, warna, ikon, dan tanggal yang benar; saldo akun naik atau turun tepat sebesar nominal |
+| 3 | Transfer | Akun asal turun, tujuan naik, total saldo tetap; pemasukan, pengeluaran, arus kas, dan jumlah harian tidak berubah |
+| 4 | Hitungan | Saldo awal 1.000.000, masuk 500.000, keluar 125.000, transfer keluar 200.000 = 1.175.000; akun tujuan bertambah 200.000. Sama di Beranda, Lainnya, My Wallet, sebelum dan sesudah muat ulang |
+| 5 | Saldo minus | Pengeluaran melebihi saldo tersimpan; saldo dan total tampil `-Rp...` |
+| 6 | Batas isian | Semua pesan di tabel 11.4 muncul pada nilai batasnya: 0; 99.999.999.999 dan 100.000.000.000; akun sama; besok; 31 Des 1999; catatan 80 dan 81 karakter |
+| 7 | Isian minimum | Cukup nominal: tersimpan hari ini, akun awal, "Tanpa kategori" |
+| 8 | Ganti jenis | Nominal, tanggal, catatan tetap; pilihan kategori ikut jenis; kembali ke jenis awal mengembalikan kategorinya |
+| 9 | Ubah | Isian sesuai data; mengganti nominal, akun, jenis, atau tanggal membetulkan saldo semua akun terkait; simpan tanpa perubahan menutup sheet |
+| 10 | Arsip | Konfirmasi menyebut transaksinya; Batal kembali ke form; sesudahnya hilang dari daftar, Beranda, dan semua angka |
+| 11 | Batalkan arsip | Ada di Diarsipkan bulannya, juga sesudah muat ulang; Pulihkan mengembalikan saldo persis; tetap bisa kalau akunnya sudah diarsipkan |
+| 12 | Daftar | Urut tanggal terbaru; "Hari ini" dan "Kemarin" benar; jumlah harian cocok; isi baris sesuai 11.2 |
+| 13 | Ganti bulan | Daftar, chip, dan arus kas ikut; tombol mati di ujung; ketuk cepat berakhir di bulan yang benar; muat ulang tetap di bulan itu; back keluar dari halaman, bukan mundur bulan |
+| 14 | Tanggal bulan lain | Mencatat tanggal bulan lalu dari Transaksi memindahkan ke bulan itu dan menyorot barisnya; Pemasukan dan Pengeluaran di Beranda tidak berubah |
+| 15 | Saringan | Tiap pilihan hanya menampilkan jenisnya; angka header tetap; keadaan kosong punya "Lihat semua" yang bekerja |
+| 16 | Kategori bawaan | Akun lama dan akun baru punya 12 pengeluaran dan 6 pemasukan sesuai 11.5, tidak dobel |
+| 17 | Kelola kategori | Tambah muncul di form; ubah nama ikut di transaksi lama; arsip hilang dari form tapi tetap di transaksi lama; pulihkan mengembalikan; batas 40 dan 41 karakter |
+| 18 | Akun kurang | Tanpa akun aktif dan transfer dengan satu akun menampilkan keadaan 11.4, tombolnya membuka My Wallet |
+| 19 | Akun arsip | Transaksinya tetap tampil dan bisa diubah tanpa mengganti akun; akun arsip lain tidak bisa dipilih |
+| 20 | Offline | Simpan, arsip, pulihkan menampilkan pesan dan isian utuh; coba lagi berhasil tanpa dobel; tekan Simpan berkali-kali hanya membuat satu |
+| 21 | Tutup form terisi | Sama dengan cek 11 di 10.9 |
+| 22 | Gagal baca | Tidak pernah tampil Rp0 atau "Belum ada" saat data gagal dibaca |
+| 23 | Data terpisah | Akun tes A tidak bisa membaca atau mengubah transaksi dan kategori B, atau memakai akun uang dan kategori B di transaksinya, juga lewat API langsung |
+| 24 | Zona waktu | Perangkat di WITA pukul 00.30: tanggal awal benar dan bisa disimpan |
+| 25 | Keyboard dan fokus | Semua bisa dengan Tab, panah, Enter, Escape. Escape saat pemilih Select atau tanggal terbuka hanya menutup pemilihnya. Fokus kembali sesuai 11.4 dan 11.6 |
+| 26 | Keyboard HP | Tiap field dan tombol simpan bisa dicapai di 375x667 saat keyboard terbuka |
+| 27 | Lebar | 320, 375, 768, 1024, 1280 dengan catatan 80 karakter, nama 40 karakter, nominal 99.999.999.999: tidak ada scroll samping, nominal utuh, label jenis tidak terpotong, tombol Catat tetap di dalam lingkaran |
+| 28 | Reduced motion | Sheet dan pindah halaman berganti seketika |
+| 29 | Regresi | Bagian 9 dan 10.9 tetap lulus |
+| 30 | Warna akun di form | Lingkaran di field Akun, Dari akun, dan Ke akun langsung ikut warna dan ikon jenis saat pilihan diganti; pilihan terkelompok per jenis |

@@ -29,13 +29,13 @@ export function WalletSummary({ accounts }: { accounts: Account[] }) {
   }
 
   return (
-    <Card href="/lainnya/wallet" tone="bg-blue" padding="p-0">
+    <Card href="/lainnya/wallet" padding="p-0" className="overflow-hidden">
       <span className="flex flex-col divide-y divide-white">
         {groupByKind(accounts).map((group) => (
-          <span key={group.value} className="flex min-h-18 items-center gap-4 p-4">
+          <span key={group.value} className={`flex min-h-18 items-center gap-4 p-4 ${group.card}`}>
             <MenuRow
               icon={group.icon}
-              tone="white"
+              tone={group.onCard}
               title={group.label}
               description={
                 <span className="block truncate">

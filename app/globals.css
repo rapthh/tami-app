@@ -22,6 +22,11 @@
   --color-expense-strong: #A03B34;  /* di atas lavender/blue, dan tekan destructive */
   --color-header-end: #6B7398;
   --color-amber: #E0A458;       /* hanya untuk logo */
+  /* warna jenis akun uang, hanya untuk itu (10.2) */
+  --color-akun-bank: #D9E4F2;     /* = blue */
+  --color-akun-ewallet: #E9E3F5;  /* = lavender */
+  --color-akun-tunai: #FFFFFF;
+  --color-akun-custom: #DCEBE8;
 
   --radius-*: initial;
   --radius-card: 24px;

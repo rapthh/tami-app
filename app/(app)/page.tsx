@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { HeaderTotal } from "@/components/header-total";
-import { MenuRow } from "@/components/menu-row";
 import { PageBody } from "@/components/page";
+import { RecentTransactions } from "@/components/transactions/recent";
 import { Card } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { WalletSummary } from "@/components/wallet/summary";
 import { activeAccounts, totalBalance } from "@/lib/accounts";
 import { getAccounts } from "@/lib/accounts-data";
 import { formatRupiah } from "@/lib/format";
+import { dateString, monthOf } from "@/lib/transactions";
+import { getCategories, getLatest, getMonthTotals, getRecent } from "@/lib/transactions-data";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -16,7 +18,7 @@ type SummaryProps = { label: string; href: string; icon: IconName; circle: strin
 /** Card ringkas. Tanpa `value` artinya fiturnya belum ada. */
 function Summary({ label, href, icon, circle, value }: SummaryProps) {
   return (
-    <Card href={href} className="min-w-0">
+    <Card href={href} className="flex-1 basis-[calc(50%-4px)]">
       <span className="flex items-center justify-between">
         <span className={`flex size-8 items-center justify-center rounded-full ${circle}`}>
           <Icon name={icon} size={16} />
@@ -29,7 +31,7 @@ function Summary({ label, href, icon, circle, value }: SummaryProps) {
       {value === undefined ? (
         <span className="text-xs text-muted">Segera hadir</span>
       ) : (
-        <span className="font-display text-lg font-semibold tabular-nums wrap-anywhere">{formatRupiah(value)}</span>
+        <span className="font-display text-lg font-semibold tabular-nums whitespace-nowrap">{formatRupiah(value)}</span>
       )}
     </Card>
   );
@@ -45,21 +47,25 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default async function Beranda() {
-  // Gagal dibaca: error.tsx, jangan sampai tampil "Belum ada akun".
-  const accounts = await getAccounts();
-  if (!accounts) throw new Error("Gagal membaca akun");
-
-  // Belum ada data.
-  const income = 0;
-  const expense = 0;
+  // Gagal dibaca: error.tsx, jangan sampai tampil Rp0, "Belum ada akun", atau "Belum ada transaksi".
+  const month = monthOf(dateString(new Date(), "Asia/Jakarta"));
+  const [accounts, categories, totals, recent, latest] = await Promise.all([
+    getAccounts(),
+    getCategories(),
+    getMonthTotals(month),
+    getRecent(),
+    getLatest(),
+  ]);
+  if (!accounts || !categories || !totals || !recent || !latest) throw new Error("Gagal membaca Beranda");
 
   return (
     <PageBody>
       <HeaderTotal value={totalBalance(accounts)} />
       <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-2 gap-2">
-          <Summary label="Pemasukan" href="/transaksi" icon="arrow_downward" circle="bg-lavender text-income-strong" value={income} />
-          <Summary label="Pengeluaran" href="/transaksi" icon="arrow_upward" circle="bg-lavender text-expense-strong" value={expense} />
+        {/* flex-wrap, bukan grid: card yang nominalnya tidak muat setengah baris mengambil satu baris penuh. */}
+        <div className="flex flex-wrap gap-2">
+          <Summary label="Pemasukan" href="/transaksi" icon="arrow_downward" circle="bg-lavender text-income-strong" value={totals.income} />
+          <Summary label="Pengeluaran" href="/transaksi" icon="arrow_upward" circle="bg-lavender text-expense-strong" value={totals.expense} />
           <Summary label="Goals" href="/goals" icon="flag" circle="bg-blue text-ink" />
           <Summary label="Jadwal" href="/jadwal" icon="event_repeat" circle="bg-blue text-ink" />
         </div>
@@ -67,11 +73,7 @@ export default async function Beranda() {
           <WalletSummary accounts={activeAccounts(accounts)} />
         </Section>
         <Section title="Transaksi terbaru">
-          <Card>
-            <div className="flex items-center gap-4">
-              <MenuRow icon="receipt_long" title="Belum ada transaksi" description="Yang terakhir dicatat bakal muncul di sini." />
-            </div>
-          </Card>
+          <RecentTransactions transactions={recent} accounts={accounts} categories={categories} lastAccountId={latest.accountId} />
         </Section>
       </div>
     </PageBody>

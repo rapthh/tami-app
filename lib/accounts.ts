@@ -4,13 +4,24 @@ import type { IconName } from "../components/ui/icon";
 
 export const MAX_BALANCE = 99_999_999_999;
 
-/** Urutan tetap, dipakai di semua tempat (10.2). */
+/**
+ * Urutan tetap, dipakai di semua tempat (10.2). Warna jenis: `card` latar grup, `tone` lingkaran berwarna,
+ * `onCard` lingkaran di atas latar jenis (putih di atas putih diberi garis).
+ */
 export const KINDS = [
-  { value: "bank", label: "Bank / Debit", icon: "account_balance", tone: "blue", example: "Contoh: BCA" },
-  { value: "ewallet", label: "E-wallet", icon: "smartphone", tone: "lavender", example: "Contoh: GoPay" },
-  { value: "cash", label: "Tunai", icon: "payments", tone: "line", example: "Contoh: Dompet harian" },
-  { value: "custom", label: "Custom", icon: "category", tone: "line", example: "Contoh: Celengan" },
-] as const satisfies readonly { value: string; label: string; icon: IconName; tone: string; example: string }[];
+  { value: "bank", label: "Bank / Debit", icon: "account_balance", card: "bg-akun-bank", tone: "akun-bank", onCard: "white", example: "Contoh: BCA" },
+  { value: "ewallet", label: "E-wallet", icon: "smartphone", card: "bg-akun-ewallet", tone: "akun-ewallet", onCard: "white", example: "Contoh: GoPay" },
+  { value: "cash", label: "Tunai", icon: "payments", card: "bg-akun-tunai", tone: "akun-tunai", onCard: "white-line", example: "Contoh: Dompet harian" },
+  { value: "custom", label: "Custom", icon: "category", card: "bg-akun-custom", tone: "akun-custom", onCard: "white", example: "Contoh: Celengan" },
+] as const satisfies readonly {
+  value: string;
+  label: string;
+  icon: IconName;
+  card: string;
+  tone: string;
+  onCard: string;
+  example: string;
+}[];
 
 export type Kind = (typeof KINDS)[number]["value"];
 
@@ -20,6 +31,8 @@ export type Account = {
   name: string;
   /** Rupiah bulat. */
   opening_balance: number;
+  /** Saldo sekarang, dihitung database: saldo awal ditambah dan dikurangi transaksi. */
+  balance: number;
   archived_at: string | null;
   created_at: string;
 };
@@ -76,7 +89,7 @@ export const activeAccounts = (accounts: readonly Account[]) =>
 export const archivedAccounts = (accounts: readonly Account[]) =>
   accounts.filter((a) => a.archived_at).sort((a, b) => b.archived_at!.localeCompare(a.archived_at!));
 
-export const sumBalance = (accounts: readonly Account[]) => accounts.reduce((sum, a) => sum + a.opening_balance, 0);
+export const sumBalance = (accounts: readonly Account[]) => accounts.reduce((sum, a) => sum + a.balance, 0);
 
 /** Total saldo: hanya akun aktif. */
 export const totalBalance = (accounts: readonly Account[]) => sumBalance(activeAccounts(accounts));

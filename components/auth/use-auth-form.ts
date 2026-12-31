@@ -21,15 +21,16 @@ export function useAuthForm<N extends string>(
   const names = Object.keys(rules) as N[];
   const read = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as Values<N>;
   const focus = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as HTMLElement).focus();
-  // Konfirmasi yang sudah terisi ikut dicek saat password-nya berubah.
+  // Isian yang bergantung ikut dicek: konfirmasi pada password, akun tujuan pada akun asal.
+  const DEPENDS: Record<string, string> = { konfirmasi: "password", tujuan: "akun" };
   const affectedBy = (name: N, values: Values<N>) =>
-    names.filter((other) => other === name || (name === "password" && other === "konfirmasi" && values[other]));
+    names.filter((other) => other === name || (DEPENDS[other] === name && values[other]));
 
   const field = (name: N) => ({
     name,
     error: errors[name],
     readOnly: busy,
-    onBlur(event: React.FocusEvent<HTMLInputElement>) {
+    onBlur(event: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) {
       // Fokus pindah karena tautan atau tombol sedang ditekan: pesan baru akan menggesernya dan ketukannya hilang.
       if (event.relatedTarget?.matches(":active")) return;
       const values = read(event.currentTarget.form!);
@@ -41,7 +42,7 @@ export function useAuthForm<N extends string>(
         return next;
       });
     },
-    onChange(event: React.ChangeEvent<HTMLInputElement>) {
+    onChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
       const values = read(event.currentTarget.form!);
       setErrors((current) => {
         const next = { ...current };

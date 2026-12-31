@@ -1,6 +1,17 @@
 import { Icon, type IconName } from "./ui/icon";
 
-const TONES = { lavender: "bg-lavender", blue: "bg-blue", line: "bg-line", white: "bg-white" };
+export const TONES = {
+  lavender: "bg-lavender",
+  blue: "bg-blue",
+  line: "bg-line",
+  white: "bg-white",
+  "white-line": "bg-white border border-line",
+  // Warna jenis akun uang (10.2).
+  "akun-bank": "bg-akun-bank",
+  "akun-ewallet": "bg-akun-ewallet",
+  "akun-tunai": "bg-akun-tunai border border-line",
+  "akun-custom": "bg-akun-custom",
+};
 
 type Props = { icon: IconName; title: React.ReactNode; description: React.ReactNode; tone?: keyof typeof TONES };
 
