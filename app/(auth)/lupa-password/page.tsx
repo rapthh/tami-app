@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import { AuthPage } from "@/components/auth/auth-page";
+import { isLoggedIn } from "@/lib/supabase/server";
 import { LupaPasswordForm } from "./form";
 
 export const metadata: Metadata = { title: "Lupa password" };
 
-export default function LupaPassword() {
-  return (
-    <AuthPage title="Lupa password">
-      <LupaPasswordForm />
-    </AuthPage>
-  );
+export default async function LupaPassword() {
+  return <LupaPasswordForm loggedIn={await isLoggedIn()} />;
 }

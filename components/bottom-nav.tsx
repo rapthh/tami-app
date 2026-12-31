@@ -77,7 +77,8 @@ export function BottomNav() {
   useEffect(() => {
     let width = bar.current!.offsetWidth;
     const observer = new ResizeObserver(() => {
-      if (bar.current!.offsetWidth === width || drag.current?.moving) return;
+      // Saat nav di-unmount, ref sudah dilepas sebelum observer sempat diputus.
+      if (!bar.current || bar.current.offsetWidth === width || drag.current?.moving) return;
       width = bar.current!.offsetWidth;
       replace();
     });
@@ -205,6 +206,10 @@ export function BottomNav() {
                 links.current[i] = element;
               }}
               href={item.href}
+              // Isi harus sudah ada saat ditekan. Kalau lewat loading.tsx, React menahannya 300ms dan gesernya keburu selesai.
+              // shortcut: halaman bisa dari cache sampai 5 menit; kalau sudah berisi data, segarkan sesudah menyimpan.
+              // Ganti atau hilangnya sesi ditangani components/auth/session-guard.tsx.
+              prefetch={true}
               draggable={false}
               data-home={home || undefined}
               aria-current={active ? "page" : undefined}

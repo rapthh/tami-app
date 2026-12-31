@@ -44,9 +44,6 @@
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
-
-  --animate-denyut: denyut 1.2s ease-in-out infinite;
-  @keyframes denyut { 50% { opacity: 0.5; } }
 }
 
 :root {
@@ -58,7 +55,10 @@
 
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
 
-:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Di @layer base supaya utilitas seperti focus-visible:-outline-offset-2 bisa menang. */
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
 .on-header :focus-visible { outline-color: #FFFFFF; }
 header.on-header { background-image: linear-gradient(135deg, var(--color-primary), var(--color-header-end)); }
 
@@ -67,9 +67,22 @@ a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manip
 /* Halaman di belakang bottom sheet tidak ikut ter-scroll. */
 html:has(dialog:modal) { overflow: hidden; }
 
-/* Skeleton baru muncul kalau muat lebih dari 100ms. */
-.muat-tunda { animation: muncul 0s linear 100ms both; }
-@keyframes muncul { from { visibility: hidden; } to { visibility: visible; } }
+/* Geser isi antar layar (DESIGN.md 8.4). backwards: transform tidak tertinggal sesudah selesai. */
+.geser-maju { --geser: 32px; animation: geser-masuk var(--dur-enter) var(--ease-enter) backwards; }
+.geser-mundur { --geser: -32px; animation: geser-masuk var(--dur-enter) var(--ease-enter) backwards; }
+@keyframes geser-masuk { from { opacity: 0; transform: translateX(var(--geser)); } }
+
+/* Skeleton (DESIGN.md 8.6): tunda dan pudar di pembungkus, kilau di tiap blok. */
+.muat-tunda { animation: muncul var(--dur-exit) ease-out 300ms both; }
+@keyframes muncul { from { opacity: 0; visibility: hidden; } }
+
+.kilau { position: relative; overflow: hidden; }
+.kilau::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, var(--color-transparent), color-mix(in srgb, var(--color-white) 60%, transparent), var(--color-transparent));
+  animation: kilau 1.5s ease-in-out infinite;
+}
+@keyframes kilau { to { transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -77,5 +90,6 @@ html:has(dialog:modal) { overflow: hidden; }
     animation-duration: 0ms !important;
     animation-iteration-count: 1 !important;
   }
+  .kilau::after { display: none; }
   /* spinner tetap tampil, hanya diam. Teks "Memuat" tetap ada untuk pembaca layar. */
 }

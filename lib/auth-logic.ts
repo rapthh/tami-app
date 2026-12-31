@@ -1,13 +1,15 @@
 // Logika murni akun (tanpa DOM dan Supabase) supaya bisa dites dengan `node --test`. Teks dari DESIGN.md bagian 7.
 
-const GUEST_ONLY = ["/masuk", "/daftar", "/lupa-password"];
+const GUEST_ONLY = ["/masuk", "/daftar"];
+/** Boleh dibuka dengan atau tanpa login. /password-baru memeriksa sesi dari link sendiri. */
+const OPEN = ["/lupa-password", "/password-baru"];
 
 /**
  * Tujuan pengalihan, atau null kalau halaman boleh dibuka. Rute baru otomatis terkunci.
  * Tujuannya hanya dua alamat tetap, tidak pernah dari URL (tidak ada open redirect).
  */
 export function redirectFor(pathname: string, loggedIn: boolean): "/" | "/masuk" | null {
-  if (pathname === "/password-baru") return null; // halamannya memeriksa sesi dari link sendiri
+  if (OPEN.includes(pathname)) return null;
   if (GUEST_ONLY.includes(pathname)) return loggedIn ? "/" : null;
   return loggedIn ? null : "/masuk";
 }
@@ -30,9 +32,33 @@ export const checkCurrentPassword = (value: string) => (value ? undefined : "Isi
 
 export function checkNewPassword(value: string) {
   if (!value) return "Bikin password dulu, ya.";
-  if (value.length < 8) return "Tambahin lagi, minimal 8 karakter.";
-  if (value.length > 72) return "Kepanjangan, maksimal 72 karakter.";
+  // Sama dengan server: minimal per karakter, maksimal per byte (bcrypt berhenti di 72 byte).
+  if ([...value].length < 8) return "Tambahin lagi, minimal 8 karakter.";
+  if (new TextEncoder().encode(value).length > 72) {
+    return "Kepanjangan. Maksimal 72 huruf biasa; huruf beraksen dan emoji dihitung lebih.";
+  }
 }
+
+/**
+ * ID pemilik sesi (`sub` di access token) dari `document.cookie`; null kalau tidak ada atau tidak terbaca.
+ * Dibaca langsung, bukan lewat getSession(), karena harus selesai sebelum layar digambar.
+ * Format @supabase/ssr: "base64-" + JSON sesi (base64url), bisa dipotong jadi nama.0, nama.1, dan seterusnya.
+ */
+export function sessionOwner(cookies: string, name: string): string | null {
+  const jar = new Map(cookies.split("; ").map((c) => [c.slice(0, c.indexOf("=")), c.slice(c.indexOf("=") + 1)]));
+  let value = jar.get(name) ?? "";
+  if (!value) for (let i = 0; jar.has(`${name}.${i}`); i++) value += jar.get(`${name}.${i}`);
+  const decode = (text: string) => JSON.parse(atob(text.replace(/-/g, "+").replace(/_/g, "/")));
+  try {
+    return decode(decode(value.replace(/^base64-/, "")).access_token.split(".")[1]).sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sesudah signOut gagal: true hanya kalau sesi di perangkat ini pasti sudah hilang. */
+export const sessionRemoved = ({ data, error }: { data: { session: unknown }; error: unknown }) =>
+  !data.session && !error;
 
 export function checkConfirmation(value: string, password: string) {
   if (!value) return "Ulangi password kamu, ya.";

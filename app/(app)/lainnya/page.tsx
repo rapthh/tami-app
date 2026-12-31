@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Logout } from "@/components/auth/logout";
 import { MenuRow } from "@/components/menu-row";
-import { PageBody, PageHeader } from "@/components/page";
+import { PageBody } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { IconName } from "@/components/ui/icon";
@@ -31,28 +31,25 @@ const GROUPS: { title: string; rows: Row[] }[] = [
 
 export default function Lainnya() {
   return (
-    <>
-      <PageHeader title="Lainnya" />
-      <PageBody>
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
-          {GROUPS.map((group) => (
-            <section key={group.title} className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-muted">{group.title}</h2>
-              <Card padding="p-0">
-                <ul className="divide-y divide-lavender">
-                  {group.rows.map(([title, description, icon]) => (
-                    <li key={title} className="flex min-h-18 items-center gap-4 p-4">
-                      <MenuRow icon={icon} title={title} description={description} />
-                      <Badge>Segera hadir</Badge>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </section>
-          ))}
-        </div>
-        <Logout />
-      </PageBody>
-    </>
+    <PageBody>
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        {GROUPS.map((group) => (
+          <section key={group.title} className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-muted">{group.title}</h2>
+            <Card padding="p-0">
+              <ul className="divide-y divide-lavender">
+                {group.rows.map(([title, description, icon]) => (
+                  <li key={title} className="flex min-h-18 items-center gap-4 p-4">
+                    <MenuRow icon={icon} title={title} description={description} />
+                    <Badge>Segera hadir</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </section>
+        ))}
+      </div>
+      <Logout />
+    </PageBody>
   );
 }

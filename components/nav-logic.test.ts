@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activeIndex, boxAt, isDrag, nearestIndex, shouldCloseSheet, type Box } from "./nav-logic.ts";
+import { activeIndex, boxAt, isDrag, nearestIndex, shouldCloseSheet, slideClass, type Box } from "./nav-logic.ts";
 
 const hrefs = ["/transaksi", "/jadwal", "/", "/goals", "/lainnya"];
 // Lima slot selebar 67; yang tengah lingkaran Beranda 64x64 yang naik ke atas.
@@ -16,6 +16,14 @@ test("menu aktif mengikuti rute", () => {
   assert.equal(activeIndex("/goals/abc", hrefs), 3);
   assert.equal(activeIndex("/goalsku", hrefs), -1);
   assert.equal(activeIndex("/komponen", hrefs), -1);
+});
+
+test("arah geser isi mengikuti urutan", () => {
+  assert.equal(slideClass(0, 4), "geser-maju");
+  assert.equal(slideClass(3, 2), "geser-mundur");
+  assert.equal(slideClass(2, 2), "");
+  assert.equal(slideClass(-1, 2), "");
+  assert.equal(slideClass(2, -1), "");
 });
 
 test("item terdekat dari posisi jari", () => {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { shouldCloseSheet } from "../nav-logic.ts";
+import { focusOnMount } from "./focus";
 import { Icon } from "./icon";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   title: string;
   /** Form sudah diisi: geser, ketuk latar, dan Escape tidak menutup. Hanya tombol tutup. */
   dirty?: boolean;
+  /** Pindahkan fokus ke judul, misalnya saat isi sheet berganti. */
+  focusTitle?: boolean;
   footer?: React.ReactNode;
   children: React.ReactNode;
 };
@@ -33,11 +36,12 @@ function slide(dialog: HTMLDialogElement, from: string, to: string, token: "--du
   });
 }
 
-export function BottomSheet({ open, onClose, title, dirty = false, footer, children }: Props) {
+export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, footer, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ startY: number; lastY: number; lastT: number; velocity: number } | null>(null);
   const downOnBackdrop = useRef(false);
   const titleId = useId();
+  const [kept, setKept] = useState(0);
 
   useEffect(() => {
     const dialog = ref.current!;
@@ -57,6 +61,17 @@ export function BottomSheet({ open, onClose, title, dirty = false, footer, child
       return () => animation.cancel();
     }
   }, [open]);
+
+  // Pemilik boleh tetap membuka sheet walau diminta tutup (keluar saat offline): kembalikan ke tempatnya.
+  const restore = useEffectEvent(() => {
+    const dialog = ref.current!;
+    if (!open) return;
+    if (!dialog.open) dialog.showModal();
+    const from = dialog.style.transform;
+    dialog.style.transform = "";
+    if (from) slide(dialog, from, "none", "--dur-enter");
+  });
+  useEffect(() => restore(), [kept]);
 
   // Keyboard HP: tinggi maksimal ikut layar yang terlihat, sheet naik setinggi keyboard.
   useEffect(() => {
@@ -104,6 +119,7 @@ export function BottomSheet({ open, onClose, title, dirty = false, footer, child
     const velocity = event.timeStamp - state.lastT > 100 ? 0 : state.velocity;
     if (!cancelled && !dirty && shouldCloseSheet(offset, velocity)) {
       onClose(); // animasi tutup melanjutkan dari posisi jari
+      setKept((count) => count + 1);
       return;
     }
     const from = dialog.style.transform;
@@ -123,8 +139,9 @@ export function BottomSheet({ open, onClose, title, dirty = false, footer, child
       // Form terisi dibuka lagi (isinya masih ada); selain itu samakan state pemiliknya.
       onClose={() => {
         if (!open) return;
-        if (dirty) ref.current!.showModal();
-        else onClose();
+        if (dirty) return ref.current!.showModal();
+        onClose();
+        setKept((count) => count + 1);
       }}
       onPointerDown={(event) => {
         downOnBackdrop.current = onBackdrop(event);
@@ -158,7 +175,12 @@ export function BottomSheet({ open, onClose, title, dirty = false, footer, child
           <div className="h-1 w-10 rounded-full bg-line" />
         </div>
         <div className="flex items-center justify-between gap-2 px-4">
-          <h2 id={titleId} className="font-display text-lg font-semibold">
+          <h2
+            id={titleId}
+            ref={focusTitle ? focusOnMount : undefined}
+            tabIndex={focusTitle ? -1 : undefined}
+            className="font-display text-lg font-semibold"
+          >
             {title}
           </h2>
           <button

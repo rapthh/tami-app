@@ -1,17 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { sessionRemoved } from "@/lib/auth-logic";
 import { browserAuth } from "@/lib/supabase/browser";
 import { MenuRow } from "../menu-row";
 import { BottomSheet } from "../ui/bottom-sheet";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { FormAlert } from "../ui/form-alert";
+import { setSigningOutHere } from "./session-guard";
 
 export function Logout() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Sesi di perangkat sudah hilang, tapi server belum sempat dikasih tahu (DESIGN.md 7.9).
+  const [gone, setGone] = useState(false);
+  const [offlineTries, setOfflineTries] = useState(0);
 
   const close = () => {
     if (!busy) setOpen(false);
@@ -20,13 +25,25 @@ export function Logout() {
   async function logout() {
     setBusy(true);
     setFailed(false);
-    const error = await browserAuth()
-      .signOut({ scope: "local" })
-      .then((result) => result.error, () => true);
+    const auth = browserAuth();
+    setSigningOutHere(true);
+    const error = await auth.signOut({ scope: "local" }).then((result) => result.error, () => true);
     // Muat ulang penuh, supaya halaman yang tersimpan di memori ikut hilang.
     if (!error) return window.location.replace("/masuk");
+    const removed = await auth.getSession().then(sessionRemoved, () => false);
     setBusy(false);
+    if (removed) return setGone(true);
+    setSigningOutHere(false);
     setFailed(true);
+  }
+
+  // Satu-satunya jalan keluar sesudah sesi hilang; tidak pernah balik ke Lainnya seolah masih login.
+  function leave() {
+    if (busy) return;
+    // Saat offline, pindah halaman cuma menampilkan halaman error browser.
+    if (!navigator.onLine) return setOfflineTries((tries) => tries + 1);
+    setBusy(true);
+    window.location.replace("/masuk");
   }
 
   return (
@@ -45,22 +62,43 @@ export function Logout() {
       </Card>
       <BottomSheet
         open={open}
-        onClose={close}
+        onClose={gone ? leave : close}
         dirty={busy}
-        title="Keluar dari TAMI?"
+        title={gone ? "Kamu udah keluar di sini" : "Keluar dari TAMI?"}
+        focusTitle={gone}
         footer={
-          <div className="flex flex-col gap-2">
-            <Button variant="destructive" fullWidth loading={busy} onClick={logout}>
-              Ya, keluar
+          gone ? (
+            <Button fullWidth loading={busy} onClick={leave}>
+              Ke halaman Masuk
             </Button>
-            <Button variant="secondary" fullWidth onClick={close}>
-              Batal
-            </Button>
-          </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <Button variant="destructive" fullWidth loading={busy} onClick={logout}>
+                Ya, keluar
+              </Button>
+              <Button variant="secondary" fullWidth onClick={close}>
+                Batal
+              </Button>
+            </div>
+          )
         }
       >
-        {failed && <FormAlert>Belum berhasil keluar. Cek internet kamu, lalu coba lagi.</FormAlert>}
-        <p className="text-sm">Buat lihat catatan kamu lagi di perangkat ini, kamu perlu masuk ulang.</p>
+        {gone ? (
+          <>
+            {/* key: ketukan berikutnya memunculkan dan memfokus pesannya lagi. */}
+            {offlineTries > 0 && (
+              <FormAlert key={offlineTries}>Internet masih putus. Sambungin dulu, lalu coba lagi.</FormAlert>
+            )}
+            <p className="text-sm">
+              Sesi di perangkat ini sudah dihapus. Server belum sempat dikasih tahu karena koneksinya bermasalah.
+            </p>
+          </>
+        ) : (
+          <>
+            {failed && <FormAlert>Belum berhasil keluar. Cek internet kamu, lalu coba lagi.</FormAlert>}
+            <p className="text-sm">Buat lihat catatan kamu lagi di perangkat ini, kamu perlu masuk ulang.</p>
+          </>
+        )}
       </BottomSheet>
     </>
   );

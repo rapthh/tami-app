@@ -20,6 +20,7 @@ export function SideNav() {
         <Link
           key={item.href}
           href={item.href}
+          prefetch={true} // sama dengan navbar bawah: supaya isinya ikut bergeser
           aria-current={i === active ? "page" : undefined}
           className={`flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-full text-xs transition-[background-color,color,scale] duration-(--dur-press) ease-out active:scale-[0.97] lg:h-11 lg:w-full lg:flex-row lg:justify-start lg:gap-2 lg:px-4 lg:text-sm ${
             i === active ? "bg-lavender font-semibold text-ink" : "font-medium text-muted hover:bg-bg hover:text-ink"

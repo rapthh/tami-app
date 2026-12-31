@@ -7,6 +7,12 @@ export function activeIndex(pathname: string, hrefs: readonly string[]) {
   return hrefs.findIndex((href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)));
 }
 
+/** Kelas geser isi (DESIGN.md 8.3). "" = tanpa animasi: rute di luar daftar atau tidak pindah. */
+export function slideClass(from: number, to: number) {
+  if (from < 0 || to < 0 || from === to) return "";
+  return to > from ? "geser-maju" : "geser-mundur";
+}
+
 const center = (box: Box) => box.x + box.width / 2;
 
 export function nearestIndex(x: number, boxes: readonly Box[]) {

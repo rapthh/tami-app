@@ -20,7 +20,7 @@ async function sendLink(email: string) {
   return error ? explainError(error) : undefined;
 }
 
-export function LupaPasswordForm() {
+export function LupaPasswordForm({ loggedIn }: { loggedIn: boolean }) {
   const [sentTo, setSentTo] = useState<string>();
   const { form, field, failure, busy } = useAuthForm({ email: (v) => checkEmail(v.email) }, async (values) => {
     const email = values.email.trim();
@@ -43,7 +43,7 @@ export function LupaPasswordForm() {
         </FormCard>
       )}
       <AuthFooter>
-        <ButtonLink href="/masuk">Balik ke Masuk</ButtonLink>
+        {loggedIn ? <ButtonLink href="/">Ke Beranda</ButtonLink> : <ButtonLink href="/masuk">Balik ke Masuk</ButtonLink>}
       </AuthFooter>
     </>
   );

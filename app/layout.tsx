@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { ReloadOnRestore } from "@/components/auth/reload-on-restore";
+import { SessionGuard } from "@/components/auth/session-guard";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-jakarta" });
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ReloadOnRestore />
+        <SessionGuard />
         {children}
       </body>
     </html>

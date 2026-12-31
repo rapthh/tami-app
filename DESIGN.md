@@ -111,10 +111,10 @@ Ukuran terkecil 12px. Angka uang nanti pakai `tabular-nums`.
 | Token | Nilai | Untuk |
 |---|---|---|
 | press | 120ms ease-out | tekan, hover, ganti warna |
-| enter | 220ms `ease-enter` | sheet masuk, indikator navbar pindah |
+| enter | 220ms `ease-enter` | sheet masuk, indikator navbar pindah, isi halaman masuk (bagian 8) |
 | exit | 150ms `ease-exit` | sheet keluar, navbar sembunyi |
 
-Hanya `transform`, `opacity`, warna (dan `width`/`height` khusus indikator navbar). Tidak ada animasi berulang selain spinner dan denyut skeleton saat memuat.
+Hanya `transform`, `opacity`, warna (dan `width`/`height` khusus indikator navbar). Tidak ada animasi berulang selain spinner dan kilau skeleton saat memuat.
 
 ### 1.5 Ikon
 
@@ -208,7 +208,7 @@ Pakai `<dialog>` + `showModal()` (fokus terkurung dan Escape sudah bawaan).
 
 ### 2.5 Skeleton
 
-`bg-lavender rounded-card` (baris teks: `rounded-full`, tinggi 16 atau 12; lingkaran: `rounded-full`). Denyut opacity 1 ke 0.5, 1.2 detik, mati saat reduced motion. Bentuk dan ukuran meniru isi asli. Bungkus `role="status"` dengan teks `sr-only` "Memuat". Tidak bisa difokus atau ditekan. Tampilkan hanya kalau muat lebih dari 100ms.
+`bg-lavender rounded-card` (baris teks: `rounded-full`, tinggi 16 atau 12; lingkaran: `rounded-full`). Kilau menyapu kiri ke kanan (8.6), mati saat reduced motion. Bentuk dan ukuran meniru isi asli. Bungkus `role="status"` dengan teks `sr-only` "Memuat". Tidak bisa difokus atau ditekan. Tampilkan hanya kalau muat lebih dari 300ms (8.6).
 
 ### 2.6 Empty state
 
@@ -300,7 +300,7 @@ Rail dan sidebar: `fixed` setinggi `100dvh`, `bg-surface`, garis kanan `lavender
 
 Di bawahnya `main`: `py-4`, jarak antar blok 16.
 
-Struktur yang disarankan: `app/(app)/layout.tsx` (navigasi + main), satu `page.tsx` per rute, `loading.tsx` dan `error.tsx` di `(app)` supaya navbar tetap ada. Komponen `PageHeader` dipakai semua halaman.
+Struktur yang disarankan: `app/(app)/layout.tsx` (navigasi + main), satu `page.tsx` per rute, `loading.tsx` dan `error.tsx` di `(app)` supaya navbar tetap ada. Komponen `PageHeader` dipakai semua halaman; untuk lima menu dirender oleh layout, bukan oleh halaman (8.2).
 
 ## 5. Halaman kosong
 
@@ -310,8 +310,8 @@ Pola halaman: Beranda = dashboard (baru keadaan kosong), Transaksi, Jadwal, Goal
 
 | Keadaan | Isi |
 |---|---|
-| Loading (`loading.tsx`) | header gradasi tetap dengan Skeleton 120x28 (`bg-white/30`), lalu satu Skeleton card setinggi 224. Lainnya: 6 baris Skeleton 72 |
-| Error (`error.tsx`) | Empty state varian error. Judul "Halaman gagal dibuka". Teks "Cek koneksi kamu, lalu coba lagi." Tombol primary "Coba lagi" memanggil `reset()`, loading sampai selesai |
+| Loading (`loading.tsx`) | header asli tetap (judul menu, bukan Skeleton), isi: satu Skeleton card setinggi 224. Lainnya: 6 baris Skeleton 72. Aturan tampil di 8.6 |
+| Error (`error.tsx`) | Empty state varian error. Judul "Halaman gagal dibuka". Teks "Cek koneksi kamu, lalu coba lagi." Tombol primary "Coba lagi" memanggil `retry()` (isi diambil ulang dari server; `reset()` hanya menggambar ulang), loading sampai selesai |
 | Sukses | halaman di bawah ini tampil; belum ada aksi simpan, jadi tidak ada toast |
 
 Selama belum ada data, halaman **tidak** menampilkan saldo, angka, nama, atau contoh apa pun.
@@ -367,7 +367,7 @@ Acuan: `all_design/stitch_tami_ui_ux_design_system/tami_masuk`, `tami_daftar`, `
 
 - Keempatnya di route group `app/(auth)/` dengan layout sendiri: **tanpa** navbar bawah, rail, dan sidebar.
 - Belum login lalu membuka rute di `(app)` (termasuk `/`): diarahkan ke `/masuk` sebelum halaman tampil, tanpa sekilas isi aplikasi. Tidak ada halaman Landing.
-- Sudah login lalu membuka `/masuk`, `/daftar`, atau `/lupa-password`: diarahkan ke `/`.
+- Sudah login lalu membuka `/masuk` atau `/daftar`: diarahkan ke `/`. `/lupa-password` **boleh** dibuka saat login (dipakai tombol "Minta link baru" di 7.8).
 - `/password-baru` dibuka dari link di email. Tanpa sesi yang sah, atau link membawa error: tampil keadaan "link kedaluwarsa" (7.8), bukan dialihkan.
 - Pindah sesudah masuk, daftar, dan keluar pakai `replace`, supaya tombol back tidak balik ke form.
 - Verifikasi email dimatikan sementara: daftar berhasil = langsung masuk. Tidak ada layar "cek email" sesudah daftar.
@@ -413,12 +413,14 @@ Card (statis), Input, Button primary `fullWidth`, Icon, EmptyState, Skeleton, Bo
 | | | bukan bentuk `x@y.z` (sesudah di-trim) | Tulis email lengkap, contoh nama@email.com. |
 | Password (Masuk) | `autoComplete="current-password"` | kosong | Isi password kamu dulu, ya. |
 | Password (Daftar, Password baru) | `autoComplete="new-password"`, hint "Minimal 8 karakter." | kosong | Bikin password dulu, ya. |
-| | | kurang dari 8 | Tambahin lagi, minimal 8 karakter. |
-| | | lebih dari 72 | Kepanjangan, maksimal 72 karakter. |
+| | | kurang dari 8 karakter | Tambahin lagi, minimal 8 karakter. |
+| | | lebih dari 72 **byte** | Kepanjangan. Maksimal 72 huruf biasa; huruf beraksen dan emoji dihitung lebih. |
 | Konfirmasi password | `autoComplete="new-password"` | kosong | Ulangi password kamu, ya. |
 | | | beda dengan password | Belum sama dengan password di atas. |
 
 Kalau password diubah sesudah konfirmasi terisi, konfirmasi dicek ulang. Password tidak di-trim.
+
+Panjang password dihitung sama dengan server: minimal per karakter (`[...v].length`), maksimal per byte UTF-8 (`new TextEncoder().encode(v).length`), karena bcrypt berhenti di 72 byte (`supabase/auth`, `internal/api/password.go`). Field tidak memakai `maxLength`. Minimal password di setelan Supabase juga 8.
 
 Pesan form yang dipakai bersama:
 
@@ -465,7 +467,7 @@ Loading halaman: form tampil langsung, tidak pakai Skeleton (kecuali `/password-
 | Pengantar | Tulis email akun kamu, nanti kami kirim link buat ganti password. |
 | Field | Email |
 | Tombol | **Kirim link** |
-| Bawah | [Balik ke Masuk] |
+| Bawah | [Balik ke Masuk]; kalau sedang login: [Ke Beranda] ke `/` |
 
 - Sukses: Card form diganti EmptyState (ikon `mail`), fokus ke judulnya. Judul "Cek email kamu". Teks "Kalau {email} terdaftar, link ganti password sudah dikirim ke sana. Cek folder spam juga." Tombol secondary **Kirim ulang**. Tautan bawah tetap. Pesannya sama untuk email terdaftar atau tidak.
 - **Kirim ulang**: jeda 60 detik sejak kirim terakhir. Tombol tetap bisa ditekan; selama jeda labelnya "Kirim ulang (45 dtk)" dan ketukan tidak mengirim apa-apa. Pembaca layar tidak dibacakan tiap detik. Sesudah terkirim ulang, teks tambahan "Sudah dikirim lagi." (`role="status"`).
@@ -482,7 +484,7 @@ Loading halaman: form tampil langsung, tidak pakai Skeleton (kecuali `/password-
 | Bawah | tidak ada |
 
 - Selagi link diperiksa: Card berisi Skeleton 2 field + 1 tombol (tinggi 44).
-- Link kedaluwarsa, sudah dipakai, atau tidak sah: EmptyState varian error. Judul "Link-nya udah nggak berlaku". Teks "Minta link baru, lalu buka dari browser yang sama." Tombol primary **Minta link baru** ke `/lupa-password`. Tautan bawah "Balik ke Masuk" (kalau masih ada sesi: "Ke Beranda").
+- Link kedaluwarsa, sudah dipakai, atau tidak sah: EmptyState varian error. Judul "Link-nya udah nggak berlaku". Teks "Minta link baru, lalu buka dari browser yang sama." Tombol primary **Minta link baru** ke `/lupa-password`, juga saat masih login (7.1). Tautan bawah "Balik ke Masuk" (kalau masih ada sesi: "Ke Beranda").
 - Sesi habis saat menyimpan: ganti ke keadaan yang sama.
 - Sama dengan password lama (`same_password`): pesan di bawah field "Pakai password yang beda dari sebelumnya." `weak_password`: seperti 7.6.
 - Sukses: Card diganti EmptyState (ikon `check_circle`), fokus ke judulnya. Judul "Password sudah diganti". Teks "Lain kali masuk pakai password yang baru." Tombol primary **Lanjut ke Beranda**.
@@ -504,7 +506,18 @@ Konfirmasi: `BottomSheet`.
 - Batal, tombol tutup, Escape, geser, atau ketuk latar: sheet tutup, fokus balik ke baris Keluar.
 - **Ya, keluar**: loading; selama itu sheet tidak bisa ditutup dan Batal diabaikan. Hanya sesi di perangkat ini yang diakhiri (`scope: "local"`).
 - Sukses: pindah ke `/masuk`.
-- Gagal: sheet tetap terbuka, `FormAlert` di body: "Belum berhasil keluar. Cek internet kamu, lalu coba lagi."
+- Kalau `signOut` mengembalikan error, periksa sesi lokal (`getSession`). `scope: "local"` menghapus sesi di perangkat **sebelum** menghubungi server, jadi biasanya sudah hilang.
+- Sesi lokal **sudah hilang** (misalnya internet putus): user sudah keluar, jangan bilang gagal. Sheet yang sama berganti isi (jangan langsung pindah halaman, karena saat offline yang muncul halaman error browser):
+
+| Bagian | Isi |
+|---|---|
+| Judul | Kamu udah keluar di sini |
+| Body | Sesi di perangkat ini sudah dihapus. Server belum sempat dikasih tahu karena koneksinya bermasalah. |
+| Footer | Button primary `fullWidth` **Ke halaman Masuk** (tidak ada Batal) |
+
+  - Fokus pindah ke judul. Tombol tutup, Escape, geser, dan ketuk latar menjalankan hal yang sama dengan **Ke halaman Masuk**; tidak pernah kembali ke Lainnya seolah masih login.
+  - **Ke halaman Masuk**: kalau `navigator.onLine` false, tetap di sheet dan tampilkan `FormAlert` "Internet masih putus. Sambungin dulu, lalu coba lagi." Selain itu `location.replace("/masuk")`, tombol loading.
+- Sesi lokal **masih ada**: sheet tetap terbuka, `FormAlert` di body: "Belum berhasil keluar. Cek internet kamu, lalu coba lagi."
 
 ### 7.10 Sentuhan dan akses
 
@@ -519,3 +532,106 @@ Konfirmasi: `BottomSheet`.
 Urutan Tab mengikuti urutan visual: field, tombol lihat password milik field itu, "Lupa password?", tombol kirim, tautan bawah.
 
 Cek tambahan: empat rute di 320, 375, 768, 1280px; keyboard HP terbuka; kirim form kosong; mode offline; link reset lama; tombol back sesudah masuk dan keluar.
+
+## 8. Gerak antar layar
+
+Standar untuk semua layar: yang bergerak hanya **isi**, header dan navigasi diam, arahnya mengikuti urutan.
+
+### 8.1 Teknik
+
+CSS `@keyframes` pada **isi yang baru masuk** saja (`transform` dan `opacity`). Isi lama langsung hilang. Tanpa library dan tanpa API browser khusus, jalan di semua browser, dan ikut jalan saat tombol back.
+
+View Transitions bawaan React (`<ViewTransition>` + `transitionTypes`, ada di Next 16.5) **tidak dipakai**: dokumentasi Next (`node_modules/next/dist/docs/app/guides/view-transitions.md`, "Browser history navigation") menyatakan back/forward browser dan `router.back()` tidak dianimasikan.
+
+### 8.2 Kerangka
+
+Berlaku untuk `(app)` (lima menu) dan `(auth)` (empat layar akun), dengan satu komponen client yang sama di layout masing-masing:
+
+```
+layout (tetap)
+  PageHeader / header akun     <- judul dari pathname, tidak ikut animasi, tidak di-mount ulang
+  div.geser-* key={pathname}   <- hanya ini yang bergerak
+    children (loading.tsx, lalu halaman, atau error.tsx)
+  navbar / rail / sidebar (tetap)
+```
+
+- `page.tsx` dan `loading.tsx` tidak lagi merender header. `(auth)` butuh `layout.tsx` baru; kerangka `AuthPage` (tinggi minimal, header merek, H1) pindah ke sana. Tampilan tidak berubah.
+- Judul menu = `label` di `nav-items.ts`. Judul akun = kolom H1 di 7.1. Rute di luar kedua daftar (misalnya `/komponen`) tetap merender header sendiri dan tidak dianimasikan.
+- Satu pembungkus per rute: pergantian skeleton ke isi asli **di dalamnya** tidak mengulang geseran.
+- `main` diberi `overflow-x: clip` supaya tidak muncul scroll samping.
+
+### 8.3 Arah
+
+Bandingkan posisi rute lama dan baru di daftar. Naik = **maju** (isi masuk dari kanan), turun = **mundur** (masuk dari kiri). Disimpan sebagai state di komponen layout, dihitung saat render.
+
+| Kelompok | Urutan |
+|---|---|
+| Lima menu | Transaksi, Jadwal, Beranda, Goals, Lainnya |
+| Akun | Masuk, Daftar, Lupa password, Password baru |
+
+- Back dan forward browser memakai aturan yang sama, jadi back otomatis berlawanan dengan perpindahan sebelumnya. `replace` juga sama.
+- Lompat lebih dari satu menu: jarak dan durasi tetap, hanya sekali gerak.
+- Tanpa animasi: buka pertama atau muat ulang, pindah antara `(auth)` dan `(app)` (masuk, daftar, keluar), rute di luar daftar, dan perubahan di dalam satu rute (error, sukses, sheet).
+- Rail dan sidebar memakai arah yang sama (urutan navbar bawah). Belum ada desain gerak khusus desktop.
+
+### 8.4 Nilai
+
+```css
+/* globals.css */
+.geser-maju   { --geser: 32px;  animation: geser-masuk var(--dur-enter) var(--ease-enter) backwards; }
+.geser-mundur { --geser: -32px; animation: geser-masuk var(--dur-enter) var(--ease-enter) backwards; }
+@keyframes geser-masuk { from { opacity: 0; transform: translateX(var(--geser)); } }
+```
+
+Durasi 220ms (`--dur-enter`), easing `--ease-enter`, jarak 32px. Pakai `backwards`, jangan `forwards` atau `both`, supaya `transform` tidak tertinggal sesudah selesai.
+
+### 8.5 Sentuhan
+
+| Kejadian | Respons |
+|---|---|
+| Tekan menu atau tautan | Respons tekan dan indikator seperti 3.3, seketika. Isi bergerak saat halaman barunya tiba (dengan `loading.tsx`: skeleton yang masuk) |
+| Tekan berturut-turut | Tidak ada antrean dan tidak ada kunci. Animasi yang sedang jalan dibuang, isi tujuan **terakhir** mulai dari awal. Arah dihitung dari halaman yang terakhir tampil. Kembali ke halaman asal sebelum pindah terjadi: tidak ada gerak |
+| Menekan menu aktif | Scroll ke atas saja (3.3), tanpa geser |
+| Geser indikator navbar | Selama jari menempel hanya indikator yang bergerak, isi diam. Dilepas di menu lain: satu kali geser isi dari menu asal ke tujuan. Batal atau dilepas di menu asal: tidak ada gerak |
+| Menyentuh isi saat masih bergerak | Langsung bereaksi; animasi tidak menghalangi sentuhan |
+| Usap pada isi | Scroll biasa. Tidak ada usap untuk pindah menu |
+| Fokus keyboard | Tidak dipindahkan oleh animasi; urutan Tab tetap |
+
+Sesudah pindah menu, halaman mulai dari atas dengan header terlihat (back browser: posisi scroll dipulihkan seperti biasa).
+
+### 8.6 Loading
+
+| Lama muat | Tampilan |
+|---|---|
+| di bawah 300ms | tidak ada skeleton; area isi kosong lalu isi tampil |
+| 300ms ke atas | skeleton memudar masuk 150ms, lalu berkilau sampai isi datang |
+
+- Isi asli menggantikan skeleton seketika di posisi yang sama, tanpa geser ulang. Tidak ada waktu tampil minimum yang menahan data; pudar masuk sudah mencegah kedip.
+- Tunda dan pudar dipasang di **pembungkus** (`muat-tunda`), kilau di **tiap blok**. Jangan keduanya di satu elemen: properti `animation` saling menimpa (terjadi sekarang di `(app)/loading.tsx`, denyutnya tidak jalan).
+- Loading tombol tetap seperti 2.1.
+
+```css
+.muat-tunda { animation: muncul var(--dur-exit) ease-out 300ms both; }
+@keyframes muncul { from { opacity: 0; visibility: hidden; } }
+
+.kilau { position: relative; overflow: hidden; }   /* semua Skeleton, ganti animate-denyut */
+.kilau::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, var(--color-transparent), color-mix(in srgb, var(--color-white) 60%, transparent), var(--color-transparent));
+  animation: kilau 1.5s ease-in-out infinite;
+}
+@keyframes kilau { to { transform: translateX(100%); } }
+```
+
+### 8.7 Reduced motion
+
+Tanpa geser dan tanpa kilau: isi langsung berganti (aturan global di 1.1 sudah membuat durasi 0ms), skeleton diam (`.kilau::after { display: none; }` di dalam blok `prefers-reduced-motion`). Tunda 300ms tetap berlaku.
+
+### 8.8 Cek sebelum selesai
+
+- 375px: tiap pasangan menu maju dan mundur; back dan forward browser; empat layar akun.
+- Header, navbar, rail tidak bergeser atau berkedip sedikit pun.
+- Ketuk lima menu secepat mungkin, geser indikator, lalu batalkan geser.
+- Scroll ke bawah lalu pindah menu: header terlihat di halaman tujuan.
+- Jaringan diperlambat (skeleton berkilau) dan jaringan cepat (tidak ada kedip). Nilai rasa cepatnya di build produksi: mode dev meng-compile dan tidak prefetch, jadi terasa lebih lambat.
+- Reduced motion.

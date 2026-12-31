@@ -2,16 +2,14 @@
 export function Skeleton({
   className = "",
   round = false,
-  onHeader = false,
 }: {
   className?: string;
   round?: boolean;
-  onHeader?: boolean;
 }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-denyut ${round ? "rounded-full" : "rounded-card"} ${onHeader ? "bg-white/30" : "bg-lavender"} ${className}`}
+      className={`kilau bg-lavender ${round ? "rounded-full" : "rounded-card"} ${className}`}
     />
   );
 }
