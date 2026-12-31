@@ -26,17 +26,17 @@ export function MasukForm() {
         {failure && <FormAlert>{failure.text}</FormAlert>}
         <EmailInput {...field("email")} />
         <div className="flex flex-col">
-          <Input label="Password" type="password" autoComplete="current-password" {...field("password")} />
+          <Input label="Password" icon="lock" type="password" autoComplete="current-password" {...field("password")} />
           <ButtonLink href="/lupa-password" className="-mr-4 self-end">
             Lupa password?
           </ButtonLink>
         </div>
-        <Button type="submit" fullWidth loading={busy}>
+        <Button type="submit" fullWidth loading={busy} iconRight="arrow_forward">
           Masuk
         </Button>
       </FormCard>
-      <AuthFooter>
-        Belum punya akun? <ButtonLink href="/daftar">Daftar</ButtonLink>
+      <AuthFooter text="Belum punya akun?">
+        <ButtonLink href="/daftar">Daftar</ButtonLink>
       </AuthFooter>
     </>
   );

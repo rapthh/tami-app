@@ -35,11 +35,11 @@ export function PasswordBaruForm() {
 
   if (view === "checking") {
     return (
-      <Card className="md:p-8">
+      <Card padding="p-6">
         <SkeletonStatus className="gap-4">
-          <Skeleton className="h-11" />
-          <Skeleton className="h-11" />
-          <Skeleton round className="h-11" />
+          <Skeleton round className="h-12" />
+          <Skeleton round className="h-12" />
+          <Skeleton round className="h-12" />
         </SkeletonStatus>
       </Card>
     );

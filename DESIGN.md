@@ -2,9 +2,11 @@
 
 Sumber nilai tunggal untuk warna, ukuran, radius, dan komponen. Kalau butuh nilai yang belum ada di sini, tambahkan di sini dulu, jangan di komponen.
 
-Cakupan sekarang: token, komponen dasar, navbar, sidebar, dan halaman kosong. Belum ada login, data, atau Scan.
+Cakupan sekarang: token, komponen dasar, navbar, sidebar, layar akun, dan lima menu dalam keadaan kosong. Belum ada data atau Scan.
 
-Arah: lavender-blue kalem, mobile-first (375px), tema terang saja (`color-scheme: light`). Variasi layout sedang, gerak secukupnya dan hanya sebagai respons.
+Acuan gambar: `all_design/stitch_tami_ui_ux_design_system/<layar>/screen.png` (disebut di tiap layar). Kalau gambar dan dokumen ini berbeda, dokumen ini yang dipakai.
+
+Arah: lavender-blue kalem, mobile-first (375px), tema terang saja (`color-scheme: light`). Variasi layout sedang, gerak secukupnya dan hanya sebagai respons. Hiasan hanya ada di header (gradasi, dua lingkaran, gelombang); latar halaman di bawahnya polos `bg`.
 
 Stack: Next.js (App Router), Tailwind CSS v4, TypeScript.
 
@@ -37,13 +39,15 @@ Stack: Next.js (App Router), Tailwind CSS v4, TypeScript.
   --color-header-end: #6B7398;
 
   --radius-*: initial;
-  --radius-card: 16px;
+  --radius-card: 24px;
+  --radius-tile: 16px;          /* kotak logo kecil */
   --radius-sheet: 24px;
   /* pil: rounded-full */
 
   --shadow-*: initial;
   --shadow-card: 0 12px 36px -8px rgb(100 108 145 / 0.16);
   --shadow-float: 0 16px 40px -10px rgb(100 108 145 / 0.24), inset 0 1px 1px rgb(255 255 255 / 0.95);
+  --shadow-button: 0 8px 20px -8px rgb(100 108 145 / 0.48);   /* Button primary saja */
 
   --font-display: var(--font-jakarta), sans-serif;
   --font-sans: var(--font-instrument), sans-serif;
@@ -55,6 +59,7 @@ Stack: Next.js (App Router), Tailwind CSS v4, TypeScript.
   --text-lg: 18px;   --text-lg--line-height: 24px;
   --text-xl: 22px;   --text-xl--line-height: 28px;
   --text-2xl: 28px;  --text-2xl--line-height: 36px;
+  --text-3xl: 36px;  --text-3xl--line-height: 44px;
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
@@ -88,7 +93,10 @@ Google Fonts lewat `next/font/google` (lisensi SIL OFL): **Plus Jakarta Sans** 6
 
 | Peran | Kelas |
 |---|---|
-| Judul halaman (H1) | `font-display text-xl font-bold lg:text-2xl` |
+| Judul halaman (H1) lima menu | `font-display text-xl font-bold` |
+| Judul halaman (H1) layar akun | `font-display text-2xl font-bold` |
+| Angka utama di header | `font-display text-3xl font-bold tabular-nums` |
+| Angka di card | `font-display text-lg font-semibold tabular-nums` |
 | Judul bagian (H2), judul sheet | `font-display text-lg font-semibold` |
 | Judul card, judul empty state | `font-display text-base font-semibold` |
 | Teks isi | `text-sm` (400) |
@@ -97,13 +105,13 @@ Google Fonts lewat `next/font/google` (lisensi SIL OFL): **Plus Jakarta Sans** 6
 | Keterangan, badge | `text-xs font-medium` |
 | Label navbar | `text-xs font-medium`, aktif `font-semibold`, `leading-4` |
 
-Ukuran terkecil 12px. Angka uang nanti pakai `tabular-nums`.
+Ukuran terkecil 12px. Format uang: `Rp0`, `Rp14.850.000` (tanpa spasi, titik ribuan). Angka utama lebih dari 5 karakter turun ke `text-2xl`, lebih dari 12 karakter ke `text-xl`, supaya muat di lingkaran saldo.
 
 ### 1.3 Jarak, radius, bayangan
 
 - Padding, margin, gap hanya **4, 8, 16, 24, 32px** = kelas Tailwind `1, 2, 4, 6, 8` (contoh `p-4`, `gap-2`). Tinggi dan lebar komponen mengikuti angka di dokumen ini.
-- Radius: card, input, skeleton blok = `rounded-card` (16). Bottom sheet = `rounded-t-sheet` (24). Tombol, chip, navbar, badge = `rounded-full`.
-- Bayangan: `shadow-card` untuk card, `shadow-float` untuk navbar, sheet, dan lingkaran Beranda. Selain itu rata.
+- Radius: card, pesan form, skeleton blok = `rounded-card` (24). Bottom sheet = `rounded-t-sheet` (24). Input, tombol, chip, navbar, badge, lingkaran ikon = `rounded-full`. Kotak logo: 40px = `rounded-tile` (16), 64px = `rounded-card`.
+- Bayangan: `shadow-card` untuk card, `shadow-float` untuk navbar, sheet, dan lingkaran Beranda, `shadow-button` untuk Button primary yang tidak nonaktif. Selain itu rata, termasuk isi header.
 - Efek kaca **hanya** navbar bawah dan bottom sheet: `bg-white/90 backdrop-blur-xl border border-white` (sheet `bg-white/95`).
 
 ### 1.4 Gerak
@@ -121,10 +129,10 @@ Hanya `transform`, `opacity`, warna (dan `width`/`height` khusus indikator navba
 **Material Symbols Outlined** (Google, Apache 2.0), sama dengan acuan. Muat subset saja di `<head>` root layout (nama ikon wajib urut abjad; ikon baru ditambahkan ke daftar ini):
 
 ```
-https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance_wallet,apps,bar_chart,close,error,event_repeat,flag,group,home,progress_activity,receipt_long,settings,upload_file,workspaces&display=block
+https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance_wallet,add,apps,arrow_downward,arrow_forward,arrow_outward,arrow_upward,bar_chart,calendar_today,check_circle,close,document_scanner,error,event_repeat,flag,group,home,lock,logout,mail,person,progress_activity,receipt_long,send,settings,swap_horiz,upload_file,visibility,visibility_off,workspaces&display=block
 ```
 
-Komponen `<Icon name size={24} filled />`: `span.material-symbols-outlined`, `aria-hidden="true"`, `font-size` = size, kotak `width/height` = size dengan `overflow:hidden` (cegah loncat saat font belum termuat), `filled` = `font-variation-settings: 'FILL' 1`. Ukuran: 24 (standar), 16 (di dalam tombol).
+Komponen `<Icon name size={24} filled />`: `span.material-symbols-outlined`, `aria-hidden="true"`, `font-size` = size, kotak `width/height` = size dengan `overflow:hidden` (cegah loncat saat font belum termuat), `filled` = `font-variation-settings: 'FILL' 1`. Ukuran: 24 (standar), 16 (di dalam tombol, chip, dan card kecil Beranda), 32 (EmptyState).
 
 ### 1.6 Kontras (WCAG AA: teks 4.5:1, teks besar dan garis kontrol 3:1)
 
@@ -135,6 +143,11 @@ Komponen `<Icon name size={24} filled />`: `span.material-symbols-outlined`, `ar
 | putih di primary, primary di white / bg | 5.1 / 5.1 / 4.8 | lolos |
 | income / warning / expense di white | 4.9 / 4.9 / 5.5 | lolos |
 | income / warning / expense di bg | 4.6 / 4.6 / 5.1 | lolos |
+| putih di header, titik paling terang `#6B7398` | 4.6 | lolos |
+| putih di chip header dan avatar (`ink/25`), juga di atas lingkaran hiasan | 4.75 ke atas | lolos |
+| putih di lingkaran hiasan (`white/10`) | 3.8 sampai 4.2 | **hanya teks besar** (H1 dan angka utama) |
+| ink di `line` (lingkaran ikon) | 6.1 | lolos |
+| `control` di bg (garis input) | 3.5 | lolos |
 
 Warna acuan yang tidak lolos dan penggantinya (karakter warna tetap, hanya digelapkan):
 
@@ -155,11 +168,11 @@ Aturan bersama: area sentuh minimal 44x44, jarak antar target minimal 8 (kecuali
 
 ### 2.1 Button
 
-Satu ukuran: tinggi 44, `px-6`, `rounded-full`, `text-sm font-semibold`, ikon opsional 16 dengan `gap-2`. Lebar mengikuti isi; `fullWidth` untuk footer sheet. Label diawali kata kerja ("Simpan transaksi", "Coba lagi").
+Satu ukuran: tinggi 48, `px-6`, `rounded-full`, `text-sm font-semibold`, ikon opsional 16 di kiri **atau** kanan label dengan `gap-2`. Ikon kanan hanya untuk tombol kirim layar akun (7.3). Lebar mengikuti isi; `fullWidth` untuk footer sheet. Label diawali kata kerja ("Simpan transaksi", "Coba lagi").
 
 | Varian | Default | Hover | Ditekan |
 |---|---|---|---|
-| primary | `bg-primary text-white` | `bg-muted` | `bg-ink` |
+| primary | `bg-primary text-white shadow-button` | `bg-muted` | `bg-ink` |
 | secondary | `bg-lavender text-ink` | `bg-blue` | `bg-blue` |
 | tertiary | `bg-transparent text-primary`, `px-4` | `bg-lavender text-ink` | `bg-lavender text-ink` |
 | destructive | `bg-expense text-white` | `bg-expense-strong` | `bg-expense-strong` |
@@ -167,16 +180,16 @@ Satu ukuran: tinggi 44, `px-6`, `rounded-full`, `text-sm font-semibold`, ikon op
 - Ditekan (semua): `scale(0.97)`, 120ms.
 - Fokus: outline global.
 - Nonaktif: `disabled`, `opacity-45`, tanpa hover dan scale, `cursor-not-allowed`.
-- Loading: ikon `progress_activity` 16 berputar (1 detik per putaran) menggantikan ikon kiri, label tetap, `aria-busy="true"`, klik diabaikan, lebar tidak berubah (sediakan ruang spinner dengan menumpuk di atas label yang `opacity-0` bila tidak ada ikon).
+- Loading: ikon `progress_activity` 16 berputar (1 detik per putaran) menggantikan ikon kiri, label tetap (ikon kanan: spinner di tengah, label dan ikon `opacity-0`), `aria-busy="true"`, klik diabaikan, lebar tidak berubah (sediakan ruang spinner dengan menumpuk di atas label yang `opacity-0` bila tidak ada ikon).
 
 ### 2.2 Input
 
-Susunan: label (`text-sm font-semibold`), `gap-2`, field, `gap-1`, pesan bantu atau error (`text-xs`). Field: tinggi 44, lebar penuh, `px-4`, `rounded-card`, `bg-white border border-control text-base`. Placeholder `text-muted`, hanya contoh format, bukan pengganti label.
+Susunan: label (`text-sm font-semibold`), `gap-2`, field, `gap-1`, pesan bantu atau error (`text-xs`). Field: tinggi 48, lebar penuh, `px-4`, `rounded-full`, `bg-bg border border-control text-base`. Ikon kiri opsional 24 `text-muted`, 16 dari tepi, `pointer-events-none`, field jadi `pl-12`; ikon tidak berubah warna saat error. Pesan sejajar dengan label, bukan dengan teks di dalam field. Placeholder `text-muted`, hanya contoh format, bukan pengganti label.
 
 | Keadaan | Tampilan |
 |---|---|
 | Hover | `border-primary` |
-| Fokus | `border-primary` + outline global |
+| Fokus | `bg-white border-primary` + outline global |
 | Error | `border-expense`, pesan `text-expense` dengan ikon `error` 16, `aria-invalid`, `aria-describedby`. Cek saat blur, hilang begitu diketik benar |
 | Nonaktif | `bg-bg text-muted opacity-45`, `disabled` |
 | Loading | tidak ada; saat form menyimpan, field `readOnly` dan tombol yang loading |
@@ -184,7 +197,7 @@ Susunan: label (`text-sm font-semibold`), `gap-2`, field, `gap-1`, pesan bantu a
 
 ### 2.3 Card
 
-`bg-surface rounded-card p-4 shadow-card border border-line/40`. Judul card opsional, isi `gap-2`. Jangan menaruh card di dalam card.
+`bg-surface rounded-card p-4 shadow-card border border-line/40`. Judul card opsional, isi `gap-2`. Jangan menaruh card di dalam card. Varian warna: hanya `bg-blue` (My Wallet di Beranda).
 
 - Statis (default): tanpa hover atau tekan.
 - Interaktif (seluruh card adalah `Link` atau `button`): hover `border-primary`, ditekan `scale(0.98) bg-bg`, fokus outline global.
@@ -214,13 +227,51 @@ Pakai `<dialog>` + `showModal()` (fokus terkurung dan Escape sudah bawaan).
 
 Di dalam Card, rata tengah, `p-8`, `gap-2`:
 
-1. Kotak ikon 48x48 `rounded-card bg-lavender text-ink`, ikon 24.
+1. Lingkaran ikon 64x64 `rounded-full bg-lavender text-ink`, ikon 32.
 2. Judul (`text-base`).
 3. Penjelasan `text-sm text-muted`, maksimal lebar 280.
 4. Badge opsional "Segera hadir": `rounded-full bg-blue text-ink text-xs px-2 py-1`.
 5. Tombol opsional (satu). Hanya kalau aksinya benar-benar jalan.
 
 Varian error: ikon `error` warna `expense-strong`, judul dan penjelasan error, tombol "Coba lagi".
+
+Untuk bagian kecil di Beranda, keadaan kosong memakai Card berisi satu `MenuRow` (2.9), bukan EmptyState.
+
+### 2.7 Logo
+
+Satu komponen `Logo` untuk semua tempat, supaya ganti logo cukup di satu file. Gambar: empat kelopak dari `code.html` acuan.
+
+```html
+<svg viewBox="0 0 24 24" aria-hidden="true">
+  <ellipse cx="9"  cy="8.5"  rx="3.2" ry="4.5" transform="rotate(-35 9 8.5)"   class="fill-white" />
+  <ellipse cx="15" cy="8.5"  rx="3.2" ry="4.5" transform="rotate(35 15 8.5)"   class="fill-blue" />
+  <ellipse cx="9"  cy="15.5" rx="3.2" ry="4.5" transform="rotate(35 9 15.5)"   class="fill-lavender" />
+  <ellipse cx="15" cy="15.5" rx="3.2" ry="4.5" transform="rotate(-35 15 15.5)" class="fill-white" />
+</svg>
+```
+
+| Tempat | Kotak | Simbol | Kotaknya |
+|---|---|---|---|
+| Header lima menu | 40, `rounded-tile` | 24 | `bg-white/15 border border-white/30` |
+| Header layar akun | 64, `rounded-card` | 32 | sama |
+| Rail dan sidebar | 40, `rounded-tile` | 24 | `bg-primary`, tanpa garis |
+
+Tanpa blur dan bayangan. Wordmark: teks "TAMI" `font-display font-bold`, `text-lg` di samping kotak (`gap-2`); di layar akun `text-base` di bawah kotak. Logo bukan link.
+
+### 2.8 Avatar
+
+Lingkaran berisi inisial user yang sedang login. Bukan tombol (halaman profil belum ada): tanpa hover, tekan, fokus; `aria-hidden`, karena namanya sudah tertulis di Beranda dan Lainnya.
+
+| Tempat | Ukuran | Tampilan |
+|---|---|---|
+| Header lima menu | 40 | `bg-ink/25 border border-white/35 text-white text-xs font-semibold` |
+| Card akun di Lainnya | 56 | `bg-primary text-white font-display text-lg font-semibold` |
+
+Data dari sesi (`getClaims`): `user_metadata.full_name` dan `email`. Inisial huruf besar: huruf pertama kata pertama dan kata terakhir; satu kata = dua huruf pertamanya; tanpa nama = huruf pertama email.
+
+### 2.9 MenuRow
+
+Baris yang sudah ada (5.3): lingkaran ikon 40, judul `text-sm font-semibold`, keterangan `text-xs text-muted`, badge opsional, `gap-4`. Tambahan: warna lingkaran `lavender` (default), `blue`, `line`, atau `white` (di card biru); ikon selalu `ink`. Dipakai di Lainnya, catatan di Jadwal dan Goals, dan bagian kosong di Beranda.
 
 ## 3. Navbar bawah (di bawah 768px)
 
@@ -285,55 +336,146 @@ Aktif ditentukan **rute** (`usePathname`), jadi benar juga saat tombol back atau
 | Lebar | Navigasi | Kolom konten |
 |---|---|---|
 | < 768 | navbar bawah | penuh, `px-4` |
-| 768 sampai 1023 (`md`) | rail kiri 80 | maks 640, di tengah, `px-6` |
-| 1024 ke atas (`lg`) | sidebar kiri 256 | maks 960, di tengah, `px-8` |
+| 768 sampai 1023 (`md`) | rail kiri 80 | maks 448 (`max-w-112`), di tengah, `px-4` |
+| 1024 ke atas (`lg`) | sidebar kiri 256 | maks 448, di tengah, `px-4` |
+
+Tablet dan desktop **sementara** memakai susunan mobile di satu kolom tengah. Desain khususnya menyusul.
 
 Rail dan sidebar: `fixed` setinggi `100dvh`, `bg-surface`, garis kanan `lavender`, `overflow-y-auto`. Tidak ada tombol ciutkan; lebarnya mengikuti layar. Urutan: Beranda, Transaksi, Jadwal, Goals, Lainnya (tanpa geser).
 
-- Sidebar: teks "TAMI" (`font-display text-lg font-bold text-ink`, `p-4`), lalu item tinggi 44, `px-4 gap-2 rounded-full`, ikon 24 + label `text-sm`, jarak antar item 8, padding sisi 16.
-- Rail: item 64x56, ikon di atas label `text-xs`, rata tengah.
+- Sidebar: Logo 40 + "TAMI" (2.7, `text-ink`, `p-4`), lalu item tinggi 44, `px-4 gap-2 rounded-full`, ikon 24 + label `text-sm`, jarak antar item 8, padding sisi 16.
+- Rail: Logo 40 di atas, lalu item 64x56, ikon di atas label `text-xs`, rata tengah.
 - Aktif: `bg-lavender text-ink font-semibold`, ikon terisi, `aria-current`. Lainnya `text-muted`. Hover `bg-bg text-ink`, tekan `scale(0.97)`, fokus outline global.
 
-### Header halaman (semua ukuran)
+### Header (semua ukuran)
 
-`header.on-header`: gradasi `linear-gradient(135deg, #646C91, #6B7398)`, teks putih, `rounded-b-sheet`, isi hanya H1, `px` sama dengan kolom konten, `pt-[calc(env(safe-area-inset-top)+24px)] pb-6`, isi H1 sejajar dengan kolom konten. Ikut ter-scroll (tidak sticky).
+Acuan: `tami_dashboard_rancangan_ulang`, `tami_transaksi_rancangan_ulang`, `tami_goals`. Satu komponen latar header untuk lima menu dan layar akun.
 
-Di bawahnya `main`: `py-4`, jarak antar blok 16.
+**Latar**, dari belakang ke depan. Semua `aria-hidden` dan `pointer-events-none`:
 
-Struktur yang disarankan: `app/(app)/layout.tsx` (navigasi + main), satu `page.tsx` per rute, `loading.tsx` dan `error.tsx` di `(app)` supaya navbar tetap ada. Komponen `PageHeader` dipakai semua halaman; untuk lima menu dirender oleh layout, bukan oleh halaman (8.2).
+1. Gradasi `linear-gradient(135deg, #646C91, #6B7398)`, selebar layar (di `md` ke atas: selebar area di kanan rail/sidebar). Tanpa sudut bulat bawah.
+2. Gelombang di tepi bawah gradasi: tinggi 28, lebar penuh, `bottom: -1px` (mencegah garis tipis), `fill` = `bg`:
 
-## 5. Halaman kosong
+   ```html
+   <svg viewBox="0 0 390 28" preserveAspectRatio="none"><path d="M0,12 C100,28 210,-4 390,14 L390,28 L0,28 Z" /></svg>
+   ```
+3. Dua lingkaran `bg-white/10`, posisinya sama di semua layar dan tidak pernah bergerak. Lapisannya mulai dari `top: env(safe-area-inset-top)`:
 
-Pola halaman: Beranda = dashboard (baru keadaan kosong), Transaksi, Jadwal, Goals = list (baru keadaan kosong), Lainnya = menu list.
+   | | Diameter | Posisi |
+   |---|---|---|
+   | Kanan atas | 176 | `top: -48px; right: -48px` |
+   | Kiri | 112 | `top: 88px; left: -56px` |
+
+Header `relative isolate overflow-x-clip on-header text-white`. Isinya di atas semua lapisan itu. Teks kecil tidak boleh menyentuh lingkaran (1.6), kecuali di dalam chip atau avatar.
+
+**Isi header lima menu**, di kolom konten, mulai `env(safe-area-inset-top) + 16px`:
+
+| Baris | Tinggi | Isi |
+|---|---|---|
+| 1 | 40 | kiri Logo + "TAMI"; kanan Avatar |
+| jarak | 8 | |
+| 2 | 48 | kiri H1 (`min-w-0 truncate`); kanan chip bulan, hanya di Beranda dan Transaksi (`shrink-0`) |
+| jarak | 8 (Beranda 16) | |
+| 3 | 64 (Beranda 240) | angka utama, atau lingkaran saldo di Beranda (5.2) |
+
+- Tinggi header tetap, ditambah `env(safe-area-inset-top)`: **220** untuk Transaksi, Jadwal, Goals, Lainnya; **420** untuk Beranda.
+- Baris 1 dan 2 menempati posisi yang sama persis di lima menu.
+- Angka utama, rata tengah: label `text-sm font-medium`, lalu angka (1.2).
+- Chip bulan: `rounded-full bg-ink/25 border border-white/25 px-2 py-1 gap-1 text-xs font-medium`, ikon `calendar_today` 16, bulan berjalan ("Desember 2026", `id-ID`, zona `Asia/Jakarta`). Keterangan, bukan tombol: tanpa panah, hover, tekan, atau fokus.
+- Pemilih space dan lonceng notifikasi tidak ditampilkan sampai fiturnya ada. Pemilih space nanti menggantikan teks "TAMI" di baris 1.
+- Rute di luar lima menu (`/komponen`): latar yang sama, hanya baris 1 dan 2, tinggi 156.
+
+Header ikut ter-scroll (tidak sticky).
+
+**Isi halaman** naik menimpa gelombang: `relative z-10 -mt-6` (layar akun `-mt-8`), jarak antar blok 16, bawah `pb-4`. Blok pertama selalu Card atau Skeleton, jangan teks langsung, karena separuhnya berada di atas header.
+
+Struktur yang disarankan: `app/(app)/layout.tsx` (navigasi + main), satu `page.tsx` per rute, `loading.tsx` dan `error.tsx` di `(app)` supaya navbar tetap ada. Untuk lima menu header dirender oleh layout, bukan oleh halaman (8.2).
+
+## 5. Lima menu (keadaan kosong)
+
+Pola halaman: Beranda = dashboard, Transaksi, Jadwal, Goals = list, Lainnya = menu list.
 
 ### 5.1 Keadaan yang sama di semua halaman
 
 | Keadaan | Isi |
 |---|---|
-| Loading (`loading.tsx`) | header asli tetap (judul menu, bukan Skeleton), isi: satu Skeleton card setinggi 224. Lainnya: 6 baris Skeleton 72. Aturan tampil di 8.6 |
+| Loading (`loading.tsx`) | header asli tetap (judul menu, bukan Skeleton), isi: Skeleton 88 lalu Skeleton 224. Lainnya: Skeleton 88 (card akun) lalu 6 baris Skeleton 72. Aturan tampil di 8.6 |
 | Error (`error.tsx`) | Empty state varian error. Judul "Halaman gagal dibuka". Teks "Cek koneksi kamu, lalu coba lagi." Tombol primary "Coba lagi" memanggil `retry()` (isi diambil ulang dari server; `reset()` hanya menggambar ulang), loading sampai selesai |
 | Sukses | halaman di bawah ini tampil; belum ada aksi simpan, jadi tidak ada toast |
 
-Selama belum ada data, halaman **tidak** menampilkan saldo, angka, nama, atau contoh apa pun.
+**Aturan isi selama belum ada data.** Yang boleh tampil: `Rp0`, nama dan email user yang login, bulan berjalan. Dilarang: angka, nama, akun, transaksi, atau persentase contoh. Fitur yang belum ada ditiadakan, atau ditandai "Segera hadir" tanpa bentuk tombol. `Rp0` dikirim sebagai nilai (prop), bukan teks tetap di komponen, supaya tinggal diganti data asli.
 
 ### 5.2 Beranda, Transaksi, Jadwal, Goals
 
-Urutan: PageHeader, lalu satu Empty state. Tanpa tombol (fiturnya belum ada). Lebar card mengikuti kolom konten.
+#### Beranda (`/`), acuan `tami_dashboard_rancangan_ulang/screen.png`
 
-| Halaman | H1 | Ikon | Judul | Penjelasan | Badge |
-|---|---|---|---|---|---|
-| Beranda | Beranda | `home` | Masih kosong nih | Ringkasan uang kamu nanti muncul di sini. | tidak ada |
-| Transaksi | Transaksi | `receipt_long` | Belum ada transaksi | Semua uang masuk dan keluar bakal tercatat di sini. | tidak ada |
-| Jadwal | Jadwal | `event_repeat` | Jadwal nabung lagi disiapin | Nanti kamu bisa bikin checklist biar rajin nabung. | Segera hadir |
-| Goals | Goals | `flag` | Goals lagi disiapin | Nanti kamu bisa pasang target buat tabungan kamu. | Segera hadir |
+Header: H1 dua baris, "Hai," `text-sm font-normal` lalu "{nama depan}!" `text-xl font-bold truncate` (satu elemen `h1`, terbaca "Hai, {nama depan}!"). Tanpa nama: "Hai!". `<title>` tetap "Beranda". Chip bulan di kanan.
 
-Sentuhan: hanya navigasi (bagian 3 dan 4). Scroll biasa. Empty state tidak bereaksi.
+Lingkaran saldo 240x240, rata tengah:
+
+- Cincin: lingkaran jari-jari 115, garis 10, `line` 55%. Cincin putih (porsi pengeluaran, `stroke-linecap="round"`, mulai dari atas) baru digambar kalau ada pemasukan; sekarang tidak ada.
+- Piringan dalam: diameter 208, `bg-ink/15 border border-white/30`, tanpa blur.
+- Isi rata tengah: "Total saldo" `text-sm font-medium`; `Rp0` angka utama; "Belum ada transaksi" `text-xs`.
+- Tombol "Tambah transaksi" dari acuan ditiadakan sampai fiturnya ada.
+
+Isi, urut:
+
+1. **Empat card ringkas**, `grid grid-cols-2 gap-2` (kolom boleh menyusut, isi `min-w-0`). Tiap card = Card interaktif `href` (2.3), `p-4`, `gap-2`: baris atas lingkaran ikon 32 (ikon 16) di kiri dan `arrow_outward` 16 `text-muted` di kanan; label `text-sm text-muted`; nilai.
+
+   | Card | Tujuan | Ikon, lingkaran | Nilai |
+   |---|---|---|---|
+   | Pemasukan | `/transaksi` | `arrow_downward` `income-strong`, lavender | Rp0 |
+   | Pengeluaran | `/transaksi` | `arrow_upward` `expense-strong`, lavender | Rp0 |
+   | Goals | `/goals` | `flag` `ink`, blue | "Segera hadir" `text-xs text-muted` |
+   | Jadwal | `/jadwal` | `event_repeat` `ink`, blue | "Segera hadir" `text-xs text-muted` |
+
+2. **My Wallet**: H2, `gap-2`, Card `bg-blue` berisi MenuRow `account_balance_wallet` (lingkaran putih): "Belum ada akun", "Bank, e-wallet, sama dompet tunai nanti kumpul di sini."
+3. **Transaksi terbaru**: H2, `gap-2`, Card berisi MenuRow `receipt_long`: "Belum ada transaksi", "Yang terakhir dicatat bakal muncul di sini."
+
+Jarak antar tiga bagian 24. Tautan "Kelola" dan "Lihat semua" muncul saat ada isinya. Perpindahan lewat card memakai geseran dan indikator navbar yang sama dengan menekan menu; `prefetch={true}` seperti navbar.
+
+#### Transaksi (`/transaksi`), acuan `tami_transaksi_rancangan_ulang/screen.png`
+
+Header: H1 "Transaksi", chip bulan, angka utama "Arus kas bulan ini" `Rp0`.
+
+1. Card **Catat transaksi**: judul card di kiri dan Badge "Segera hadir" di kanan, `gap-4`, lalu daftar 4 kolom sama lebar (`ul`, `gap-2`): lingkaran 48 + label `text-xs font-medium`, `gap-2`, rata tengah. Tambah `add` lavender, Scan `document_scanner` lavender, Laporan `bar_chart` blue, Transfer `swap_horiz` blue. Elemen `li` biasa: tanpa bayangan, hover, tekan, atau fokus.
+2. EmptyState `receipt_long`: "Belum ada transaksi", "Semua uang masuk dan keluar bakal tercatat di sini."
+
+Kolom cari dan chip saring dari acuan ditiadakan sampai ada data.
+
+#### Jadwal (`/jadwal`), acuan `tami_jadwal_menabung/screen.png`
+
+Header: H1 "Jadwal", angka utama "Total tabungan" `Rp0`.
+
+1. Card berisi MenuRow `event_repeat` (blue): "Cuma catatan", "Centang jadwal nggak mengubah saldo kamu."
+2. EmptyState `event_repeat`: "Jadwal nabung lagi disiapin", "Nanti kamu bisa bikin checklist biar rajin nabung.", badge "Segera hadir".
+
+#### Goals (`/goals`), acuan `tami_goals/screen.png`
+
+Header: H1 "Goals", angka utama "Dialokasikan ke goals" `Rp0`.
+
+1. Card berisi MenuRow `account_balance_wallet` (lavender): "Bagian dari saldo", "Goal itu bagian dari saldo kamu, bukan uang tambahan."
+2. EmptyState `flag`: "Goals lagi disiapin", "Nanti kamu bisa pasang target buat tabungan kamu.", badge "Segera hadir".
+
+#### Sentuhan
+
+| Elemen | Tekan | Geser | Fokus |
+|---|---|---|---|
+| Card ringkas Beranda | `scale(0.98) bg-bg`, lalu pindah | scroll halaman | outline global |
+| Header, avatar, chip, Card lain, EmptyState | tidak bereaksi | scroll halaman | tidak bisa difokus |
+| Navbar | bagian 3 | bagian 3 | bagian 3 |
 
 ### 5.3 Lainnya
 
-Urutan: PageHeader "Lainnya", grup "Kelola keuangan", grup "Space dan preferensi". Judul grup H2 `text-sm font-semibold text-muted`, `gap-2` ke daftarnya. Tiap grup satu Card `p-0` berisi baris yang dipisah garis `lavender`. Di `lg` dua grup berdampingan (2 kolom, `gap-6`).
+Acuan: `tami_lainnya/screen.png`. Header: H1 "Lainnya", angka utama "Total saldo" `Rp0`.
 
-Baris: tinggi minimal 72, `p-4 gap-4`; kotak ikon 40x40 `rounded-full bg-lavender`; judul `text-sm font-semibold` + keterangan `text-xs text-muted` (`min-w-0`); badge "Segera hadir" di kanan (`shrink-0`).
+Urutan: Card akun, grup "Kelola keuangan", grup "Space dan preferensi", Keluar (7.9).
+
+Card akun: `flex-row items-center gap-4`, Avatar 56, lalu nama `font-display text-lg font-semibold` dan email `text-sm text-muted`, keduanya `truncate` di wadah `min-w-0`. Tanpa nama: hanya email. Statis, tanpa chevron.
+
+ Judul grup H2 `text-sm font-semibold text-muted`, `gap-2` ke daftarnya. Tiap grup satu Card `p-0` berisi baris yang dipisah garis `lavender`. Satu kolom di semua ukuran.
+
+Baris: tinggi minimal 72, `p-4 gap-4`; lingkaran ikon 40x40 (warna per baris: pertama lavender, kedua blue, ketiga line); judul `text-sm font-semibold` + keterangan `text-xs text-muted` (`min-w-0`); badge "Segera hadir" di kanan (`shrink-0`).
 
 | Grup | Judul | Keterangan | Ikon |
 |---|---|---|---|
@@ -354,7 +496,7 @@ Semua baris belum bisa dibuka: elemen `li` biasa (bukan link atau tombol), tanpa
 
 ## 7. Layar akun
 
-Acuan: `all_design/stitch_tami_ui_ux_design_system/tami_masuk`, `tami_daftar`, `tami_lupa_password`. Susunan dan isinya diambil dari sana; bentuk, ukuran, dan warna ikut bagian 1 dan 2 (tanpa gelombang, lingkaran hiasan, ikon di dalam input, dan panah di tombol).
+Acuan: `all_design/stitch_tami_ui_ux_design_system/tami_masuk`, `tami_daftar`, `tami_lupa_password`. Susunan dan isinya diambil dari sana; bentuk, ukuran, dan warna ikut bagian 1, 2, dan header di bagian 4. `/password-baru` tidak punya acuan sendiri, jadi mengikuti `tami_lupa_password`. Tagline bahasa Inggris, pil "Balik ke Login" di header, dan judul kedua di card dari acuan tidak dipakai.
 
 ### 7.1 Rute dan pengalihan
 
@@ -376,24 +518,28 @@ Acuan: `all_design/stitch_tami_ui_ux_design_system/tami_masuk`, `tami_daftar`, `
 
 Mobile (375px), urut dari atas:
 
-1. Header: `header.on-header`, gradasi dan `rounded-b-sheet` seperti bagian 4. Isinya baris merek (logo 32 + "TAMI" `font-display text-lg font-bold`, `gap-2`), `gap-4`, lalu H1. Rata tengah.
-2. `main`: `p-4`, `gap-4`. Isi: satu Card, lalu baris tautan bawah (di luar card, rata tengah).
+1. Header: latar bagian 4, tinggi tetap 228 + `env(safe-area-inset-top)`, sama di empat layar. Isi rata tengah mulai 32 dari atas: Logo 64, `gap-2`, "TAMI" `text-base`, lalu H1 `text-2xl`.
+2. `main`: `px-4 pb-4 -mt-8 relative z-10`, `gap-4`. Isi: satu Card `p-6` yang menimpa gelombang, lalu tautan bawah di dalam pil, rata tengah.
 
-- Kolom isi header dan `main`: `max-w-100` (400px), di tengah. Latar halaman `bg`, tinggi minimal `100dvh`, bawah ditambah `env(safe-area-inset-bottom)`.
-- 768px ke atas (tablet dan desktop): sama, satu kolom 400px di tengah; header selebar layar; Card jadi `p-8`. Tidak ada panel samping.
+- Pil tautan bawah: `inline-flex items-center rounded-full bg-surface border border-line/40 shadow-card text-sm text-muted`, tinggi 48. Teks diberi `pl-4`, tautan tetap Button tertiary.
+
+- Kolom isi header dan `main`: `max-w-112` (448px) termasuk `px-4`, di tengah, sama dengan lima menu. Latar halaman `bg`, tinggi minimal `100dvh`, bawah ditambah `env(safe-area-inset-bottom)`.
+- 768px ke atas (tablet dan desktop): sama, satu kolom di tengah; header selebar layar. Tidak ada panel samping.
 - Halaman ikut ter-scroll. Saat keyboard HP muncul, field aktif dan tombol kirim harus bisa dicapai dengan scroll.
-- Logo: empat elips dari `code.html` acuan sebagai SVG inline 32px, warna `white`, `blue`, `lavender`, `white`, `aria-hidden`.
+- Logo: 2.7.
 
-Isi Card, urut: kalimat pengantar (`text-sm text-muted`), pesan form (hanya saat ada), field, tombol utama. Jarak antar blok `gap-4`.
+Isi Card, urut: kalimat pengantar (`text-sm text-muted`, rata tengah), pesan form (hanya saat ada), field, tombol utama. Jarak antar blok `gap-4`.
 
 ### 7.3 Komponen
 
 Card (statis), Input, Button primary `fullWidth`, Icon, EmptyState, Skeleton, BottomSheet. Tambahan hanya:
 
-- **Input password**: `Input` yang sama, plus tombol 44x44 di ujung kanan field (ikon `visibility` / `visibility_off`, `aria-label` "Tampilkan password" / "Sembunyikan password", `aria-pressed`). Field `pr-12`. Tombol tidak mencuri fokus dari field (`preventDefault` di `pointerdown`), supaya validasi blur tidak terpicu. Hover `bg-bg`, ditekan `bg-lavender scale(0.97)`, fokus outline ke dalam. Tiap field punya tombolnya sendiri.
+- **Input password**: `Input` yang sama, plus tombol 44x44 `rounded-full` di ujung kanan field (2px dari tepi) (ikon `visibility` / `visibility_off`, `aria-label` "Tampilkan password" / "Sembunyikan password", `aria-pressed`). Field `pr-12`. Tombol tidak mencuri fokus dari field (`preventDefault` di `pointerdown`), supaya validasi blur tidak terpicu. Hover `bg-lavender`, ditekan `bg-lavender scale(0.97)`, fokus outline ke dalam. Tiap field punya tombolnya sendiri.
 - **Pesan form** (`FormAlert`), untuk error yang bukan milik satu field: `flex gap-2 rounded-card bg-lavender p-4 text-sm text-ink`, ikon `error` 16 `text-expense-strong`, `role="alert"`, `tabindex="-1"`. Muncul di bawah kalimat pengantar, difokus dan digulir ke tampilan. Hilang saat form dikirim lagi.
-- **Tautan**: `Link` bergaya Button tertiary (tinggi 44, `text-sm font-semibold`). Yang berupa aksi utama di keadaan sukses/error bergaya Button primary.
-- Ikon baru: `check_circle`, `logout`, `mail`, `visibility`, `visibility_off`. Daftar `icon_names` jadi: `account_balance_wallet,apps,bar_chart,check_circle,close,error,event_repeat,flag,group,home,logout,mail,progress_activity,receipt_long,settings,upload_file,visibility,visibility_off,workspaces`.
+- **Ikon kiri field**: Nama `person`, Email `mail`, semua password `lock`.
+- **Ikon kanan tombol kirim**: Masuk dan Daftar `arrow_forward`, Kirim link `send`. Simpan password dan tombol lain tanpa ikon.
+- **Tautan**: `Link` bergaya Button tertiary (tinggi 48, `text-sm font-semibold`). Yang berupa aksi utama di keadaan sukses/error bergaya Button primary.
+- Ikon: daftar lengkap di 1.5.
 
 ### 7.4 Perilaku form (semua layar akun)
 
@@ -483,7 +629,7 @@ Loading halaman: form tampil langsung, tidak pakai Skeleton (kecuali `/password-
 | Tombol | **Simpan password** |
 | Bawah | tidak ada |
 
-- Selagi link diperiksa: Card berisi Skeleton 2 field + 1 tombol (tinggi 44).
+- Selagi link diperiksa: Card berisi Skeleton 2 field + 1 tombol (tinggi 48, `rounded-full`).
 - Link kedaluwarsa, sudah dipakai, atau tidak sah: EmptyState varian error. Judul "Link-nya udah nggak berlaku". Teks "Minta link baru, lalu buka dari browser yang sama." Tombol primary **Minta link baru** ke `/lupa-password`, juga saat masih login (7.1). Tautan bawah "Balik ke Masuk" (kalau masih ada sesi: "Ke Beranda").
 - Sesi habis saat menyimpan: ganti ke keadaan yang sama.
 - Sama dengan password lama (`same_password`): pesan di bawah field "Pakai password yang beda dari sebelumnya." `weak_password`: seperti 7.6.
@@ -491,7 +637,7 @@ Loading halaman: form tampil langsung, tidak pakai Skeleton (kecuali `/password-
 
 ### 7.9 Keluar (di Lainnya)
 
-Melengkapi 5.3. Posisi: **paling bawah**, sesudah grup "Space dan preferensi", `gap-4`; di `lg` di bawah kedua kolom, selebar kolom konten. Tidak ada di navbar atau sidebar.
+Melengkapi 5.3. Posisi: **paling bawah**, sesudah grup "Space dan preferensi", jarak 16, selebar kolom konten. Tidak ada di navbar atau sidebar.
 
 Bentuk: Card `p-0` tanpa judul grup, satu baris `button` selebar card: tinggi minimal 72, `p-4 gap-4`, kotak ikon 40 `bg-lavender` berisi `logout`, judul "Keluar" `text-sm font-semibold`, keterangan "Keluar dari akun di perangkat ini" `text-xs text-muted`, rata kiri, tanpa chevron dan badge. Hover `bg-bg`, ditekan `bg-lavender`, fokus outline ke dalam.
 
@@ -549,14 +695,16 @@ Berlaku untuk `(app)` (lima menu) dan `(auth)` (empat layar akun), dengan satu k
 
 ```
 layout (tetap)
-  PageHeader / header akun     <- judul dari pathname, tidak ikut animasi, tidak di-mount ulang
+  header menu / header akun    <- judul dari pathname, tidak ikut animasi, tidak di-mount ulang
   div.geser-* key={pathname}   <- hanya ini yang bergerak
     children (loading.tsx, lalu halaman, atau error.tsx)
   navbar / rail / sidebar (tetap)
 ```
 
-- `page.tsx` dan `loading.tsx` tidak lagi merender header. `(auth)` butuh `layout.tsx` baru; kerangka `AuthPage` (tinggi minimal, header merek, H1) pindah ke sana. Tampilan tidak berubah.
-- Judul menu = `label` di `nav-items.ts`. Judul akun = kolom H1 di 7.1. Rute di luar kedua daftar (misalnya `/komponen`) tetap merender header sendiri dan tidak dianimasikan.
+- **Header diam**: baris 1 dan 2, lingkaran hiasan, dan navigasi tidak bergerak sama sekali. Di antara Transaksi, Jadwal, Goals, Lainnya, dan di antara empat layar akun, tinggi header sama, jadi hanya teksnya yang berganti.
+- **Satu pengecualian, ke dan dari Beranda** (420 dan 220): tinggi `header` di alur halaman berganti seketika; gradasi + gelombang (satu lapisan setinggi 420 + safe area) meluncur dengan `transition: transform var(--dur-enter) var(--ease-enter)`, `translateY(0)` di Beranda dan `translateY(-200px)` di empat menu lain. Jangan menganimasikan `height`. Lapisan ini tidak di-mount ulang, jadi ketukan cepat melanjutkan dari posisi terakhir. Lingkaran saldo memudar masuk dengan `muncul` 150ms (tanpa tunda), hanya saat datang dari menu lain. Isi halaman (`z-10`) selalu di atas lapisan ini.
+- `page.tsx` dan `loading.tsx` tidak lagi merender header. `(auth)` butuh `layout.tsx` baru; kerangka `AuthPage` (tinggi minimal, header merek, H1) pindah ke sana.
+- Judul menu = `label` di `nav-items.ts`, kecuali Beranda (sapaan, 5.2). Judul akun = kolom H1 di 7.1. Rute di luar kedua daftar (misalnya `/komponen`) tetap merender header sendiri dan tidak dianimasikan.
 - Satu pembungkus per rute: pergantian skeleton ke isi asli **di dalamnya** tidak mengulang geseran.
 - `main` diberi `overflow-x: clip` supaya tidak muncul scroll samping.
 
@@ -625,13 +773,40 @@ Sesudah pindah menu, halaman mulai dari atas dengan header terlihat (back browse
 
 ### 8.7 Reduced motion
 
-Tanpa geser dan tanpa kilau: isi langsung berganti (aturan global di 1.1 sudah membuat durasi 0ms), skeleton diam (`.kilau::after { display: none; }` di dalam blok `prefers-reduced-motion`). Tunda 300ms tetap berlaku.
+Tanpa geser, tanpa luncuran latar header, dan tanpa kilau: isi langsung berganti (aturan global di 1.1 sudah membuat durasi 0ms), skeleton diam (`.kilau::after { display: none; }` di dalam blok `prefers-reduced-motion`). Tunda 300ms tetap berlaku.
 
 ### 8.8 Cek sebelum selesai
 
 - 375px: tiap pasangan menu maju dan mundur; back dan forward browser; empat layar akun.
-- Header, navbar, rail tidak bergeser atau berkedip sedikit pun.
+- Header, navbar, rail tidak bergeser atau berkedip sedikit pun, selain tepi bawah header ke dan dari Beranda (8.2).
 - Ketuk lima menu secepat mungkin, geser indikator, lalu batalkan geser.
 - Scroll ke bawah lalu pindah menu: header terlihat di halaman tujuan.
 - Jaringan diperlambat (skeleton berkilau) dan jaringan cepat (tidak ada kedip). Nilai rasa cepatnya di build produksi: mode dev meng-compile dan tidak prefetch, jadi terasa lebih lambat.
 - Reduced motion.
+
+## 9. Daftar cek tampilan (lulus/gagal)
+
+Diukur di browser pada 375x812 kecuali disebut lain. Satu poin gagal = tampilan belum lulus. Uji pakai akun tes, bukan akun asli.
+
+| # | Cek | Lulus kalau |
+|---|---|---|
+| 1 | Latar header | Sembilan layar punya gradasi, dua lingkaran, dan gelombang 28px; tidak ada garis tipis di bawah gelombang; tidak ada sudut bulat bawah |
+| 2 | Tinggi header (safe area 0) | Beranda 420, empat menu lain 220, empat layar akun 228 |
+| 3 | Posisi tetap | Kotak Logo, Avatar, dan baris 2 punya koordinat sama di lima menu saat scroll 0 |
+| 4 | Card pertama | Mulai di y 396 (Beranda), 196 (menu lain), 196 (layar akun), menimpa gelombang |
+| 5 | Logo | Empat kelopak, kotak 40 di menu dan 64 di layar akun; sidebar dan rail memakai kotak `primary` |
+| 6 | Avatar | Inisial cocok dengan nama akun tes; akun tanpa nama memakai huruf pertama email |
+| 7 | Radius | Card 24, input dan tombol pil, sheet 24 |
+| 8 | Input dan tombol | Tinggi 48; ikon kiri sesuai 7.3; field `bg`, jadi putih saat fokus; tombol lihat password 44x44 |
+| 9 | Isi jujur | Tidak ada angka selain Rp0 dan bulan berjalan, tidak ada nama, akun, transaksi, atau persentase contoh |
+| 10 | Tanpa tombol palsu | Tidak ada pemilih space, lonceng, cari, atau saring. Yang "Segera hadir" tidak bisa difokus Tab dan tidak berubah saat ditekan atau di-hover |
+| 11 | Card ringkas Beranda | Empat-empatnya bisa ditekan, menuju rute di 5.2, navbar ikut pindah |
+| 12 | Isi tiap layar | Urutan, teks, dan ikon sama dengan 5.2, 5.3, dan 7.5 sampai 7.8 |
+| 13 | Kontras | Teks kecil 4.5 ke atas, teks besar dan garis kontrol 3 ke atas. Teks kecil di header tidak menyentuh lingkaran hiasan di 320 dan 375 |
+| 14 | Lebar | 320, 375, 768, 1024, 1280: tidak ada scroll samping, teks keluar card, atau isi terakhir yang tertutup navbar |
+| 15 | Teks panjang | Nama 80 karakter dan email panjang dipotong "...", chip dan avatar tidak gepeng |
+| 16 | Tablet dan desktop | Satu kolom maks 448 di tengah area konten, header selebar area itu, rail atau sidebar tetap |
+| 17 | Geser antar menu | Hanya isi yang bergeser. Ke dan dari Beranda, tepi bawah header meluncur tanpa kedip, juga saat lima menu diketuk cepat |
+| 18 | Reduced motion | Semua berganti seketika, tidak ada yang tertinggal di posisi salah |
+| 19 | Alur | Masuk, daftar, lupa password, password baru, dan keluar berjalan sama seperti sebelumnya (bagian 7) |
+| 20 | Loading dan error | Skeleton dan "Halaman gagal dibuka" menimpa header seperti Card pertama; header tetap utuh |

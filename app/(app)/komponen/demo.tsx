@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Avatar } from "@/components/avatar";
+import { Logo } from "@/components/logo";
+import { MenuRow } from "@/components/menu-row";
 import { PageBody, PageHeader } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -35,7 +38,7 @@ function SkeletonDemo() {
   );
 }
 
-export function Demo() {
+export function Demo({ initials }: { initials: string }) {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,8 +58,24 @@ export function Demo() {
 
   return (
     <>
-      <PageHeader title="Komponen" />
+      <PageHeader title="Komponen" initials={initials} />
       <PageBody>
+        {/* Blok pertama harus Card: separuhnya berada di atas header. */}
+        <Card title="Logo, avatar, dan baris menu">
+          <Logo variant="side" />
+          <div className="flex items-center gap-4">
+            <Avatar initials={initials} size="card" />
+            <span className="rounded-full bg-primary p-1">
+              <Avatar initials={initials} size="header" />
+            </span>
+          </div>
+          {(["lavender", "blue", "line"] as const).map((tone) => (
+            <div key={tone} className="flex items-center gap-4">
+              <MenuRow icon="flag" tone={tone} title={`Baris ${tone}`} description="Keterangan singkat." />
+            </div>
+          ))}
+        </Card>
+
         <Section title="Button">
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setCount(count + 1)}>Tekan tombol</Button>
@@ -65,6 +84,9 @@ export function Demo() {
             <Button variant="destructive">Hapus contoh</Button>
             <Button icon="upload_file" variant="secondary">
               Pilih file
+            </Button>
+            <Button loading={loading} onClick={load} iconRight="arrow_forward">
+              Lanjut contoh
             </Button>
             <Button disabled>Simpan nonaktif</Button>
             <Button loading={loading} onClick={load}>
@@ -84,6 +106,7 @@ export function Demo() {
 
         <Section title="Input">
           <Input label="Nama contoh" placeholder="Contoh: catatan" hint="Kosongkan lalu pindah untuk lihat error." validate={required} />
+          <Input label="Isian berikon" icon="mail" />
           <Input label="Isian salah" defaultValue="abc" error="Format belum sesuai." />
           <Input label="Isian nonaktif" defaultValue="Tidak bisa diubah" disabled />
           <Input label="Isian password" type="password" autoComplete="off" />

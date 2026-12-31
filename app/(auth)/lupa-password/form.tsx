@@ -37,7 +37,7 @@ export function LupaPasswordForm({ loggedIn }: { loggedIn: boolean }) {
         <FormCard {...form} intro="Tulis email akun kamu, nanti kami kirim link buat ganti password.">
           {failure && <FormAlert>{failure.text}</FormAlert>}
           <EmailInput {...field("email")} />
-          <Button type="submit" fullWidth loading={busy}>
+          <Button type="submit" fullWidth loading={busy} iconRight="send">
             Kirim link
           </Button>
         </FormCard>

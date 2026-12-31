@@ -4,7 +4,8 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 export default function Loading() {
   return (
     <PageBody>
-      <SkeletonStatus>
+      <SkeletonStatus className="gap-4">
+        <Skeleton className="h-22" />
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-18" />
         ))}

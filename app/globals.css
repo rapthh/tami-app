@@ -23,13 +23,15 @@
   --color-header-end: #6B7398;
 
   --radius-*: initial;
-  --radius-card: 16px;
+  --radius-card: 24px;
+  --radius-tile: 16px;          /* kotak logo kecil */
   --radius-sheet: 24px;
   /* pil: rounded-full */
 
   --shadow-*: initial;
   --shadow-card: 0 12px 36px -8px rgb(100 108 145 / 0.16);
   --shadow-float: 0 16px 40px -10px rgb(100 108 145 / 0.24), inset 0 1px 1px rgb(255 255 255 / 0.95);
+  --shadow-button: 0 8px 20px -8px rgb(100 108 145 / 0.48);   /* Button primary saja */
 
   --font-display: var(--font-jakarta), sans-serif;
   --font-sans: var(--font-instrument), sans-serif;
@@ -41,6 +43,7 @@
   --text-lg: 18px;   --text-lg--line-height: 24px;
   --text-xl: 22px;   --text-xl--line-height: 28px;
   --text-2xl: 28px;  --text-2xl--line-height: 36px;
+  --text-3xl: 36px;  --text-3xl--line-height: 44px;
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
@@ -60,7 +63,7 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
   :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
 .on-header :focus-visible { outline-color: #FFFFFF; }
-header.on-header { background-image: linear-gradient(135deg, var(--color-primary), var(--color-header-end)); }
+.latar-header { background-image: linear-gradient(135deg, var(--color-primary), var(--color-header-end)); }
 
 a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
@@ -75,6 +78,7 @@ html:has(dialog:modal) { overflow: hidden; }
 /* Skeleton (DESIGN.md 8.6): tunda dan pudar di pembungkus, kilau di tiap blok. */
 .muat-tunda { animation: muncul var(--dur-exit) ease-out 300ms both; }
 @keyframes muncul { from { opacity: 0; visibility: hidden; } }
+.pudar { animation: muncul var(--dur-exit) ease-out backwards; }   /* lingkaran saldo, 8.2 */
 
 .kilau { position: relative; overflow: hidden; }
 .kilau::after {

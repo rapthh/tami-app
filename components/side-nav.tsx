@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SIDE_NAV } from "./nav-items";
+import { Logo } from "./logo";
 import { activeIndex } from "./nav-logic.ts";
 import { Icon } from "./ui/icon";
 
@@ -15,7 +16,7 @@ export function SideNav() {
       aria-label="Menu utama"
       className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-20 flex-col gap-2 overflow-y-auto border-r border-lavender bg-surface px-2 py-4 md:flex lg:w-64 lg:px-4 lg:py-0"
     >
-      <p className="hidden p-4 font-display text-lg font-bold lg:block">TAMI</p>
+      <Logo variant="side" />
       {SIDE_NAV.map((item, i) => (
         <Link
           key={item.href}

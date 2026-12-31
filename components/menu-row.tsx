@@ -1,10 +1,14 @@
 import { Icon, type IconName } from "./ui/icon";
 
-/** Isi baris menu di Lainnya: ikon, judul, keterangan. */
-export function MenuRow({ icon, title, description }: { icon: IconName; title: string; description: string }) {
+const TONES = { lavender: "bg-lavender", blue: "bg-blue", line: "bg-line", white: "bg-white" };
+
+type Props = { icon: IconName; title: string; description: string; tone?: keyof typeof TONES };
+
+/** Baris menu (DESIGN.md 2.9): ikon, judul, keterangan. Pembungkusnya yang memberi flex dan gap-4. */
+export function MenuRow({ icon, title, description, tone = "lavender" }: Props) {
   return (
     <>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lavender">
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-ink ${TONES[tone]}`}>
         <Icon name={icon} />
       </span>
       <span className="min-w-0 flex-1">

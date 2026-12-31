@@ -1,15 +1,67 @@
-const COLUMN = "mx-auto w-full px-4 md:max-w-160 md:px-6 lg:max-w-240 lg:px-8";
+import { Avatar } from "./avatar";
+import { Logo } from "./logo";
 
-export function PageHeader({ title }: { title: string }) {
+export const COLUMN = "mx-auto w-full max-w-112 px-4";
+
+/**
+ * Latar header (DESIGN.md 4): gradasi + gelombang, lalu dua lingkaran yang tidak pernah bergerak.
+ * `layer` mengatur posisi lapisan gradasi (lima menu menggesernya, 8.2).
+ */
+export function HeaderBackground({ layer = "inset-0" }: { layer?: string }) {
   return (
-    <header className="on-header rounded-b-sheet pt-[calc(env(safe-area-inset-top)+24px)] pb-6 text-white">
-      <div className={COLUMN}>
-        <h1 className="font-display text-xl font-bold lg:text-2xl">{title}</h1>
+    <div aria-hidden="true" className="pointer-events-none">
+      <div className={`latar-header absolute ${layer}`}>
+        <svg viewBox="0 0 390 28" preserveAspectRatio="none" className="absolute -bottom-px left-0 h-7 w-full fill-bg">
+          <path d="M0,12 C100,28 210,-4 390,14 L390,28 L0,28 Z" />
+        </svg>
+      </div>
+      <div className="absolute inset-x-0 top-[env(safe-area-inset-top)]">
+        <span className="absolute -top-12 -right-12 size-44 rounded-full bg-white/10" />
+        <span className="absolute top-22 -left-14 size-28 rounded-full bg-white/10" />
+      </div>
+    </div>
+  );
+}
+
+type HeaderProps = {
+  title: React.ReactNode;
+  initials: string;
+  chip?: React.ReactNode;
+  layer?: string;
+  /** Tinggi header termasuk safe area. */
+  height?: string;
+  /** Baris 3: angka utama atau lingkaran saldo. */
+  children?: React.ReactNode;
+};
+
+/** Header menu: baris 1 (Logo, Avatar) dan baris 2 (judul, chip) selalu di posisi yang sama. */
+export function PageHeader({
+  title,
+  initials,
+  chip,
+  layer,
+  height = "h-[calc(156px+env(safe-area-inset-top))]",
+  children,
+}: HeaderProps) {
+  return (
+    <header className="on-header relative isolate overflow-x-clip text-white">
+      <HeaderBackground layer={layer} />
+      <div className={`${COLUMN} ${height} relative pt-[calc(env(safe-area-inset-top)+16px)]`}>
+        <div className="flex h-10 items-center justify-between gap-2">
+          <Logo variant="menu" />
+          <Avatar initials={initials} size="header" />
+        </div>
+        <div className="mt-2 flex h-12 items-center justify-between gap-2">
+          <h1 className="min-w-0 truncate font-display text-xl font-bold">{title}</h1>
+          {chip}
+        </div>
+        {children}
       </div>
     </header>
   );
 }
 
+/** Isi halaman, naik menimpa gelombang. Blok pertama selalu Card atau Skeleton. */
 export function PageBody({ children }: { children: React.ReactNode }) {
-  return <div className={`${COLUMN} flex flex-col gap-4 py-4`}>{children}</div>;
+  return <div className={`${COLUMN} relative z-10 -mt-6 flex flex-col gap-4 pb-4`}>{children}</div>;
 }

@@ -45,16 +45,16 @@ export function DaftarForm() {
             )}
           </FormAlert>
         )}
-        <Input label="Nama lengkap" autoComplete="name" autoCapitalize="words" {...field("nama")} />
+        <Input label="Nama lengkap" icon="person" autoComplete="name" autoCapitalize="words" {...field("nama")} />
         <EmailInput {...field("email")} />
         <NewPasswordInput {...field("password")} />
         <ConfirmPasswordInput {...field("konfirmasi")} />
-        <Button type="submit" fullWidth loading={busy}>
+        <Button type="submit" fullWidth loading={busy} iconRight="arrow_forward">
           Daftar
         </Button>
       </FormCard>
-      <AuthFooter>
-        Sudah punya akun? <ButtonLink href="/masuk">Masuk</ButtonLink>
+      <AuthFooter text="Sudah punya akun?">
+        <ButtonLink href="/masuk">Masuk</ButtonLink>
       </AuthFooter>
     </>
   );

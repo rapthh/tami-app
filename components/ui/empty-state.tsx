@@ -19,9 +19,9 @@ export function EmptyState({ icon = "error", title, description, badge, action, 
   return (
     <Card padding="p-8" className="items-center text-center">
       <div
-        className={`flex size-12 items-center justify-center rounded-card bg-lavender ${error ? "text-expense-strong" : "text-ink"}`}
+        className={`flex size-16 items-center justify-center rounded-full bg-lavender ${error ? "text-expense-strong" : "text-ink"}`}
       >
-        <Icon name={error ? "error" : icon} />
+        <Icon name={error ? "error" : icon} size={32} />
       </div>
       <h2
         ref={focusTitle ? focusOnMount : undefined}
