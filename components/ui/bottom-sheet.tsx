@@ -13,6 +13,8 @@ type Props = {
   dirty?: boolean;
   /** Pindahkan fokus ke judul, misalnya saat isi sheet berganti. */
   focusTitle?: boolean;
+  /** Sesudah animasi tutup selesai dan fokus sudah kembali ke pemicu. */
+  onClosed?: () => void;
   footer?: React.ReactNode;
   children: React.ReactNode;
 };
@@ -36,12 +38,14 @@ function slide(dialog: HTMLDialogElement, from: string, to: string, token: "--du
   });
 }
 
-export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, footer, children }: Props) {
+export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, onClosed, footer, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ startY: number; lastY: number; lastT: number; velocity: number } | null>(null);
   const downOnBackdrop = useRef(false);
   const titleId = useId();
   const [kept, setKept] = useState(0);
+
+  const closed = useEffectEvent(() => onClosed?.());
 
   useEffect(() => {
     const dialog = ref.current!;
@@ -49,7 +53,9 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, f
     if (open && !dialog.open) {
       dialog.showModal();
       const field = dialog.querySelector<HTMLElement>("[data-sheet-body] :is(input, select, textarea):not(:disabled)");
-      (field ?? dialog.querySelector<HTMLElement>("[data-sheet-close]"))?.focus({ preventScroll: true });
+      // Grup radio: fokus ke pilihan yang aktif, bukan yang pertama.
+      const checked = dialog.querySelector<HTMLElement>("[data-sheet-body] input:checked");
+      (checked ?? field ?? dialog.querySelector<HTMLElement>("[data-sheet-close]"))?.focus({ preventScroll: true });
       slide(dialog, "translateY(100%)", "none", "--dur-enter");
     } else if (!open && dialog.open) {
       const animation = slide(dialog, dialog.style.transform || "none", "translateY(100%)", "--dur-exit");
@@ -57,6 +63,7 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, f
         dialog.close(); // fokus kembali ke pemicu (bawaan <dialog>)
         dialog.style.transform = "";
         animation.cancel();
+        closed();
       };
       return () => animation.cancel();
     }
@@ -179,7 +186,7 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, f
             id={titleId}
             ref={focusTitle ? focusOnMount : undefined}
             tabIndex={focusTitle ? -1 : undefined}
-            className="font-display text-lg font-semibold"
+            className="min-w-0 font-display text-lg font-semibold wrap-anywhere"
           >
             {title}
           </h2>

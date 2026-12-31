@@ -11,6 +11,7 @@ test("rupiah: titik ribuan, tanpa spasi, mengecil kalau panjang", () => {
   assert.equal(amountSize("Rp1.850.000"), "text-2xl");
   assert.equal(amountSize("Rp14.850.000"), "text-2xl");
   assert.equal(amountSize("Rp114.850.000"), "text-xl");
+  assert.equal(amountSize("Rp99.999.999.999"), "text-lg");
 });
 
 test("nama depan dan inisial", () => {

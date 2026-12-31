@@ -5,6 +5,8 @@ type Props = {
   /** href atau onClick membuat seluruh card bisa ditekan. */
   href?: string;
   onClick?: () => void;
+  /** Untuk card tombol yang perlu difokus lagi dari luar. */
+  id?: string;
   disabled?: boolean;
   padding?: "p-0" | "p-4" | "p-6" | "p-8";
   /** Warna latar; hanya My Wallet di Beranda yang biru. */
@@ -13,7 +15,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export function Card({ title, href, onClick, disabled, padding = "p-4", tone = "bg-surface", className = "", children }: Props) {
+export function Card({ title, href, onClick, id, disabled, padding = "p-4", tone = "bg-surface", className = "", children }: Props) {
   const interactive = !disabled && (href || onClick);
   const classes = `flex flex-col gap-2 rounded-card border border-line/40 shadow-card ${tone} ${padding} ${
     interactive
@@ -37,7 +39,7 @@ export function Card({ title, href, onClick, disabled, padding = "p-4", tone = "
   if (interactive) {
     return (
       // text-left hanya untuk <button>, yang bawaannya rata tengah.
-      <button type="button" onClick={onClick} className={`${classes} text-left`}>
+      <button type="button" id={id} onClick={onClick} className={`${classes} text-left`}>
         {content}
       </button>
     );

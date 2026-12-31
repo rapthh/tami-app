@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logout } from "@/components/auth/logout";
 import { Avatar } from "@/components/avatar";
@@ -6,19 +7,20 @@ import { MenuRow } from "@/components/menu-row";
 import { PageBody } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import type { IconName } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { initials } from "@/lib/format";
 import { sessionUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Lainnya" };
 
-type Row = [title: string, description: string, icon: IconName];
+/** Tanpa `href` artinya fiturnya belum ada. */
+type Row = [title: string, description: string, icon: IconName, href?: string];
 
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Kelola keuangan",
     rows: [
-      ["My Wallet", "Bank, e-wallet, sama dompet tunai", "account_balance_wallet"],
+      ["My Wallet", "Bank, e-wallet, sama dompet tunai", "account_balance_wallet", "/lainnya/wallet"],
       ["Analytics", "Cek arus kas dan kategori", "bar_chart"],
       ["Import", "Masukin file mutasi", "upload_file"],
     ],
@@ -55,10 +57,25 @@ export default async function Lainnya() {
           <h2 className="text-sm font-semibold text-muted">{group.title}</h2>
           <Card padding="p-0">
             <ul className="divide-y divide-lavender">
-              {group.rows.map(([title, description, icon], i) => (
-                <li key={title} className="flex min-h-18 items-center gap-4 p-4">
-                  <MenuRow icon={icon} tone={TONES[i]} title={title} description={description} />
-                  <Badge>Segera hadir</Badge>
+              {group.rows.map(([title, description, icon, href], i) => (
+                <li key={title}>
+                  {href ? (
+                    <Link
+                      href={href}
+                      prefetch={true}
+                      className="flex min-h-18 items-center gap-4 rounded-t-card p-4 transition-colors duration-(--dur-press) ease-out hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
+                    >
+                      <MenuRow icon={icon} tone={TONES[i]} title={title} description={description} />
+                      <span className="flex text-muted">
+                        <Icon name="chevron_right" />
+                      </span>
+                    </Link>
+                  ) : (
+                    <div className="flex min-h-18 items-center gap-4 p-4">
+                      <MenuRow icon={icon} tone={TONES[i]} title={title} description={description} />
+                      <Badge>Segera hadir</Badge>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

@@ -2,7 +2,7 @@ import { Icon, type IconName } from "./ui/icon";
 
 const TONES = { lavender: "bg-lavender", blue: "bg-blue", line: "bg-line", white: "bg-white" };
 
-type Props = { icon: IconName; title: string; description: string; tone?: keyof typeof TONES };
+type Props = { icon: IconName; title: React.ReactNode; description: React.ReactNode; tone?: keyof typeof TONES };
 
 /** Baris menu (DESIGN.md 2.9): ikon, judul, keterangan. Pembungkusnya yang memberi flex dan gap-4. */
 export function MenuRow({ icon, title, description, tone = "lavender" }: Props) {

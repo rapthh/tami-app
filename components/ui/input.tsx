@@ -7,13 +7,15 @@ type Props = React.ComponentProps<"input"> & {
   label: string;
   /** Ikon di dalam field, sebelah kiri. */
   icon?: IconName;
+  /** Awalan teks di tempat ikon kiri, misalnya "Rp". */
+  prefix?: string;
   hint?: string;
   error?: string;
   /** Dicek saat blur; pesannya hilang begitu isian sudah benar. */
   validate?: (value: string) => string | undefined;
 };
 
-export function Input({ label, icon, hint, error, validate, id, type, className = "", onBlur, onChange, ...props }: Props) {
+export function Input({ label, icon, prefix, hint, error, validate, id, type, className = "", onBlur, onChange, ...props }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-pesan`;
@@ -35,6 +37,11 @@ export function Input({ label, icon, hint, error, validate, id, type, className 
               <Icon name={icon} />
             </span>
           )}
+          {prefix && (
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base text-muted">
+              {prefix}
+            </span>
+          )}
           <input
             {...props}
             id={inputId}
@@ -51,7 +58,7 @@ export function Input({ label, icon, hint, error, validate, id, type, className 
             }}
             className={`h-12 w-full rounded-full border bg-bg px-4 text-base transition-colors duration-(--dur-press) ease-out placeholder:text-muted focus:bg-white disabled:bg-bg disabled:text-muted disabled:opacity-45 ${
               shownError ? "border-expense" : "border-control enabled:hover:border-primary focus:border-primary"
-            } ${icon ? "pl-12" : ""} ${isPassword ? "pr-12" : ""} ${className}`}
+            } ${icon || prefix ? "pl-12" : ""} ${isPassword ? "pr-12" : ""} ${className}`}
           />
           {isPassword && !props.disabled && (
             <button

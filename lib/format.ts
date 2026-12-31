@@ -4,7 +4,8 @@
 export const formatRupiah = (amount: number) => `${amount < 0 ? "-" : ""}Rp${Math.abs(amount).toLocaleString("id-ID")}`;
 
 /** Angka utama di header mengecil supaya muat di lingkaran saldo. */
-export const amountSize = (text: string) => (text.length > 12 ? "text-xl" : text.length > 5 ? "text-2xl" : "text-3xl");
+export const amountSize = (text: string) =>
+  text.length > 15 ? "text-lg" : text.length > 12 ? "text-xl" : text.length > 5 ? "text-2xl" : "text-3xl";
 
 const words = (name: string) => name.split(/\s+/).filter(Boolean);
 

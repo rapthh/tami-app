@@ -27,6 +27,8 @@ type HeaderProps = {
   title: React.ReactNode;
   initials: string;
   chip?: React.ReactNode;
+  /** Tombol kembali di awal baris 2. */
+  back?: React.ReactNode;
   layer?: string;
   /** Tinggi header termasuk safe area. */
   height?: string;
@@ -39,6 +41,7 @@ export function PageHeader({
   title,
   initials,
   chip,
+  back,
   layer,
   height = "h-[calc(156px+env(safe-area-inset-top))]",
   children,
@@ -52,7 +55,10 @@ export function PageHeader({
           <Avatar initials={initials} size="header" />
         </div>
         <div className="mt-2 flex h-12 items-center justify-between gap-2">
-          <h1 className="min-w-0 truncate font-display text-xl font-bold">{title}</h1>
+          <div className="flex min-w-0 items-center gap-2">
+            {back}
+            <h1 className="min-w-0 truncate font-display text-xl font-bold">{title}</h1>
+          </div>
           {chip}
         </div>
         {children}

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { HeaderTotal } from "@/components/header-total";
 import { MenuRow } from "@/components/menu-row";
 import { PageBody } from "@/components/page";
 import { Card } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { WalletSummary } from "@/components/wallet/summary";
+import { activeAccounts, totalBalance } from "@/lib/accounts";
+import { getAccounts } from "@/lib/accounts-data";
 import { formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Beranda" };
@@ -40,13 +44,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function Beranda() {
+export default async function Beranda() {
+  // Gagal dibaca: error.tsx, jangan sampai tampil "Belum ada akun".
+  const accounts = await getAccounts();
+  if (!accounts) throw new Error("Gagal membaca akun");
+
   // Belum ada data.
   const income = 0;
   const expense = 0;
 
   return (
     <PageBody>
+      <HeaderTotal value={totalBalance(accounts)} />
       <div className="flex flex-col gap-6">
         <div className="grid grid-cols-2 gap-2">
           <Summary label="Pemasukan" href="/transaksi" icon="arrow_downward" circle="bg-lavender text-income-strong" value={income} />
@@ -55,16 +64,7 @@ export default function Beranda() {
           <Summary label="Jadwal" href="/jadwal" icon="event_repeat" circle="bg-blue text-ink" />
         </div>
         <Section title="My Wallet">
-          <Card tone="bg-blue">
-            <div className="flex items-center gap-4">
-              <MenuRow
-                icon="account_balance_wallet"
-                tone="white"
-                title="Belum ada akun"
-                description="Bank, e-wallet, sama dompet tunai nanti kumpul di sini."
-              />
-            </div>
-          </Card>
+          <WalletSummary accounts={activeAccounts(accounts)} />
         </Section>
         <Section title="Transaksi terbaru">
           <Card>
