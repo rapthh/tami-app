@@ -239,14 +239,13 @@ Untuk bagian kecil di Beranda, keadaan kosong memakai Card berisi satu `MenuRow`
 
 ### 2.7 Logo
 
-Satu komponen `Logo` untuk semua tempat, supaya ganti logo cukup di satu file. Gambar: empat kelopak dari `code.html` acuan.
+Satu komponen `Logo` untuk semua tempat, supaya ganti logo cukup di satu file. Gambar: logo "Wadah Bersama" (dua koin di atas wadah). Di latar gelap: koin kiri `line`, koin kanan `amber` (#E0A458, hanya untuk logo), wadah putih. File ikon: `app/icon.svg`, `app/apple-icon.png`, `app/favicon.ico`, `public/icon-*.png`.
 
 ```html
-<svg viewBox="0 0 24 24" aria-hidden="true">
-  <ellipse cx="9"  cy="8.5"  rx="3.2" ry="4.5" transform="rotate(-35 9 8.5)"   class="fill-white" />
-  <ellipse cx="15" cy="8.5"  rx="3.2" ry="4.5" transform="rotate(35 15 8.5)"   class="fill-blue" />
-  <ellipse cx="9"  cy="15.5" rx="3.2" ry="4.5" transform="rotate(35 9 15.5)"   class="fill-lavender" />
-  <ellipse cx="15" cy="15.5" rx="3.2" ry="4.5" transform="rotate(-35 15 15.5)" class="fill-white" />
+<svg viewBox="24 28 208 208" aria-hidden="true">
+  <circle cx="80"  cy="76" r="36" class="fill-line" />
+  <circle cx="176" cy="76" r="36" class="fill-amber" />
+  <path d="M24 128H232A104 96 0 0 1 24 128Z" class="fill-white" />
 </svg>
 ```
 
@@ -254,7 +253,7 @@ Satu komponen `Logo` untuk semua tempat, supaya ganti logo cukup di satu file. G
 |---|---|---|---|
 | Header lima menu | 40, `rounded-tile` | 24 | `bg-white/15 border border-white/30` |
 | Header layar akun | 64, `rounded-card` | 32 | sama |
-| Rail dan sidebar | 40, `rounded-tile` | 24 | `bg-primary`, tanpa garis |
+| Rail dan sidebar | 40, `rounded-tile` | 24 | `bg-ink`, tanpa garis |
 
 Tanpa blur dan bayangan. Wordmark: teks "TAMI" `font-display font-bold`, `text-lg` di samping kotak (`gap-2`); di layar akun `text-base` di bawah kotak. Logo bukan link.
 
@@ -794,7 +793,7 @@ Diukur di browser pada 375x812 kecuali disebut lain. Satu poin gagal = tampilan 
 | 2 | Tinggi header (safe area 0) | Beranda 420, empat menu lain 220, empat layar akun 228 |
 | 3 | Posisi tetap | Kotak Logo, Avatar, dan baris 2 punya koordinat sama di lima menu saat scroll 0 |
 | 4 | Card pertama | Mulai di y 396 (Beranda), 196 (menu lain), 196 (layar akun), menimpa gelombang |
-| 5 | Logo | Empat kelopak, kotak 40 di menu dan 64 di layar akun; sidebar dan rail memakai kotak `primary` |
+| 5 | Logo | Wadah Bersama, kotak 40 di menu dan 64 di layar akun; sidebar dan rail memakai kotak `ink` |
 | 6 | Avatar | Inisial cocok dengan nama akun tes; akun tanpa nama memakai huruf pertama email |
 | 7 | Radius | Card 24, input dan tombol pil, sheet 24 |
 | 8 | Input dan tombol | Tinggi 48; ikon kiri sesuai 7.3; field `bg`, jadi putih saat fokus; tombol lihat password 44x44 |

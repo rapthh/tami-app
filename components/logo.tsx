@@ -7,7 +7,7 @@ const VARIANTS = {
   /** Rail (tanpa wordmark) dan sidebar. */
   side: {
     wrap: "flex items-center justify-center gap-2 lg:justify-start lg:p-4",
-    box: "size-10 rounded-tile bg-primary",
+    box: "size-10 rounded-tile bg-ink",
     symbol: "size-6",
     word: "hidden text-lg text-ink lg:block",
   },
@@ -18,11 +18,11 @@ export function Logo({ variant }: { variant: keyof typeof VARIANTS }) {
   return (
     <div className={wrap}>
       <span className={`flex shrink-0 items-center justify-center ${box}`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={symbol}>
-          <ellipse cx="9" cy="8.5" rx="3.2" ry="4.5" transform="rotate(-35 9 8.5)" className="fill-white" />
-          <ellipse cx="15" cy="8.5" rx="3.2" ry="4.5" transform="rotate(35 15 8.5)" className="fill-blue" />
-          <ellipse cx="9" cy="15.5" rx="3.2" ry="4.5" transform="rotate(35 9 15.5)" className="fill-lavender" />
-          <ellipse cx="15" cy="15.5" rx="3.2" ry="4.5" transform="rotate(-35 15 15.5)" className="fill-white" />
+        <svg viewBox="24 28 208 208" aria-hidden="true" className={symbol}>
+          {/* Dua koin di atas wadah, versi untuk latar gelap. */}
+          <circle cx="80" cy="76" r="36" className="fill-line" />
+          <circle cx="176" cy="76" r="36" className="fill-amber" />
+          <path d="M24 128H232A104 96 0 0 1 24 128Z" className="fill-white" />
         </svg>
       </span>
       <span className={`font-display font-bold ${word}`}>TAMI</span>

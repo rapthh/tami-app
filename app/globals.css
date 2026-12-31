@@ -21,6 +21,7 @@
   --color-warning-strong: #855900;  /* di atas lavender atau blue */
   --color-expense-strong: #A03B34;  /* di atas lavender/blue, dan tekan destructive */
   --color-header-end: #6B7398;
+  --color-amber: #E0A458;       /* hanya untuk logo */
 
   --radius-*: initial;
   --radius-card: 24px;
