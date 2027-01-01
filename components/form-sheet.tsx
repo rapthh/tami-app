@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Shortage } from "@/lib/balance";
 import { BottomSheet } from "./ui/bottom-sheet";
 import { Button } from "./ui/button";
 import { FormAlert } from "./ui/form-alert";
@@ -8,11 +9,16 @@ import { FormAlert } from "./ui/form-alert";
 const NETWORK = "Nggak bisa nyambung. Cek internet kamu, lalu coba lagi.";
 const FAILED = "Ada yang nggak beres di kami. Coba lagi sebentar lagi, ya.";
 
-/** Jalankan server action; kembalikan pesan error, atau undefined kalau berhasil. */
-export async function run(action: () => Promise<string>, messages: Record<string, string> = {}) {
+/** Jalankan server action; kembalikan pesan error, atau undefined kalau berhasil. `short`: teks saldo kurang. */
+export async function run(
+  action: () => Promise<string | Shortage>,
+  messages: Record<string, string> = {},
+  short?: (shortage: Shortage) => string,
+) {
   if (!navigator.onLine) return NETWORK;
   try {
     const result = await action();
+    if (typeof result !== "string") return short?.(result) ?? FAILED;
     if (result !== "ok") return messages[result] ?? FAILED;
   } catch (error) {
     // fetch yang tidak sampai melempar TypeError.

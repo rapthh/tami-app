@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { activeAccounts, groupDigits, KINDS, kindOf, parseRupiah, randomId, type Account } from "@/lib/accounts";
+import { rejection, shortfall } from "@/lib/balance";
 import { formatRupiah } from "@/lib/format";
 import {
   accountChoices,
@@ -13,6 +14,8 @@ import {
   checkToAccount,
   dateString,
   longDate,
+  monthLabel,
+  monthOf,
   rowText,
   TYPES,
   type Category,
@@ -131,11 +134,31 @@ export function TransactionSheet(props: Props) {
         category_id: transfer ? null : category[kind] || null,
         note: catatan.trim(),
       };
-      const error = await run(() => saveTransaction(transaction ? "edit" : "add", input), MESSAGES);
+      const error = await run(() => saveTransaction(transaction ? "edit" : "add", input), MESSAGES, rejection("simpan"));
       if (error) return { text: error };
       onSaved({ message: `Transaksi ${transaction ? "diubah" : "disimpan"}`, id, date: tanggal, kind, archived: false });
     },
   );
+
+  // Peringatan awal (saldo di layar, bisa basi; yang memutuskan database): muncul sesudah Nominal ditinggalkan atau
+  // akun/jenis diganti, lalu ikut isian. Selagi menyimpan memakai saldo sebelum kirim, karena sesudah tersimpan
+  // saldonya sudah memuat transaksi ini.
+  const [warned, setWarned] = useState(false);
+  const [seen, setSeen] = useState(accounts);
+  if (!busy && seen !== accounts) setSeen(accounts);
+  function lacking(next: { kind?: Type; from?: string } = {}) {
+    const account = seen.find((a) => a.id === (next.from ?? from));
+    return account ? shortfall(account, transaction, { kind: next.kind ?? kind, amount: parseRupiah(amount) }) : 0;
+  }
+  const short = lacking();
+  const warn = (next?: { kind?: Type; from?: string }) => {
+    if (lacking(next) > 0) setWarned(true);
+  };
+  const nominal = field("nominal");
+  const warning =
+    warned && short > 0
+      ? `Saldo ${seen.find((a) => a.id === from)!.name} kurang ${formatRupiah(short)}. Kecilin nominalnya, ganti akun, atau catat pemasukan dulu.`
+      : undefined;
 
   const noAccount = !transaction && activeAccounts(accounts).length === 0;
   const needsTwo = kind === "transfer" && activeAccounts(accounts).length < 2 && transaction?.kind !== "transfer";
@@ -164,6 +187,7 @@ export function TransactionSheet(props: Props) {
       onChange={(event) => {
         set(event.target.value);
         field(name).onChange(event);
+        if (name === "akun") warn({ from: event.target.value });
       }}
       adornment={AccountDot({ account: choices.find((account) => account.id === value) })}
     >
@@ -196,11 +220,14 @@ export function TransactionSheet(props: Props) {
           <p>
             {title}, {amountText(transaction)}, {longDate(transaction.date)}.
           </p>
-          <p>Saldo akun dihitung ulang tanpa transaksi ini. Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi.</p>
+          <p>
+            Saldo akun dihitung ulang tanpa transaksi ini. Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi, bulan{" "}
+            {monthLabel(monthOf(transaction.date))}.
+          </p>
         </>
       ),
       run: async () => {
-        const error = await run(() => setTransactionArchived(id, true));
+        const error = await run(() => setTransactionArchived(id, true), {}, rejection("arsip"));
         if (!error) onSaved({ message: "Transaksi diarsipkan", id, date: transaction.date, kind: transaction.kind, archived: true });
         return error;
       },
@@ -226,12 +253,34 @@ export function TransactionSheet(props: Props) {
         blocked("Belum ada akun aktif", "Transaksi perlu tempat uangnya. Tambah atau pulihkan satu akun dulu.", "account_balance_wallet")
       ) : (
         <>
-          <ChoiceGroup legend="Jenis" name="jenis" columns={3} options={TYPES} value={kind} onChange={(value) => !busy && setKind(value)} />
+          <ChoiceGroup
+            legend="Jenis"
+            name="jenis"
+            columns={3}
+            options={TYPES}
+            value={kind}
+            onChange={(value) => {
+              if (busy) return;
+              setKind(value);
+              warn({ kind: value });
+            }}
+          />
           {needsTwo ? (
             blocked("Butuh dua akun", "Transfer itu mindahin uang antar akun kamu. Tambah satu akun lagi, ya.", "swap_horiz")
           ) : (
             <>
-              <RupiahInput label="Nominal" {...field("nominal")} value={amount} onValueChange={setAmount} />
+              <RupiahInput
+                label="Nominal"
+                {...nominal}
+                value={amount}
+                onValueChange={setAmount}
+                error={nominal.error ?? warning}
+                onBlur={(event) => {
+                  nominal.onBlur(event);
+                  // Tombol yang sedang ditekan jangan sampai tergeser pesan baru.
+                  if (!event.relatedTarget?.matches("button:active, a:active")) warn();
+                }}
+              />
               {accountSelect(kind === "transfer" ? "Dari akun" : "Akun", "akun", from, setFrom)}
               {kind === "transfer" ? (
                 accountSelect("Ke akun", "tujuan", to, setTo)

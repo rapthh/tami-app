@@ -7,8 +7,10 @@ import { getCategories, getLatest, getMonthRows, getMonthTotals } from "@/lib/tr
 
 export const metadata: Metadata = { title: "Transaksi" };
 
-export default async function Transaksi({ searchParams }: { searchParams: Promise<{ bulan?: string | string[] }> }) {
-  const { bulan } = await searchParams;
+type Params = { bulan?: string | string[]; jenis?: string | string[] };
+
+export default async function Transaksi({ searchParams }: { searchParams: Promise<Params> }) {
+  const { bulan, jenis } = await searchParams;
   const today = dateString(new Date(), "Asia/Jakarta");
   const current = monthOf(today);
   const [accounts, categories, latest] = await Promise.all([getAccounts(), getCategories(), getLatest()]);
@@ -34,6 +36,7 @@ export default async function Transaksi({ searchParams }: { searchParams: Promis
         accounts={accounts}
         categories={categories}
         lastAccountId={latest?.accountId ?? null}
+        initialFilter={jenis === "income" || jenis === "expense" ? jenis : "all"}
       />
     </PageBody>
   );

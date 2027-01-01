@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import type { Account } from "@/lib/accounts";
+import { rejection } from "@/lib/balance";
 import {
   amountText,
   dateString,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/transactions";
 import { setTransactionArchived } from "@/lib/transactions-actions";
 import { ArchivedCard } from "../archived-card";
+import { run } from "../form-sheet";
 import { HeaderFigure } from "../header-total";
 import { useFocusNext } from "../list-row";
 import { LoadError } from "../load-error";
@@ -50,6 +52,8 @@ type Props = {
   accounts: Account[];
   categories: Category[];
   lastAccountId: string | null;
+  /** Isi awal "Tampilkan", dari card Beranda (?jenis=). */
+  initialFilter: Type | "all";
 };
 
 type Sheet = { key: number; open: boolean; transaction: Transaction | null; kind: Type; focusAfterArchive: string[] };
@@ -57,7 +61,7 @@ type Sheet = { key: number; open: boolean; transaction: Transaction | null; kind
 const noSubscribe = () => () => {};
 
 /** Isi halaman Transaksi (DESIGN.md 11.2 dan 11.6). */
-export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, accounts, categories, lastAccountId }: Props) {
+export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, accounts, categories, lastAccountId, initialFilter }: Props) {
   const router = useRouter();
   const [pending, startNavigation] = useTransition();
   // Nama bulan langsung berganti; isinya menyusul.
@@ -68,11 +72,25 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
   const failed = !pending && (offline !== undefined || rows === null);
   const today = useSyncExternalStore(noSubscribe, () => dateString(new Date()), () => serverToday);
 
-  const [filter, setFilter] = useState<Type | "all">("all");
+  const [filter, setFilter] = useState(initialFilter);
   const [sheet, setSheet] = useState<Sheet>();
   const [status, setStatus] = useState("");
   const saved = useRef<Saved>(undefined);
   const focusNextRef = useFocusNext(pending);
+
+  // Menu Transaksi ditekan selagi di sini: navbar bawah cuma menggulir dan sidebar tidak me-mount ulang halaman ini,
+  // jadi saringan dikembalikan ke Semua (dan ?jenis= dibuang) dari sini.
+  useEffect(() => {
+    function reset(event: MouseEvent) {
+      // Ctrl/Cmd/Shift + klik membuka tab lain; halaman ini tidak berubah.
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!(event.target as Element).closest('nav a[href="/transaksi"]')) return;
+      setFilter("all");
+      if (new URLSearchParams(location.search).has("jenis")) window.history.replaceState(null, "", "/transaksi");
+    }
+    document.addEventListener("click", reset, true);
+    return () => document.removeEventListener("click", reset, true);
+  }, []);
 
   const visible = (rows ?? []).filter((t) => !t.archived_at);
   const archived = (rows ?? []).filter((t) => t.archived_at).sort((a, b) => b.archived_at!.localeCompare(a.archived_at!));
@@ -113,11 +131,11 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
 
   async function restore(id: string) {
     setStatus("");
-    if ((await setTransactionArchived(id, false)) !== "ok") return false;
+    const error = await run(() => setTransactionArchived(id, false), {}, rejection("pulih"));
+    if (error) return error;
     reveal(archived.find((t) => t.id === id)!.kind);
     focusNextRef.current = [`tx-${id}`];
     setStatus("Transaksi dipulihkan");
-    return true;
   }
 
   function arrow(by: number, label: string) {

@@ -2,8 +2,6 @@ import { cache } from "react";
 import type { Account } from "./accounts";
 import { serverClient } from "./supabase/server";
 
-/** Kode error API/Postgres untuk "tabel atau view-nya belum ada". */
-const MISSING = ["PGRST205", "42P01"];
 
 /**
  * Semua akun di space Personal, termasuk yang diarsipkan. Aksesnya dijaga RLS.
@@ -25,16 +23,14 @@ export const getAccounts = cache(async (): Promise<Account[] | null> => {
     console.error("Gagal membaca akun:", error?.code ?? "space Personal tidak ada");
     return null;
   }
-  // shortcut: sebelum SQL potongan 4 dijalankan belum ada transaksi, jadi saldo = saldo awal. Buang sesudah jalan.
-  const missing = balances.error !== null && MISSING.includes(balances.error.code);
-  if (balances.error && !missing) {
+  if (balances.error) {
     console.error("Gagal membaca saldo:", balances.error.code);
     return null;
   }
-  const byId = new Map(balances.data?.map((row) => [row.account_id, Number(row.balance)]));
+  const byId = new Map(balances.data.map((row) => [row.account_id, Number(row.balance)]));
   const accounts = (data.accounts as Omit<Account, "balance">[]).map((account) => ({
     ...account,
-    balance: missing ? account.opening_balance : byId.get(account.id),
+    balance: byId.get(account.id),
   }));
   // Akun tanpa saldo (baru dibuat di sela dua bacaan) lebih baik gagal daripada angkanya salah.
   if (accounts.some((account) => account.balance === undefined)) return null;

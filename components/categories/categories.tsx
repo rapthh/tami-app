@@ -4,6 +4,7 @@ import { startTransition, useRef, useState } from "react";
 import { categoryOrder, type Category } from "@/lib/transactions";
 import { setCategoryArchived } from "@/lib/transactions-actions";
 import { ArchivedCard } from "../archived-card";
+import { run } from "../form-sheet";
 import { PRESSABLE, ROW, useFocusNext } from "../list-row";
 import { MenuRow } from "../menu-row";
 import { Button } from "../ui/button";
@@ -35,10 +36,10 @@ export function Categories({ categories }: { categories: Category[] }) {
 
   async function restore(id: string) {
     setStatus("");
-    if ((await setCategoryArchived(id, false)) !== "ok") return false;
+    const error = await run(() => setCategoryArchived(id, false));
+    if (error) return error;
     focusNextRef.current = [`kategori-${id}`];
     setStatus(`${categories.find((c) => c.id === id)!.name} dipulihkan`);
-    return true;
   }
 
   return (

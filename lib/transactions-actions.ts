@@ -3,11 +3,12 @@
 // Server Action adalah alamat publik: isinya diperiksa lagi di sini, dan haknya dijaga database (RLS).
 import { revalidatePath } from "next/cache";
 import { isUuid } from "./accounts";
+import { shortageOf, type Shortage } from "./balance";
 import { parseCategoryInput, parseTransactionInput } from "./transactions";
 import { personalSpace } from "./transactions-data";
 
-/** inactive: barisnya sudah diarsipkan. stale: akun atau kategori yang dipilih sudah diarsipkan. */
-export type SaveResult = "ok" | "inactive" | "stale" | "failed";
+/** inactive: barisnya sudah diarsipkan. stale: akun atau kategori yang dipilih sudah diarsipkan. Shortage: saldo kurang. */
+export type SaveResult = "ok" | "inactive" | "stale" | "failed" | Shortage;
 
 // Total dan angka bulanan ada di layout, jadi yang dibaca ulang seluruh layout.
 const reload = () => revalidatePath("/", "layout");
@@ -15,7 +16,13 @@ const reload = () => revalidatePath("/", "layout");
 async function save(table: "transactions" | "categories", mode: "add" | "edit", id: string, fields: object, addOnly: object) {
   const space = await personalSpace();
   if (!space) return "failed";
-  const failure = (error: { message: string }): SaveResult => {
+  const failure = (error: { message: string; details?: string }): SaveResult => {
+    const shortage = shortageOf(error);
+    // Saldo di layar ternyata basi: segarkan, sama seperti "stale".
+    if (shortage) {
+      reload();
+      return shortage;
+    }
     if (!error.message.includes("pilihan_diarsipkan")) return "failed";
     reload();
     return "stale";
@@ -60,6 +67,11 @@ async function archive(table: "transactions" | "categories", id: string, archive
     .update({ archived_at: archived ? new Date().toISOString() : null })
     .eq("id", id)
     .select("id");
+  const shortage = error && shortageOf(error);
+  if (shortage) {
+    reload();
+    return shortage;
+  }
   if (error || !data.length) return "failed";
   reload();
   return "ok";

@@ -21,8 +21,8 @@ type Props = {
   /** "akun", "kategori", atau "transaksi". */
   unit: string;
   items: Item[];
-  /** false = gagal. Kalau berhasil, pemanggilnya yang mengatur fokus. */
-  onRestore: (id: string) => Promise<boolean>;
+  /** Kembalikan pesan error (dari `run`). Kalau berhasil, pemanggilnya yang mengatur fokus. */
+  onRestore: (id: string) => Promise<string | undefined>;
   /** Berganti tiap sheet dibuka: pesan gagal yang lama hilang. */
   resetKey: number;
 };
@@ -32,16 +32,16 @@ export function ArchivedCard({ unit, items, onRestore, resetKey }: Props) {
   const [open, setOpen] = useState(false);
   const [restoring, setRestoring] = useState<string>();
   // Gagal yang ke berapa. Dipakai jadi key, supaya gagal lagi memfokus pesannya lagi.
-  const [failed, setFailed] = useState<{ count: number; resetKey: number }>();
+  const [failed, setFailed] = useState<{ count: number; resetKey: number; text: string }>();
   const failures = useRef(0);
 
   async function restore(id: string) {
     if (restoring) return;
     setFailed(undefined);
     setRestoring(id);
-    const ok = navigator.onLine && (await onRestore(id).catch(() => false));
+    const text = await onRestore(id);
     setRestoring(undefined);
-    if (!ok) setFailed({ count: ++failures.current, resetKey });
+    if (text) setFailed({ count: ++failures.current, resetKey, text });
   }
 
   return (
@@ -67,8 +67,9 @@ export function ArchivedCard({ unit, items, onRestore, resetKey }: Props) {
           </span>
         </button>
         {failed?.resetKey === resetKey && (
-          <div className="px-4 pb-4">
-            <FormAlert key={failed.count}>Belum berhasil dipulihkan. Cek internet kamu, lalu coba lagi.</FormAlert>
+          // scroll-mb: saat pesannya difokus, jangan berhenti di balik navbar bawah.
+          <div className="px-4 pb-4 **:scroll-mb-24">
+            <FormAlert key={failed.count}>{failed.text}</FormAlert>
           </div>
         )}
         {open && (

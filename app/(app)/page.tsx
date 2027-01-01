@@ -64,8 +64,8 @@ export default async function Beranda() {
       <div className="flex flex-col gap-6">
         {/* flex-wrap, bukan grid: card yang nominalnya tidak muat setengah baris mengambil satu baris penuh. */}
         <div className="flex flex-wrap gap-2">
-          <Summary label="Pemasukan" href="/transaksi" icon="arrow_downward" circle="bg-lavender text-income-strong" value={totals.income} />
-          <Summary label="Pengeluaran" href="/transaksi" icon="arrow_upward" circle="bg-lavender text-expense-strong" value={totals.expense} />
+          <Summary label="Pemasukan" href="/transaksi?jenis=income" icon="arrow_downward" circle="bg-lavender text-income-strong" value={totals.income} />
+          <Summary label="Pengeluaran" href="/transaksi?jenis=expense" icon="arrow_upward" circle="bg-lavender text-expense-strong" value={totals.expense} />
           <Summary label="Goals" href="/goals" icon="flag" circle="bg-blue text-ink" />
           <Summary label="Jadwal" href="/jadwal" icon="event_repeat" circle="bg-blue text-ink" />
         </div>

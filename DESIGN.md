@@ -429,13 +429,15 @@ Isi, urut:
 
    | Card | Tujuan | Ikon, lingkaran | Nilai |
    |---|---|---|---|
-   | Pemasukan | `/transaksi` | `arrow_downward` `income-strong`, lavender | bulan ini (11.7) |
-   | Pengeluaran | `/transaksi` | `arrow_upward` `expense-strong`, lavender | bulan ini (11.7) |
+   | Pemasukan | `/transaksi?jenis=income` | `arrow_downward` `income-strong`, lavender | bulan ini (11.7) |
+   | Pengeluaran | `/transaksi?jenis=expense` | `arrow_upward` `expense-strong`, lavender | bulan ini (11.7) |
    | Goals | `/goals` | `flag` `ink`, blue | "Segera hadir" `text-xs text-muted` |
    | Jadwal | `/jadwal` | `event_repeat` `ink`, blue | "Segera hadir" `text-xs text-muted` |
 
 2. **My Wallet**: H2, `gap-2`, Card. Isinya di 10.3.
 3. **Transaksi terbaru**: H2, `gap-2`, Card. Isinya di 11.7.
+
+`?jenis=` hanya jadi isi awal "Tampilkan" di Transaksi (nilai lain = Semua), bulannya bulan berjalan. Ganti saringan tidak mengubah URL; navbar membuka Semua.
 
 Jarak antar tiga bagian 24. Perpindahan lewat card memakai geseran dan indikator navbar yang sama dengan menekan menu; `prefetch={true}` seperti navbar.
 
@@ -464,6 +466,10 @@ Header: H1 "Goals", angka utama "Dialokasikan ke goals" `Rp0`.
 | Card ringkas Beranda | `scale(0.98) bg-bg`, lalu pindah | scroll halaman | outline global |
 | Header, avatar, chip, Card lain, EmptyState | tidak bereaksi | scroll halaman | tidak bisa difokus |
 | Navbar | bagian 3 | bagian 3 | bagian 3 |
+
+### Halaman tidak ketemu (`app/not-found.tsx`)
+
+Untuk yang sudah login (yang belum tetap diarahkan ke Masuk). Latar dan kolom sama dengan layar akun: `AuthHeader` "Nggak ketemu", satu `EmptyState` `-mt-8` di kolom 448: ikon `error` (bukan varian error), "Halamannya nggak ada", "Alamatnya salah, atau halamannya udah dipindah.", `ButtonLink` primary **Ke Beranda** ke `/`. `<title>` "Nggak ketemu". Tidak ada keadaan loading, kosong, atau gagal.
 
 ### 5.3 Lainnya
 
@@ -853,7 +859,7 @@ Urutan tetap, dipakai di semua tempat:
 
 ### 10.3 Total saldo dan Beranda
 
-- Total saldo = jumlah saldo semua akun **aktif**. Sama persis di Beranda, Lainnya, dan My Wallet, dan ikut berubah begitu tambah, ubah, arsip, atau pulihkan berhasil, tanpa muat ulang. Saldo negatif: `-Rp250.000`.
+- Total saldo = jumlah saldo semua akun **aktif**. Sama persis di Beranda, Lainnya, dan My Wallet, dan ikut berubah begitu tambah, ubah, arsip, atau pulihkan berhasil, tanpa muat ulang. Saldo negatif: `-Rp250.000`, tanpa tanda tambahan di Beranda dan Lainnya.
 - Total gagal dibaca: angka diganti teks "Belum kebaca" `text-xl font-bold`. Jangan tampilkan `Rp0`, karena itu angka yang salah.
 - Saldo akun = saldo awal + pemasukan - pengeluaran + transfer masuk - transfer keluar (11.1). Semua kata "saldo" di bagian 10 berarti angka ini, kecuali field "Saldo awal".
 
@@ -875,6 +881,8 @@ Urutan isi, jarak antar blok 16:
 3. **Diarsipkan** (10.7), hanya kalau ada isinya.
 
 Baris akun = satu `button` selebar Card, tinggi minimal 72, `p-4 gap-4`, rata kiri: lingkaran ikon 40; nama `text-sm font-semibold truncate`, di bawahnya saldo `font-display text-lg font-semibold tabular-nums`; `chevron_right` 24 `text-muted` di kanan. Saldo tidak pernah dipotong. Menekan baris membuka sheet Ubah.
+
+Akun yang sudah terlanjur minus (data lama): di bawah saldonya ikon `error` 16 `expense-strong` + "Saldonya minus, perlu dibetulin" `text-xs text-ink`, `gap-1` (teks tetap `ink` supaya kontrasnya cukup saat ditekan). Hilang sendiri begitu saldo nol ke atas.
 
 | Keadaan | Tampilan |
 |---|---|
@@ -910,7 +918,7 @@ Baris akun = satu `button` selebar Card, tinggi minimal 72, `p-4 gap-4`, rata ki
 | Judul | Tambah akun | Ubah akun |
 | 1. Jenis akun | ChoiceGroup, awalnya Bank / Debit | sesuai data |
 | 2. Nama akun | Input, placeholder ikut jenis (10.2) | sesuai data |
-| 3. Saldo awal | RupiahInput, hint "Isi uang yang ada sekarang. Kosong berarti Rp0." | sesuai data, hint "Kalau diubah, saldo akun ini ikut berubah." |
+| 3. Saldo awal | RupiahInput, hint "Isi uang yang ada sekarang. Kosong berarti Rp0, jadi belum bisa dipakai bayar." | sesuai data, hint "Saldo sekarang {saldo}. Ikut berubah kalau saldo awal diganti." Saldo minus: "Saldo sekarang -{x}. Naikin saldo awal, atau catat pemasukan yang kelewat." |
 | Footer | primary `fullWidth` **Simpan akun** | primary `fullWidth` **Simpan perubahan**, lalu secondary `fullWidth` **Arsipkan akun** (`gap-2`) |
 
 Perilaku form mengikuti 7.4 (tombol tidak pernah `disabled`, cek saat blur, fokus ke field salah pertama, isian aman saat gagal). Enter menyimpan. Fokus awal di Jenis akun, jadi keyboard HP tidak langsung muncul. Mengganti jenis tidak menghapus isian lain.
@@ -922,6 +930,7 @@ Perilaku form mengikuti 7.4 (tombol tidak pernah `disabled`, cek saat blur, foku
 | Saldo awal | lebih dari 99.999.999.999 | Kegedean, maksimal Rp99.999.999.999. |
 
 - Nama boleh sama dengan akun lain. Saldo awal tidak bisa minus. Batas yang sama dicek lagi di server.
+- **Batas saldo awal** (Ubah) = saldo awal tersimpan - saldo sekarang (minus dihitung 0). Isian di bawah batas: sesudah field ditinggalkan muncul pesan error "Paling kecil {batas}, soalnya uangnya udah kepakai."; tombol simpan tetap mengirim. Ditolak database (11.1): `FormAlert` "Belum disimpan. Saldo {akun} bakal minus {x}. Naikin saldo awalnya."
 - Menyimpan: tombol `loading`, field `readOnly`, sheet tidak bisa ditutup. Sheet baru tutup sesudah daftar dan total berisi data baru.
 - Ubah tanpa ada yang berubah: **Simpan perubahan** langsung menutup sheet.
 - Gagal: `FormAlert` paling atas di body, teks jaringan dan "lainnya" dari 7.4. Mencoba lagi sesudah jaringan putus **tidak boleh** membuat akun dobel (id dibuat sekali saat sheet dibuka, lalu dipakai lagi).
@@ -946,7 +955,7 @@ Card `p-0`, awalnya tertutup. Baris atas `button aria-expanded`, tinggi minimal 
 Baris akun arsip: elemen `li`, `p-4 gap-4`: ikon jenis (lingkaran warna jenis, 10.2), nama `truncate`, keterangan "{jenis}, {saldo}" `text-xs text-muted`, kanan Button tertiary **Pulihkan** (`aria-label="Pulihkan {nama}"`). Barisnya sendiri tidak bisa ditekan; akun arsip tidak bisa diubah sebelum dipulihkan.
 
 - Pulihkan jalan langsung tanpa konfirmasi: tombol `loading`, lalu akun kembali ke grup jenisnya, total bertambah, fokus dan scroll ke baris akun itu. Kalau itu yang terakhir, blok Diarsipkan hilang.
-- Gagal: `FormAlert` di bawah baris atas: "Belum berhasil dipulihkan. Cek internet kamu, lalu coba lagi."
+- Gagal: `FormAlert` di bawah baris atas, teks sesuai sebabnya: jaringan dan "lainnya" dari 7.4; saldo kurang dari 11.6.
 
 ### 10.8 Sentuhan
 
@@ -1001,7 +1010,7 @@ Yang tidak ditulis di sini mengikuti bagian 10: perilaku form dan simpan (10.6),
 - **Arus kas** = pemasukan - pengeluaran. Transfer tidak pernah masuk pemasukan, pengeluaran, arus kas, atau jumlah harian.
 - Transaksi yang diarsipkan tidak dihitung di mana pun.
 - Transaksi milik akun arsip tetap tampil dan tetap masuk hitungan bulanan; saldo akunnya saja yang tidak masuk total.
-- Saldo akun boleh jadi minus karena pengeluaran atau transfer. Simpan tidak dihalangi.
+- **Saldo kurang**: perubahan ditolak kalau membuat saldo sebuah akun **turun** dan hasilnya di bawah Rp0 (pas Rp0 boleh). Berlaku untuk catat, ubah, arsipkan, pulihkan, dan menurunkan saldo awal, di akun aktif maupun arsip. Yang menaikkan atau tidak mengubah saldo selalu boleh, juga kalau akunnya sudah minus. Yang dicek saldo sekarang, bukan per tanggal. **Database yang memutuskan**; peringatan di layar hanya memberi tahu dan tidak menghalangi kirim. Semua penolakan: isian utuh, tidak ada yang tersimpan, saldo di layar disegarkan. Akunnya sedang diarsipkan: kalimat terakhir diganti "Akunnya lagi diarsipkan, pulihkan dulu di My Wallet."
 - Sesudah simpan, arsip, atau pulihkan, semua angka (Beranda, Transaksi, Lainnya, My Wallet) langsung cocok tanpa muat ulang.
 
 | Tampilan nominal | Tanda | Warna |
@@ -1091,6 +1100,8 @@ Satu `BottomSheet` yang sama di Beranda dan Transaksi.
 
 Kalau Dari akun diganti, Ke akun yang sudah terisi dicek ulang.
 
+**Peringatan saldo kurang** (11.1): pesan error di bawah Nominal, hanya Pengeluaran dan Transfer, untuk Akun / Dari akun: "Saldo {akun} kurang {x}. Kecilin nominalnya, ganti akun, atau catat pemasukan dulu." Dihitung dari saldo sekarang - pengaruh lama transaksi ini + pengaruh baru. Muncul pertama kali saat Nominal ditinggalkan, atau akun/jenis diganti sesudah nominal terisi; sesudah itu ikut isian. Pesan cek di tabel didahulukan. Ditolak database: `FormAlert` "Belum disimpan. Saldo {akun} bakal minus {x}. Cek nominal dan akunnya, atau catat pemasukan dulu."
+
 | Keadaan | Tampilan |
 |---|---|
 | Belum ada akun aktif | Body hanya EmptyState `account_balance_wallet`: "Belum ada akun aktif", "Transaksi perlu tempat uangnya. Tambah atau pulihkan satu akun dulu.", primary **Buka My Wallet** (`Link` ke `/lainnya/wallet`). Tanpa footer |
@@ -1154,12 +1165,13 @@ Arsipkan memakai konfirmasi di sheet yang sama, dengan perilaku 10.6:
 | Bagian | Isi |
 |---|---|
 | Judul | Arsipkan transaksi ini? |
-| Body | "{judul baris}, {nominal dengan tanda}, {31 Des 2026}." lalu "Saldo akun dihitung ulang tanpa transaksi ini. Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi." |
+| Body | "{judul baris}, {nominal dengan tanda}, {31 Des 2026}." lalu "Saldo akun dihitung ulang tanpa transaksi ini. Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi, bulan {November 2026}." |
 | Footer | destructive **Ya, arsipkan**, secondary **Batal** |
 
 - Sukses: sheet tutup, baris hilang, angka dihitung ulang. Fokus ke baris berikutnya, kalau tidak ada ke baris sebelumnya, kalau tidak ada juga ke tombol Pengeluaran di Card Catat (di Beranda: tombol Catat).
 - **Membatalkan**: blok Diarsipkan (10.7) di bawah daftar, berisi arsip bulan yang dipilih, "2 transaksi", tidak ikut saringan. Baris: judul dan ikon 11.2 (lingkaran line), keterangan "{nominal dengan tanda}, {31 Des}", tombol **Pulihkan** (`aria-label="Pulihkan {judul}, {nominal}"`). Tidak ada batas waktu dan tidak ada hapus permanen.
-- Pulihkan: saldo kembali seperti semula, fokus dan scroll ke barisnya (saringan kembali ke Semua kalau menyembunyikannya). Berhasil juga kalau akun atau kategorinya sudah diarsipkan.
+- Pulihkan: saldo kembali seperti semula, fokus dan scroll ke barisnya (saringan kembali ke Semua kalau menyembunyikannya). Berhasil juga kalau akun atau kategorinya sudah diarsipkan, asal saldonya cukup.
+- Ditolak karena saldo (11.1), arsip: `FormAlert` di konfirmasi "Belum bisa diarsipkan. Uangnya udah kepakai, saldo {akun} bakal minus {x}. Betulin pengeluarannya, atau catat pemasukan penggantinya dulu." Pulihkan: `FormAlert` di Card Diarsipkan "Belum bisa dipulihkan. Saldo {akun} bakal minus {x}. Catat pemasukan dulu, lalu coba lagi."
 
 ### 11.7 Beranda
 
@@ -1196,13 +1208,13 @@ Tablet dan desktop: kolom 448 yang sama, sheet jadi dialog 480 (2.4).
 | 2 | Pemasukan dan pengeluaran | Tersimpan dengan tanda, warna, ikon, dan tanggal yang benar; saldo akun naik atau turun tepat sebesar nominal |
 | 3 | Transfer | Akun asal turun, tujuan naik, total saldo tetap; pemasukan, pengeluaran, arus kas, dan jumlah harian tidak berubah |
 | 4 | Hitungan | Saldo awal 1.000.000, masuk 500.000, keluar 125.000, transfer keluar 200.000 = 1.175.000; akun tujuan bertambah 200.000. Sama di Beranda, Lainnya, My Wallet, sebelum dan sesudah muat ulang |
-| 5 | Saldo minus | Pengeluaran melebihi saldo tersimpan; saldo dan total tampil `-Rp...` |
+| 5 | Saldo kurang | Pengeluaran atau transfer melebihi saldo ditolak (juga lewat API langsung), isian utuh, saldo tetap; pas Rp0 boleh |
 | 6 | Batas isian | Semua pesan di tabel 11.4 muncul pada nilai batasnya: 0; 99.999.999.999 dan 100.000.000.000; akun sama; besok; 31 Des 1999; catatan 80 dan 81 karakter |
 | 7 | Isian minimum | Cukup nominal: tersimpan hari ini, akun awal, "Tanpa kategori" |
 | 8 | Ganti jenis | Nominal, tanggal, catatan tetap; pilihan kategori ikut jenis; kembali ke jenis awal mengembalikan kategorinya |
 | 9 | Ubah | Isian sesuai data; mengganti nominal, akun, jenis, atau tanggal membetulkan saldo semua akun terkait; simpan tanpa perubahan menutup sheet |
 | 10 | Arsip | Konfirmasi menyebut transaksinya; Batal kembali ke form; sesudahnya hilang dari daftar, Beranda, dan semua angka |
-| 11 | Batalkan arsip | Ada di Diarsipkan bulannya, juga sesudah muat ulang; Pulihkan mengembalikan saldo persis; tetap bisa kalau akunnya sudah diarsipkan |
+| 11 | Batalkan arsip | Ada di Diarsipkan bulannya, juga sesudah muat ulang; Pulihkan mengembalikan saldo persis; tetap bisa kalau akunnya sudah diarsipkan; ditolak dengan pesan saldo kalau uangnya tidak cukup |
 | 12 | Daftar | Urut tanggal terbaru; "Hari ini" dan "Kemarin" benar; jumlah harian cocok; isi baris sesuai 11.2 |
 | 13 | Ganti bulan | Daftar, chip, dan arus kas ikut; tombol mati di ujung; ketuk cepat berakhir di bulan yang benar; muat ulang tetap di bulan itu; back keluar dari halaman, bukan mundur bulan |
 | 14 | Tanggal bulan lain | Mencatat tanggal bulan lalu dari Transaksi memindahkan ke bulan itu dan menyorot barisnya; Pemasukan dan Pengeluaran di Beranda tidak berubah |

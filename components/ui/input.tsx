@@ -75,7 +75,7 @@ export function Input({ label, icon, prefix, hint, error, validate, id, type, cl
           )}
         </div>
         {message && (
-          <p id={messageId} className={`flex items-center gap-1 text-xs ${shownError ? "text-expense" : "text-muted"}`}>
+          <p id={messageId} className={`flex items-center gap-1 text-xs wrap-anywhere ${shownError ? "text-expense" : "text-muted"}`}>
             {shownError && <Icon name="error" size={16} />}
             {message}
           </p>

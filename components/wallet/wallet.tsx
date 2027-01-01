@@ -5,6 +5,7 @@ import { activeAccounts, archivedAccounts, groupByKind, kindOf, type Account } f
 import { setArchived } from "@/lib/accounts-actions";
 import { formatRupiah } from "@/lib/format";
 import { ArchivedCard } from "../archived-card";
+import { run } from "../form-sheet";
 import { PRESSABLE_TINTED, ROW, useFocusNext } from "../list-row";
 import { MenuRow } from "../menu-row";
 import { Button } from "../ui/button";
@@ -31,10 +32,10 @@ export function Wallet({ accounts }: { accounts: Account[] }) {
 
   async function restore(id: string) {
     setStatus("");
-    if ((await setArchived(id, false)) !== "ok") return false;
+    const error = await run(() => setArchived(id, false));
+    if (error) return error;
     focusNextRef.current = [`akun-${id}`];
     setStatus(`${accounts.find((account) => account.id === id)!.name} dipulihkan`);
-    return true;
   }
 
   return (
@@ -82,10 +83,20 @@ export function Wallet({ accounts }: { accounts: Account[] }) {
                           tone={group.onCard}
                           title={<span className="block truncate">{account.name}</span>}
                           description={
-                            // Di layar sempit saldo turun baris (hanya sesudah titik ribuan, lewat spasi tanpa lebar), tidak pernah dipotong.
-                            <span className="block font-display text-lg font-semibold text-ink tabular-nums wrap-anywhere">
-                              {formatRupiah(account.balance).replaceAll(".", ".\u200B")}
-                            </span>
+                            <>
+                              {/* Di layar sempit saldo turun baris (hanya sesudah titik ribuan, lewat spasi tanpa lebar), tidak pernah dipotong. */}
+                              <span className="block font-display text-lg font-semibold text-ink tabular-nums wrap-anywhere">
+                                {formatRupiah(account.balance).replaceAll(".", ".\u200B")}
+                              </span>
+                              {account.balance < 0 && (
+                                <span className="flex items-center gap-1 text-xs text-ink">
+                                  <span className="flex text-expense-strong">
+                                    <Icon name="error" size={16} />
+                                  </span>
+                                  Saldonya minus, perlu dibetulin
+                                </span>
+                              )}
+                            </>
                           }
                         />
                         <span className="flex text-muted">
@@ -125,6 +136,8 @@ export function Wallet({ accounts }: { accounts: Account[] }) {
         <AccountSheet
           key={sheet.key}
           account={sheet.account}
+          // Saldo terbaru: data dibaca ulang selagi sheet terbuka (misalnya sesudah ditolak).
+          latest={accounts.find((account) => account.id === sheet.account?.id)}
           open={sheet.open}
           onClose={closeSheet}
           onSaved={(message, focusId) => {

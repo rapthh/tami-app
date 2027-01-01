@@ -4,10 +4,11 @@
 import { revalidatePath } from "next/cache";
 import { isUuid, parseAccountInput, totalBalance } from "./accounts";
 import { getAccounts } from "./accounts-data";
+import { shortageOf, type Shortage } from "./balance";
 import { serverClient } from "./supabase/server";
 
-/** inactive: akunnya sudah diarsipkan (atau tidak ada) sehingga tidak bisa disimpan. */
-export type SaveResult = "ok" | "inactive" | "failed";
+/** inactive: akunnya sudah diarsipkan (atau tidak ada) sehingga tidak bisa disimpan. Shortage: saldo kurang. */
+export type SaveResult = "ok" | "inactive" | "failed" | Shortage;
 
 // Header total ada di layout, jadi yang dibaca ulang seluruh layout.
 const reload = () => revalidatePath("/", "layout");
@@ -31,7 +32,12 @@ export async function saveAccount(mode: "add" | "edit", input: unknown): Promise
   }
 
   const { data, error } = await supabase.from("accounts").update(fields).eq("id", id).is("archived_at", null).select("id");
-  if (error) return "failed";
+  if (error) {
+    const shortage = shortageOf(error);
+    if (!shortage) return "failed";
+    reload();
+    return shortage;
+  }
   reload();
   return data.length ? "ok" : "inactive";
 }

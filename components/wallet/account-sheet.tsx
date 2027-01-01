@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { saveAccount, setArchived } from "@/lib/accounts-actions";
+import { minOpening, rejection } from "@/lib/balance";
 import { checkAccountName, checkBalance, groupDigits, KINDS, kindOf, parseRupiah, randomId, type Account, type Kind } from "@/lib/accounts";
 import { formatRupiah } from "@/lib/format";
 import { useAuthForm } from "../auth/use-auth-form";
@@ -15,6 +16,8 @@ const MESSAGES = { inactive: "Akun ini udah nggak aktif. Tutup, lalu cek lagi da
 type Props = {
   /** null = Tambah akun. */
   account: Account | null;
+  /** `account` menurut bacaan terbaru, untuk angka saldo. Isian tetap dibandingkan dengan `account`. */
+  latest?: Account;
   open: boolean;
   onClose: () => void;
   onSaved: (message: string, focusId: string) => void;
@@ -22,13 +25,19 @@ type Props = {
 };
 
 /** Tambah, Ubah, dan Arsipkan akun (DESIGN.md 10.6). Di-mount ulang tiap dibuka. */
-export function AccountSheet({ account, open, onClose, onSaved, onClosed }: Props) {
+export function AccountSheet({ account, latest, open, onClose, onSaved, onClosed }: Props) {
   const formId = useId();
   // Sekali per sheet, supaya coba lagi sesudah koneksi putus tidak membuat akun dobel.
   const [id] = useState(() => account?.id ?? randomId());
   const [kind, setKind] = useState<Kind>(account?.kind ?? "bank");
   const [name, setName] = useState(account?.name ?? "");
   const [balance, setBalance] = useState(account ? groupDigits(String(account.opening_balance)) : "");
+
+  const current = latest ?? account;
+  // Peringatan awal: muncul sesudah Saldo awal ditinggalkan, lalu ikut isian. Yang memutuskan tetap database.
+  const [warned, setWarned] = useState(false);
+  const floor = current ? minOpening(current) : 0;
+  const low = floor > 0 && parseRupiah(balance) < floor;
 
   const dirty = account
     ? kind !== account.kind || name !== account.name || parseRupiah(balance) !== account.opening_balance
@@ -43,11 +52,13 @@ export function AccountSheet({ account, open, onClose, onSaved, onClosed }: Prop
       if (account && !dirty) return void onClose();
       const trimmed = nama.trim();
       const input = { id, kind, name: trimmed, opening_balance: parseRupiah(saldo) };
-      const error = await run(() => saveAccount(account ? "edit" : "add", input), MESSAGES);
+      const error = await run(() => saveAccount(account ? "edit" : "add", input), MESSAGES, rejection("akun"));
       if (error) return { text: error };
       onSaved(`${trimmed} ${account ? "diubah" : "ditambahkan"}`, account ? `akun-${id}` : "tambah-akun");
     },
   );
+
+  const opening = field("saldo");
 
   return (
     <FormSheet
@@ -68,7 +79,7 @@ export function AccountSheet({ account, open, onClose, onSaved, onClosed }: Prop
               title: `Arsipkan ${account.name}?`,
               body: (
                 <p>
-                  Saldo {formatRupiah(account.balance)} nggak dihitung lagi di total saldo. Transaksinya tetap ada. Akunnya pindah ke
+                  Saldo {formatRupiah(current!.balance)} nggak dihitung lagi di total saldo. Transaksinya tetap ada. Akunnya pindah ke
                   Diarsipkan dan bisa dipulihkan kapan aja.
                 </p>
               ),
@@ -96,10 +107,22 @@ export function AccountSheet({ account, open, onClose, onSaved, onClosed }: Prop
       />
       <RupiahInput
         label="Saldo awal"
-        {...field("saldo")}
+        {...opening}
         value={balance}
         onValueChange={setBalance}
-        hint={account ? "Kalau diubah, saldo akun ini ikut berubah." : "Isi uang yang ada sekarang. Kosong berarti Rp0."}
+        error={opening.error ?? (warned && low ? `Paling kecil ${formatRupiah(floor)}, soalnya uangnya udah kepakai.` : undefined)}
+        onBlur={(event) => {
+          opening.onBlur(event);
+          // Tombol yang sedang ditekan jangan sampai tergeser pesan baru.
+          if (low && !event.relatedTarget?.matches("button:active, a:active")) setWarned(true);
+        }}
+        hint={
+          !current
+            ? "Isi uang yang ada sekarang. Kosong berarti Rp0, jadi belum bisa dipakai bayar."
+            : current.balance < 0
+              ? `Saldo sekarang ${formatRupiah(current.balance)}. Naikin saldo awal, atau catat pemasukan yang kelewat.`
+              : `Saldo sekarang ${formatRupiah(current.balance)}. Ikut berubah kalau saldo awal diganti.`
+        }
       />
     </FormSheet>
   );

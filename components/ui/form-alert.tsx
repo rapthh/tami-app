@@ -10,7 +10,7 @@ export function FormAlert({ children }: { children: React.ReactNode }) {
       <span className="flex h-5 shrink-0 items-center text-expense-strong">
         <Icon name="error" size={16} />
       </span>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 wrap-anywhere">{children}</div>
     </div>
   );
 }
