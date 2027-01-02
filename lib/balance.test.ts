@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { minOpening, rejection, shortageOf, shortfall } from "./balance.ts";
+import { balanceAfter, minOpening, rejection, shortageOf, shortfall } from "./balance.ts";
 
 const X = { id: "x", balance: 100_000 };
 const expense = (amount: number) => ({ kind: "expense" as const, amount, account_id: "x", to_account_id: null });
@@ -49,4 +49,14 @@ test("penolakan dari database jadi teks, juga untuk akun arsip", () => {
     rejection("arsip")({ ...shortage, arsip: true }),
     "Belum bisa diarsipkan. Uangnya udah kepakai, saldo BCA bakal minus Rp25.000. Akunnya lagi diarsipkan, pulihkan dulu di My Wallet.",
   );
+});
+
+test("pratinjau saldo: pengaruh lama dibuang, berlaku juga untuk akun tujuan", () => {
+  const a = { id: "a", balance: 100_000 };
+  const b = { id: "b", balance: 5_000 };
+  const old = { kind: "expense", amount: 20_000, account_id: "a", to_account_id: null } as const;
+  const move = { kind: "transfer", amount: 50_000, account_id: "a", to_account_id: "b" } as const;
+  assert.equal(balanceAfter(a, old, move), 70_000);
+  assert.equal(balanceAfter(b, old, move), 55_000);
+  assert.equal(balanceAfter(a, null, { ...old, kind: "income" }), 120_000);
 });

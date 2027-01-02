@@ -68,7 +68,7 @@ export function checkConfirmation(value: string, password: string) {
 export type Failure = {
   text: string;
   /** Milik satu field; tanpa ini tampil sebagai pesan form. */
-  field?: "email" | "password" | "sekarang";
+  field?: "email" | "password" | "sekarang" | "baru";
   /** taken: email sudah terdaftar. session: sesi habis, perlu link baru. */
   reason?: "taken" | "session";
 };
@@ -81,6 +81,7 @@ const BY_CODE = new Map<string | undefined, Failure>([
   ["invalid_credentials", { text: "Email atau password-nya belum cocok. Cek lagi, atau pakai Lupa password." }],
   ["user_already_exists", TAKEN],
   ["email_exists", TAKEN],
+  ["email_address_not_authorized", { text: "Email belum bisa dikirim ke alamat itu. Kabari yang ngurus TAMI, ya." }],
   ["email_address_invalid", { text: EMAIL_FORMAT, field: "email" }],
   ["weak_password", { text: "Password-nya gampang ditebak. Coba yang lain.", field: "password" }],
   ["same_password", { text: "Pakai password yang beda dari sebelumnya.", field: "password" }],
@@ -143,4 +144,28 @@ export async function saveName(
   const { error } = await auth.updateUser({ data: { full_name: name } });
   if (error) return { failure: explainError(error) };
   return { synced: await auth.refreshSession().then((result) => !result.error, () => false) };
+}
+
+/**
+ * Minta ganti email. Password diperiksa server dulu (sama seperti ganti password). Emailnya baru berganti
+ * sesudah link di email diklik.
+ */
+export async function changeEmail(
+  auth: {
+    signInWithPassword(credentials: { email: string; password: string }): AuthResult;
+    updateUser(attributes: { email: string }, options: { emailRedirectTo: string }): AuthResult;
+  },
+  email: string,
+  password: string,
+  next: string,
+  emailRedirectTo: string,
+): Promise<Failure | undefined> {
+  if (next.toLowerCase() === email.toLowerCase()) return { text: "Itu email yang sekarang.", field: "baru" };
+  const check = await auth.signInWithPassword({ email, password });
+  if (check.error) {
+    if (check.error.code !== "invalid_credentials") return explainError(check.error);
+    return { text: "Belum cocok. Cek lagi password-nya.", field: "sekarang" };
+  }
+  const { error } = await auth.updateUser({ email: next }, { emailRedirectTo });
+  if (error) return explainError(error);
 }

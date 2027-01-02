@@ -4,6 +4,7 @@
 // (1) halaman berkartu saldo mengirim totalnya sendiri, dan (2) data dibaca ulang di latar.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { syncTotal } from "@/lib/accounts-actions";
+import { Button } from "./ui/button";
 
 /** Diisi Screen: menerima total dari halaman yang sedang tampil. */
 export const TotalContext = createContext<(total: number) => void>(() => {});
@@ -33,6 +34,19 @@ export function HeaderFigure({ text, chip }: Figure) {
 
 /** Berapa kali tombol Catat di lingkaran saldo ditekan sejak halaman ini dibuka. Sheet-nya milik Beranda. */
 export const CatatContext = createContext(0);
+
+/** Diisi Screen: sama dengan menekan tombol Catat di header. */
+export const CatatTriggerContext = createContext<() => void>(() => {});
+
+/** Tombol "Tambah transaksi" di hero Beranda desktop. */
+export function CatatButton() {
+  const catat = useContext(CatatTriggerContext);
+  return (
+    <Button variant="secondary" icon="add" onClick={catat}>
+      Tambah transaksi
+    </Button>
+  );
+}
 
 /** Diisi Screen: mematikan tombol Catat. */
 export const CatatOffContext = createContext<(off: boolean) => void>(() => {});

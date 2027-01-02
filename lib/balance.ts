@@ -47,3 +47,7 @@ export function shortfall(
 /** Batas terkecil saldo awal: yang sudah terpakai tidak bisa ditarik lagi. Nol atau kurang = bebas. */
 export const minOpening = (account: Pick<Account, "opening_balance" | "balance">) =>
   account.opening_balance - Math.max(0, account.balance);
+
+/** Saldo akun sesudah `next` disimpan menggantikan `old` (null = transaksi baru). Untuk pratinjau di form. */
+export const balanceAfter = (account: Pick<Account, "id" | "balance">, old: Movement | null, next: Movement) =>
+  account.balance - (old ? effect(old, account.id) : 0) + effect(next, account.id);

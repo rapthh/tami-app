@@ -55,7 +55,7 @@ Stack: Next.js (App Router), Tailwind CSS v4, TypeScript.
   --shadow-button: 0 8px 20px -8px rgb(100 108 145 / 0.48);   /* Button primary saja */
 
   --font-display: var(--font-jakarta), sans-serif;
-  --font-sans: var(--font-instrument), sans-serif;
+  --font-sans: var(--font-jakarta), sans-serif;
 
   --text-*: initial;
   --text-xs: 12px;   --text-xs--line-height: 16px;
@@ -94,7 +94,7 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
 
 ### 1.2 Huruf
 
-Google Fonts lewat `next/font/google` (lisensi SIL OFL): **Plus Jakarta Sans** 600, 700 (`variable: "--font-jakarta"`) untuk judul, **Instrument Sans** 400, 500, 600 (`variable: "--font-instrument"`) untuk isi. Pasang kedua kelas `variable` di `<html>`. Dipilih karena sama dengan acuan `design_system/`.
+Google Fonts lewat `next/font/google` (lisensi SIL OFL): **Plus Jakarta Sans** 400, 500, 600, 700 (`variable: "--font-jakarta"`) untuk judul dan isi. Pasang kelas `variable` di `<html>`. Sama dengan desain desktop (bagian 13).
 
 | Peran | Kelas |
 |---|---|
@@ -178,7 +178,8 @@ Satu ukuran: tinggi 48, `px-6`, `rounded-full`, `text-sm font-semibold`, ikon op
 
 | Varian | Default | Hover | Ditekan |
 |---|---|---|---|
-| primary | `bg-primary text-white shadow-button` | `bg-muted` | `bg-ink` |
+| primary | `bg-ink text-white shadow-button` | `bg-muted` | `bg-muted` |
+| brand (hanya layar akun) | `bg-primary text-white shadow-button` | `bg-muted` | `bg-ink` |
 | secondary | `bg-lavender text-ink` | `bg-blue` | `bg-blue` |
 | tertiary | `bg-transparent text-primary`, `px-4` | `bg-lavender text-ink` | `bg-lavender text-ink` |
 | destructive | `bg-expense text-white` | `bg-expense-strong` | `bg-expense-strong` |
@@ -258,7 +259,7 @@ Satu komponen `Logo` untuk semua tempat, supaya ganti logo cukup di satu file. G
 | Tempat | Kotak | Simbol | Kotaknya |
 |---|---|---|---|
 | Header lima menu | 40, `rounded-tile` | 24 | `bg-white/15 border border-white/30` |
-| Header layar akun | 64, `rounded-card` | 32 | sama |
+| Header layar akun | 40, `rounded-tile` | 24 | sama |
 | Rail dan sidebar | 40, `rounded-tile` | 24 | `bg-ink`, tanpa garis |
 
 Tanpa blur dan bayangan. Wordmark: teks "TAMI" `font-display font-bold`, `text-lg` di samping kotak (`gap-2`); di layar akun `text-base` di bawah kotak. Logo bukan link.
@@ -498,6 +499,8 @@ Baris My Wallet dan Kategori sudah bisa dibuka: `Link` ke `/lainnya/wallet` dan 
 
 ## 6. Cek sebelum dianggap selesai
 
+Bagian 13 (desktop) menang atas bagian 4, 5, dan "Tablet dan desktop" di bagian lain kalau bertentangan.
+
 - 320, 375, 768, 1024, 1280px: tidak ada scroll samping, tidak ada isi tertutup navbar.
 - Navbar: tap, geser ke tiap item, back browser, buka URL langsung, keyboard Tab, reduced motion.
 - Tidak ada nilai warna, radius, atau jarak di komponen selain token dan ukuran di dokumen ini.
@@ -526,13 +529,16 @@ Acuan: `all_design/stitch_tami_ui_ux_design_system/tami_masuk`, `tami_daftar`, `
 
 Mobile (375px), urut dari atas:
 
-1. Header: latar bagian 4, tinggi tetap 228 + `env(safe-area-inset-top)`, sama di empat layar. Isi rata tengah mulai 32 dari atas: Logo 64, `gap-2`, "TAMI" `text-base`, lalu H1 `text-2xl`.
+1. Header: latar bagian 4, tinggi tetap 288 + `env(safe-area-inset-top)`, sama di empat layar. Isi rata tengah mulai 16 dari atas, `gap-2`: baris merek (Logo 40 + "TAMI" `text-lg` + tagline `text-xs` "One Input. Multiple Insights."), maskot, lalu H1 `text-2xl`.
+   - Maskot: `components/auth/maskot.webp` (burung hantu dengan koin dan toples), lingkaran 144 `border-white/25 bg-white/15 p-2`, di 1024 ke atas 256.
+   - Maskot bisa dipencet (`button`, `aria-label` "Pencet maskot TAMI, keluar koin"): memantul 320ms dan menyemburkan 12 koin `bg-amber` bertuliskan "Rp" selama 900ms, paling banyak tiga semburan sekaligus. Reduced motion: tanpa gerak.
 2. `main`: `px-4 pb-4 -mt-8 relative z-10`, `gap-4`. Isi: satu Card `p-6` yang menimpa gelombang, lalu tautan bawah di dalam pil, rata tengah.
 
 - Pil tautan bawah: `inline-flex items-center rounded-full bg-surface border border-line/40 shadow-card text-sm text-muted`, tinggi 48. Teks diberi `pl-4`, tautan tetap Button tertiary.
 
 - Kolom isi header dan `main`: `max-w-112` (448px) termasuk `px-4`, di tengah, sama dengan lima menu. Latar halaman `bg`, tinggi minimal `100dvh`, bawah ditambah `env(safe-area-inset-bottom)`.
-- 768px ke atas (tablet dan desktop): sama, satu kolom di tengah; header selebar layar. Tidak ada panel samping.
+- 768 sampai 1023: sama, satu kolom di tengah; header selebar layar.
+- 1024 ke atas (acuan `Login/` di folder TAMI 2): dua card berdampingan di tengah layar, `max-w-5xl gap-4 p-8`. Kiri panel gradasi (`rounded-card`, minimal 480): merek di kiri atas, maskot di tengah, gelombang `white/10`. Kanan card putih: H1 dan pengantar rata kiri, form, tautan bawah tanpa bayangan.
 - Halaman ikut ter-scroll. Saat keyboard HP muncul, field aktif dan tombol kirim harus bisa dicapai dengan scroll.
 - Logo: 2.7.
 
@@ -799,10 +805,10 @@ Diukur di browser pada 375x812 kecuali disebut lain. Satu poin gagal = tampilan 
 | # | Cek | Lulus kalau |
 |---|---|---|
 | 1 | Latar header | Sembilan layar punya gradasi, dua lingkaran, dan gelombang 28px; tidak ada garis tipis di bawah gelombang; tidak ada sudut bulat bawah |
-| 2 | Tinggi header (safe area 0) | Beranda 420, empat menu lain 220, empat layar akun 228 |
+| 2 | Tinggi header (safe area 0) | Beranda 420, empat menu lain 220, empat layar akun 288 |
 | 3 | Posisi tetap | Kotak Logo, Avatar, dan baris 2 punya koordinat sama di lima menu saat scroll 0 |
-| 4 | Card pertama | Mulai di y 396 (Beranda), 196 (menu lain), 196 (layar akun), menimpa gelombang |
-| 5 | Logo | Wadah Bersama, kotak 40 di menu dan 64 di layar akun; sidebar dan rail memakai kotak `ink` |
+| 4 | Card pertama | Mulai di y 396 (Beranda), 196 (menu lain), 256 (layar akun), menimpa gelombang |
+| 5 | Logo | Wadah Bersama, kotak 40 di menu dan layar akun; sidebar dan rail memakai kotak `ink` |
 | 6 | Avatar | Inisial cocok dengan nama akun tes; akun tanpa nama memakai huruf pertama email |
 | 7 | Radius | Card 24, input dan tombol pil, sheet 24 |
 | 8 | Input dan tombol | Tinggi 48; ikon kiri sesuai 7.3; field `bg`, jadi putih saat fokus; tombol lihat password 44x44 |
@@ -1352,3 +1358,63 @@ Tablet dan desktop: kolom 448 yang sama, tanpa susunan khusus.
 | 14 | Card ringkas Beranda | Nominal pendek: dua per baris. 99.999.999.999 di 320 dan 375: utuh, card melebar bila tidak muat, tanpa scroll samping |
 | 15 | Rahasia | Password tidak muncul di URL, log, atau pesan; tidak ada teks error mentah dari server |
 | 16 | Regresi | Bagian 9, 10.9, dan 11.9 tetap lulus; reduced motion berganti seketika |
+
+## 13. Desktop (1024 ke atas)
+
+Acuan: `stitch_tami_desktop_finance_dashboard/` di folder TAMI 2. Yang ditulis di sini menang atas bagian lain. HP (di bawah 768) dan rail (768 sampai 1023) tetap susunan lama, kecuali warna rail.
+
+- **Rail dan sidebar:** latar `ink`, teks `white/80`, aktif `bg-lavender text-ink`, hover `bg-white/10`, outline fokus putih. Logo memakai kotak `bg-white/15 border border-white/30`.
+- **Isi sidebar (lg):** grup "Utama" (Beranda, Transaksi, Jadwal, Goals), grup "Kelola" (My Wallet, Kategori), dan kartu profil di bawah (`bg-white/10 rounded-card`) yang membuka Profil. Lainnya tidak tampil di sidebar, tapi tetap ada di rail. Hanya halaman yang sudah jalan yang masuk sidebar.
+- **Header:** tanpa gradasi penuh, lingkaran, logo, avatar, dan tombol kembali. Judul `text-2xl` di latar `bg`; chip bulan `bg-surface border-line/40`. Angka utama jadi card "hero" (gradasi header, `rounded-card p-6`, rata kiri, teks putih). Lingkaran saldo Beranda tanpa cincin.
+- **Lebar:** Beranda, Transaksi, dan Profil `max-w-5xl px-8`; halaman lain tetap `max-w-112`.
+- **Beranda:** empat card ringkas sebaris; di bawahnya My Wallet (5/12) dan Transaksi terbaru (7/12).
+- **Transaksi:** card Catat dan card bulan berdampingan, daftar selebar penuh.
+- **Profil:** dua kolom: nama dan password di kiri, Keluar di kanan.
+- **Sheet:** jadi panel kanan lebar 480, jarak 16 dari tepi, masuk dari kanan. Konfirmasi pendek (`center`, misalnya Keluar) tetap di tengah.
+- **Pilihan aktif tiga kolom** (jenis transaksi), semua ukuran: `bg-ink border-ink text-white`.
+
+Belum ada: layout desktop My Wallet dan Kategori (ditahan bersama space), kalender dan linimasa Beranda, tabel transaksi, cari dan saringan tambahan.
+
+## 14. Transaksi mengikuti desktop (semua ukuran)
+
+Menang atas 11.2 dan 11.4 kalau bertentangan.
+
+- **Detail dulu:** menekan baris membuka "Detail transaksi" (jenis, nominal `text-2xl`, tanggal, kategori atau akun asal dan tujuan, akun, catatan). Footer: primary **Ubah transaksi**, secondary **Arsipkan transaksi**. Batal arsip kembali ke tampilan asalnya.
+- **Nominal cepat:** empat tombol pil 44 `bg-lavender text-xs` di bawah Nominal, menambah nominal. Pemasukan 50rb, 100rb, 500rb, 1jt; Pengeluaran 10rb, 25rb, 50rb, 100rb; Transfer 50rb, 100rb, 250rb, 500rb.
+- **Pratinjau saldo:** di bawah Catatan kalau nominal terisi, kotak `bg-blue rounded-card p-4`: "Saldo {akun} nanti" dan "Sekarang {saldo}", transfer menampilkan dua akun. Di bawah Rp0 teksnya `expense-strong`.
+- **Cari dan saring:** Card sendiri di bawah Card bulan (hanya kalau bulan itu ada transaksinya): Cari, Tampilkan, Kategori, Akun; di 1024 ke atas sebaris. Hanya mencari di bulan yang dipilih; pilihan Kategori dan Akun cuma yang dipakai bulan itu. Sedang menyaring: "{n} dari {m} transaksi". Tidak ada yang cocok: "Nggak ada yang cocok", tombol **Lihat semua**. Sesudah menyimpan atau memulihkan, saringan dilepas.
+
+## 15. Sidebar lipat, ganti email, Goals
+
+- **Sidebar (1024 ke atas), mengganti lebar di 13:** lebar 80, hanya ikon dan logo; melebar ke 256 di atas isi (`shadow-float`) saat kursor di atasnya atau ada fokus keyboard. Teks muncul lewat opacity, ikon tidak bergeser. Isi halaman selalu `pl-20`.
+- **Ganti email (Profil):** card "Email" di bawah Info akun: "Email baru", "Password kamu", Button secondary **Ganti email**. Password diperiksa server dulu. Email berganti sesudah link di email diklik.
+- **Goals (`/goals`)**, menggantikan stub di 5.2. Angka header "Dialokasikan ke goals".
+  - Card ringkasan: Total saldo, Tabungan Bebas (= total saldo akun aktif - terkumpul semua goal aktif; minus = `expense-strong` + ajakan membetulkan), bar, dan catatan "bagian dari saldo".
+  - Tombol **Buat goal**; kartu per goal: tabung isi, nama, status (Tercapai, Lewat target, Sesuai rencana, Perlu dikejar), terkumpul, target, tanggal. Di 1024 ke atas dua kolom.
+  - Buat dan ubah: Nama, Target nominal, Tanggal mulai, Tanggal target (semua wajib), Alokasi awal (opsional, hanya saat buat).
+  - Detail (sheet): progres, Tambah kontribusi, fakta, riwayat dengan **Batalkan** (tekan dua kali: "Yakin?"), lalu Ubah goal dan Arsipkan goal.
+  - Kontribusi tidak boleh melebihi Tabungan Bebas (dijaga database). Pengeluaran boleh membuatnya minus.
+  - Beranda: card Goals berisi total dialokasikan; kalau ada goal aktif, bagian "Goals" menampilkan dua pertama.
+- Belum ada: menghubungkan transaksi ke goal, anggota goal, urusan goal di space bersama.
+
+## 16. Susunan desktop mengikuti acuan, dan loading-nya
+
+Menang atas 13 sampai 15 untuk 1024 ke atas. Acuan: `design_dekstop/` di folder TAMI 2.
+
+- Header: judul dua warna, tanggal di bawahnya, avatar di kanan; tanpa card angka di header.
+- Beranda: hero dengan cincin "Tersisa", panel My Wallet, Pemasukan dan Pengeluaran, panel Goals, transaksi terbaru berupa kotak dua kolom; 1280 ke atas ada kalender dan linimasa hari ini.
+- Transaksi: hero Arus kas (Tambah, Transfer), card Pemasukan vs Pengeluaran, lalu satu card berisi bulan, saringan, dan tabel.
+- Goals: banner proporsi Dialokasikan dan Tabungan Bebas, card toples. Profil: dua kolom, card "Sesi akun".
+- Form transaksi: jenis berupa tab pil, kategori berupa tombol pil, footer Batal dan Simpan di kanan.
+- **Loading** meniru susunan halamannya: tiap rute punya `loading.tsx` dengan jumlah kolom yang sama.
+- **Sidebar (1024 ke atas), mengganti isi di 13 dan 15:** sepuluh menu. "Utama": Beranda, My Spaces, Transaksi, Jadwal, Goals, Analytics. "Kelola": My Wallet, Import, Anggota, Pengaturan. Kategori dibuka dari Pengaturan. Menu yang fiturnya belum jadi membuka halaman "Segera hadir". Tetap lipat jadi ikon. Tagline "Keuangan tenang", sudut kanan bulat, penanda aktif di tepi kiri item.
+- **Navbar HP tetap lima menu**; semua menu desktop lain ada di Lainnya (plus Kategori), dan semuanya bisa dibuka. Yang belum jadi berbadge "Segera hadir". Halaman barunya ada di bawah `/lainnya/`, jadi menu Lainnya ikut aktif.
+- **Sidebar mengambang (1024 ke atas):** tingginya mengikuti isi (maksimal setinggi layar), menempel di atas kiri, sudut kanan atas dan bawah bulat. Tidak mentok sampai bawah.
+
+## 17. UX dan gerak desktop (1024 ke atas)
+
+Alur desktop mengikuti desain dan tidak diubah; yang boleh hanya memperhalus. Pengecualian yang diminta: sidebar lipat; transaksi tetap "Arsipkan".
+
+- **Detail goal** adalah halaman (Kembali ke daftar goals, Tambah kontribusi, Edit), bukan panel. Edit dan kontribusi tetap panel kanan.
+- **Bulan transaksi** dipilih lewat dropdown.
+- **Gerak:** card yang bisa disorot terangkat 4px (180ms); toples membesar 1.03; bar dan cincin terisi saat tampil (600 sampai 700ms); bar berkilap saat disorot; panel masuk 280ms; konfirmasi muncul dari 0.94 sambil memudar. Hover hanya untuk perangkat ber-mouse, semuanya mati saat reduced motion.

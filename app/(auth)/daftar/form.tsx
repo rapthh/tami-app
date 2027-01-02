@@ -34,7 +34,7 @@ export function DaftarForm() {
 
   return (
     <>
-      <FormCard {...form} intro="Bikin akun buat mulai catat keuangan kamu.">
+      <FormCard {...form} title="Daftar" intro="Bikin akun buat mulai catat keuangan kamu.">
         {failure && (
           <FormAlert>
             {failure.text}
@@ -49,7 +49,7 @@ export function DaftarForm() {
         <EmailInput {...field("email")} />
         <NewPasswordInput {...field("password")} />
         <ConfirmPasswordInput {...field("konfirmasi")} />
-        <Button type="submit" fullWidth loading={busy} iconRight="arrow_forward">
+        <Button variant="brand" type="submit" fullWidth loading={busy} iconRight="arrow_forward">
           Daftar
         </Button>
       </FormCard>

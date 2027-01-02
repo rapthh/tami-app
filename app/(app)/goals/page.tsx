@@ -1,29 +1,21 @@
 import type { Metadata } from "next";
-import { MenuRow } from "@/components/menu-row";
+import { Goals } from "@/components/goals/goals";
 import { PageBody } from "@/components/page";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { totalBalance } from "@/lib/accounts";
+import { getAccounts } from "@/lib/accounts-data";
+import { getGoalEntries, getGoals } from "@/lib/goals-data";
+import { dateString } from "@/lib/transactions";
 
 export const metadata: Metadata = { title: "Goals" };
 
-export default function Goals() {
+export default async function Halaman() {
+  const [accounts, goals, entries] = await Promise.all([getAccounts(), getGoals(), getGoalEntries()]);
+  // Gagal dibaca: error.tsx, jangan sampai tampil "Belum ada goal".
+  if (!accounts || !goals || !entries) throw new Error("Gagal membaca Goals");
+
   return (
     <PageBody>
-      <Card>
-        <div className="flex items-center gap-4">
-          <MenuRow
-            icon="account_balance_wallet"
-            title="Bagian dari saldo"
-            description="Goal itu bagian dari saldo kamu, bukan uang tambahan."
-          />
-        </div>
-      </Card>
-      <EmptyState
-        icon="flag"
-        title="Goals lagi disiapin"
-        description="Nanti kamu bisa pasang target buat tabungan kamu."
-        badge="Segera hadir"
-      />
+      <Goals goals={goals} entries={entries} total={totalBalance(accounts)} serverToday={dateString(new Date(), "Asia/Jakarta")} />
     </PageBody>
   );
 }

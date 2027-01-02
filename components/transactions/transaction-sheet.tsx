@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { activeAccounts, groupDigits, KINDS, kindOf, parseRupiah, randomId, type Account } from "@/lib/accounts";
-import { rejection, shortfall } from "@/lib/balance";
+import { activeAccounts, groupDigits, KINDS, kindOf, parseRupiah, randomId, MAX_BALANCE, type Account } from "@/lib/accounts";
+import { balanceAfter, rejection, shortfall } from "@/lib/balance";
 import { formatRupiah } from "@/lib/format";
 import {
   accountChoices,
@@ -16,7 +16,10 @@ import {
   longDate,
   monthLabel,
   monthOf,
+  QUICK_AMOUNTS,
   rowText,
+  shortAmount,
+  AMOUNT_COLOR,
   TYPES,
   type Category,
   type CategoryKind,
@@ -146,12 +149,12 @@ export function TransactionSheet(props: Props) {
   const [warned, setWarned] = useState(false);
   const [seen, setSeen] = useState(accounts);
   if (!busy && seen !== accounts) setSeen(accounts);
-  function lacking(next: { kind?: Type; from?: string } = {}) {
+  function lacking(next: { kind?: Type; from?: string; amount?: number } = {}) {
     const account = seen.find((a) => a.id === (next.from ?? from));
-    return account ? shortfall(account, transaction, { kind: next.kind ?? kind, amount: parseRupiah(amount) }) : 0;
+    return account ? shortfall(account, transaction, { kind: next.kind ?? kind, amount: next.amount ?? parseRupiah(amount) }) : 0;
   }
   const short = lacking();
-  const warn = (next?: { kind?: Type; from?: string }) => {
+  const warn = (next?: { kind?: Type; from?: string; amount?: number }) => {
     if (lacking(next) > 0) setWarned(true);
   };
   const nominal = field("nominal");
@@ -209,8 +212,67 @@ export function TransactionSheet(props: Props) {
     />
   );
 
+  // Nominal cepat lewat event input, sama seperti tempel, supaya format dan cek isiannya ikut jalan.
+  function addAmount(event: React.MouseEvent<HTMLButtonElement>, more: number) {
+    const input = event.currentTarget.form!.elements.namedItem("nominal") as HTMLInputElement;
+    if (input.readOnly) return;
+    const total = Math.min(parseRupiah(amount) + more, MAX_BALANCE);
+    input.setRangeText(String(total), 0, input.value.length, "end");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    warn({ amount: total });
+  }
+
+  // Pratinjau saldo tiap akun yang tersentuh, dari saldo di layar (sama dengan peringatan di atas).
+  const next = { kind, amount: parseRupiah(amount), account_id: from, to_account_id: kind === "transfer" ? to : null };
+  const previews =
+    next.amount > 0
+      ? [from, next.to_account_id].flatMap((accountId) => {
+          const account = seen.find((a) => a.id === accountId);
+          if (!account) return [];
+          const after = balanceAfter(account, transaction, next);
+          // Saat Ubah tanpa mengubah nominal atau akun, tidak ada yang perlu dipratinjau.
+          return after === account.balance ? [] : [{ account, after }];
+        })
+      : [];
+
   let archive;
+  let detail;
   if (transaction) {
+    const nameOf = (accountId: string | null) => accounts.find((a) => a.id === accountId)?.name ?? "?";
+    const category = categories.find((item) => item.id === transaction.category_id);
+    const rows: [string, string][] = [
+      ...(transaction.kind === "transfer"
+        ? ([
+            ["Dari akun", nameOf(transaction.account_id)],
+            ["Ke akun", nameOf(transaction.to_account_id)],
+          ] satisfies [string, string][])
+        : ([
+            ["Kategori", category?.name ?? "Tanpa kategori"],
+            ["Akun", nameOf(transaction.account_id)],
+          ] satisfies [string, string][])),
+      ["Catatan", transaction.note || "-"],
+    ];
+    detail = {
+      title: "Detail transaksi",
+      editLabel: "Ubah transaksi",
+      body: (
+        <>
+          <div className="flex flex-col items-center gap-1 rounded-card bg-bg p-4 text-center">
+            <p className="text-sm font-semibold text-muted">{TYPES.find((type) => type.value === transaction.kind)!.label}</p>
+            <p className={`font-display text-2xl font-bold tabular-nums ${AMOUNT_COLOR[transaction.kind]}`}>{amountText(transaction)}</p>
+            <p className="text-sm text-muted">{longDate(transaction.date)}</p>
+          </div>
+          <dl className="flex flex-col divide-y divide-lavender text-sm">
+            {rows.map(([label, value]) => (
+              <div key={label} className="flex items-start justify-between gap-4 py-2">
+                <dt className="shrink-0 text-muted">{label}</dt>
+                <dd className="min-w-0 text-right font-semibold wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ),
+    };
     const title = rowText(transaction, accounts, categories).title;
     archive = {
       label: "Arsipkan transaksi",
@@ -245,7 +307,8 @@ export function TransactionSheet(props: Props) {
       failure={failure?.text}
       busy={busy}
       dirty={dirty}
-      submitLabel={transaction ? "Simpan perubahan" : "Simpan transaksi"}
+      submitLabel={transaction ? "Simpan perubahan" : `Simpan ${TYPES.find((type) => type.value === kind)!.label.toLowerCase()}`}
+      detail={detail}
       archive={archive}
       noFooter={noAccount || needsTwo}
     >
@@ -281,24 +344,50 @@ export function TransactionSheet(props: Props) {
                   if (!event.relatedTarget?.matches("button:active, a:active")) warn();
                 }}
               />
-              {accountSelect(kind === "transfer" ? "Dari akun" : "Akun", "akun", from, setFrom)}
-              {kind === "transfer" ? (
-                accountSelect("Ke akun", "tujuan", to, setTo)
-              ) : (
-                <Select
-                  label="Kategori"
-                  readOnly={busy}
-                  value={category[kind]}
-                  onChange={(event) => setCategory({ ...category, [kind]: event.target.value })}
-                >
-                  <option value="">Tanpa kategori</option>
-                  {categoryChoices(categories, kind, [transaction?.category_id, category[kind]]).map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name + suffix(item.archived_at)}
-                    </option>
-                  ))}
-                </Select>
+              <div role="group" aria-label="Tambah nominal cepat" className="-mt-2 grid grid-cols-4 gap-2">
+                {QUICK_AMOUNTS[kind].map((more) => (
+                  <button
+                    key={more}
+                    type="button"
+                    onClick={(event) => addAmount(event, more)}
+                    className="h-11 cursor-pointer rounded-full bg-lavender text-xs font-semibold tabular-nums transition-[background-color,scale] duration-(--dur-press) ease-out hover:bg-blue active:scale-[0.97] active:bg-blue"
+                  >
+                    +{shortAmount(more)}
+                  </button>
+                ))}
+              </div>
+              {kind !== "transfer" && (
+                <fieldset className="min-w-0">
+                  <legend className="mb-2 text-sm font-semibold">Kategori</legend>
+                  <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+                    {[{ id: "", name: "Tanpa kategori", icon: "category" as const, archived_at: null }, ...categoryChoices(categories, kind, [transaction?.category_id, category[kind]])].map((item) => {
+                      const selected = category[kind] === item.id;
+                      return (
+                        <label
+                          key={item.id}
+                          className={`relative flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-4 text-xs transition-[background-color,border-color,scale] duration-(--dur-press) ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-[0.97] ${
+                            selected ? "border-primary bg-lavender font-semibold" : "border-line bg-bg hover:border-primary"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="kategori"
+                            value={item.id}
+                            checked={selected}
+                            onChange={() => !busy && setCategory({ ...category, [kind]: item.id })}
+                            className="sr-only"
+                          />
+                          <Icon name={item.icon} size={16} />
+                          {item.name + suffix(item.archived_at)}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
               )}
+              <div className="grid gap-4 lg:grid-cols-2">
+              {accountSelect(kind === "transfer" ? "Dari akun" : "Akun", "akun", from, setFrom)}
+              {kind === "transfer" && accountSelect("Ke akun", "tujuan", to, setTo)}
               <Input
                 label="Tanggal"
                 type="date"
@@ -309,6 +398,7 @@ export function TransactionSheet(props: Props) {
                   field("tanggal").onChange(event);
                 }}
               />
+              </div>
               <Input
                 label="Catatan (opsional)"
                 {...field("catatan")}
@@ -320,6 +410,19 @@ export function TransactionSheet(props: Props) {
                 autoComplete="off"
                 autoCapitalize="sentences"
               />
+              {previews.length > 0 && (
+                <dl className="flex flex-col gap-2 rounded-card bg-blue p-4 text-sm">
+                  {previews.map(({ account, after }) => (
+                    <div key={account.id} className="flex items-center justify-between gap-4">
+                      <dt className="min-w-0">
+                        <span className="block truncate font-semibold">Saldo {account.name} nanti</span>
+                        <span className="block text-xs text-muted">Sekarang {formatRupiah(account.balance)}</span>
+                      </dt>
+                      <dd className={`shrink-0 font-semibold tabular-nums ${after < 0 ? "text-expense-strong" : ""}`}>{formatRupiah(after)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </>
           )}
         </>

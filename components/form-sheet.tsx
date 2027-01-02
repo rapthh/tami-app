@@ -39,6 +39,8 @@ type Props = {
   busy: boolean;
   dirty: boolean;
   submitLabel: string;
+  /** Ada isinya: sheet dibuka di tampilan baca dulu, form muncul sesudah menekan "Ubah". */
+  detail?: { title: string; editLabel: string; body: React.ReactNode };
   archive?: {
     label: string;
     title: string;
@@ -52,8 +54,10 @@ type Props = {
 };
 
 /** Satu sheet untuk Tambah, Ubah, Arsipkan, dan Buang isian (DESIGN.md 10.6). Di-mount ulang tiap dibuka. */
-export function FormSheet({ open, onClose, onClosed, title, formId, form, failure, busy, dirty, submitLabel, archive, noFooter, children }: Props) {
-  const [view, setView] = useState<"form" | "discard" | "archive">("form");
+export function FormSheet({ open, onClose, onClosed, title, formId, form, failure, busy, dirty, submitLabel, detail, archive, noFooter, children }: Props) {
+  const [view, setView] = useState<"detail" | "form" | "discard" | "archive">(detail ? "detail" : "form");
+  // Batal arsip kembali ke tampilan asalnya.
+  const [archiveFrom, setArchiveFrom] = useState<"detail" | "form">("form");
   const [archiving, setArchiving] = useState(false);
   const [archiveError, setArchiveError] = useState<string>();
   const saving = busy || archiving;
@@ -62,7 +66,7 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
   const wasConfirming = useRef(false);
   const backAt = useRef(0);
   useEffect(() => {
-    if (view !== "form") wasConfirming.current = true;
+    if (view === "discard" || view === "archive" || view === "detail") wasConfirming.current = true;
     else if (wasConfirming.current) {
       backAt.current = Date.now();
       const element = document.getElementById(formId);
@@ -84,20 +88,30 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
 
   const close = () => {
     if (saving) return;
-    if (view !== "form") return setView("form");
+    if (view === "archive") return setView(archiveFrom);
+    if (view === "discard") return setView("form");
+    if (view === "detail") return onClose();
     if (dirty) return setView("discard");
     onClose();
   };
 
+  const askArchive = (from: "detail" | "form") => {
+    if (saving) return;
+    setArchiveError(undefined);
+    setArchiveFrom(from);
+    setView("archive");
+  };
+
   // key: tombol tidak boleh dipakai ulang antar tampilan (klik "Batal" bisa berubah jadi submit).
   const footer = (
-    <div key={view} className="flex flex-col gap-2">
+    <div key={view} className={`flex flex-col gap-2 ${view === "form" ? "lg:flex-row-reverse" : ""}`}>
       {view === "form" && (
         <>
           <Button
             type="submit"
             form={formId}
             fullWidth
+            className="lg:w-auto"
             loading={busy}
             // Ketuk ganda "Lanjut ngisi": ketukan kedua jatuh di tombol ini, jangan sampai menyimpan.
             onClick={(event) => {
@@ -106,16 +120,25 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
           >
             {submitLabel}
           </Button>
+          <div className="hidden lg:block">
+            <Button variant="secondary" onClick={close}>
+              Batal
+            </Button>
+          </div>
           {archive && (
-            <Button
-              variant="secondary"
-              fullWidth
-              onClick={() => {
-                if (saving) return;
-                setArchiveError(undefined);
-                setView("archive");
-              }}
-            >
+            <Button variant="secondary" fullWidth className="lg:mr-auto lg:w-auto" onClick={() => askArchive("form")}>
+              {archive.label}
+            </Button>
+          )}
+        </>
+      )}
+      {view === "detail" && (
+        <>
+          <Button fullWidth onClick={() => setView("form")}>
+            {detail!.editLabel}
+          </Button>
+          {archive && (
+            <Button variant="secondary" fullWidth onClick={() => askArchive("detail")}>
               {archive.label}
             </Button>
           )}
@@ -151,7 +174,7 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
       onClosed={onClosed}
       // Geser, latar, dan Escape: tidak menutup form terisi, konfirmasi buang, atau saat menyimpan.
       dirty={saving || view === "discard" || (view === "form" && dirty)}
-      title={view === "form" ? title : view === "discard" ? "Buang isian ini?" : archive!.title}
+      title={view === "form" ? title : view === "detail" ? detail!.title : view === "discard" ? "Buang isian ini?" : archive!.title}
       focusTitle={view !== "form"}
       footer={noFooter && view === "form" ? undefined : footer}
     >
@@ -163,6 +186,7 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
           </form>
         </>
       )}
+      {view === "detail" && detail!.body}
       {view === "discard" && <p className="text-sm">Yang barusan kamu isi belum disimpan.</p>}
       {view === "archive" && (
         <>

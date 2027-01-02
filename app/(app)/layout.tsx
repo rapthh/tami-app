@@ -25,20 +25,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     email: user.email,
     firstName: firstName(user.name),
     month: new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date()),
+    date: new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date()),
     total,
     // Angka utama menu lain. Halaman Transaksi dan Kategori menggantinya dengan bacaannya sendiri.
     figures: {
       "/transaksi": totals && formatSigned(totals.income - totals.expense),
       "/jadwal": "Rp0",
-      "/goals": "Rp0",
+      // Angka Goals dikirim halamannya sendiri (HeaderFigure).
       "/lainnya/kategori": categories && String(categories.filter((category) => !category.archived_at).length),
     },
   };
 
   return (
     <>
-      <SideNav />
-      <main className="overflow-x-clip pb-[calc(max(16px,env(safe-area-inset-bottom)+8px)+88px)] md:pb-0 md:pl-20 lg:pl-64">
+      <SideNav name={header.name} initials={header.initials} />
+      <main className="overflow-x-clip pb-[calc(max(16px,env(safe-area-inset-bottom)+8px)+88px)] md:pb-0 md:pl-20">
         <Screen group="app" header={header}>
           {children}
         </Screen>

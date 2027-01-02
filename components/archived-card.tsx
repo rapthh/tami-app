@@ -18,7 +18,7 @@ type Item = {
 };
 
 type Props = {
-  /** "akun", "kategori", atau "transaksi". */
+  /** "akun", "kategori", "transaksi", atau "goal". */
   unit: string;
   items: Item[];
   /** Kembalikan pesan error (dari `run`). Kalau berhasil, pemanggilnya yang mengatur fokus. */

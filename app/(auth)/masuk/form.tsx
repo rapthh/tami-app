@@ -22,7 +22,7 @@ export function MasukForm() {
 
   return (
     <>
-      <FormCard {...form} intro="Lanjut catat keuangan kamu.">
+      <FormCard {...form} title="Masuk" intro="Lanjut catat keuangan kamu.">
         {failure && <FormAlert>{failure.text}</FormAlert>}
         <EmailInput {...field("email")} />
         <div className="flex flex-col">
@@ -31,7 +31,7 @@ export function MasukForm() {
             Lupa password?
           </ButtonLink>
         </div>
-        <Button type="submit" fullWidth loading={busy} iconRight="arrow_forward">
+        <Button variant="brand" type="submit" fullWidth loading={busy} iconRight="arrow_forward">
           Masuk
         </Button>
       </FormCard>

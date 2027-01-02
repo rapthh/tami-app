@@ -21,7 +21,7 @@
   --color-warning-strong: #855900;  /* di atas lavender atau blue */
   --color-expense-strong: #A03B34;  /* di atas lavender/blue, dan tekan destructive */
   --color-header-end: #6B7398;
-  --color-amber: #E0A458;       /* hanya untuk logo */
+  --color-amber: #E0A458;       /* hanya untuk logo dan koin maskot */
   /* warna jenis akun uang, hanya untuk itu (10.2) */
   --color-akun-bank: #D9E4F2;     /* = blue */
   --color-akun-ewallet: #E9E3F5;  /* = lavender */
@@ -40,7 +40,7 @@
   --shadow-button: 0 8px 20px -8px rgb(100 108 145 / 0.48);   /* Button primary saja */
 
   --font-display: var(--font-jakarta), sans-serif;
-  --font-sans: var(--font-instrument), sans-serif;
+  --font-sans: var(--font-jakarta), sans-serif;
 
   --text-*: initial;
   --text-xs: 12px;   --text-xs--line-height: 16px;
@@ -69,6 +69,14 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
   :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
 .on-header :focus-visible { outline-color: #FFFFFF; }
+/* Header menu: gradasi penuh di HP, jadi card "hero" di 1024 ke atas (DESIGN.md 13). */
+@media (width < 1024px) { .on-menu-header :focus-visible { outline-color: #FFFFFF; } }
+@media (width >= 1024px) {
+  .latar-hero { background-image: linear-gradient(135deg, var(--color-primary), var(--color-header-end)); color: var(--color-white); }
+  .latar-hero :focus-visible { outline-color: #FFFFFF; }
+  /* Layar akun: kolom kanan sudah jadi card, jadi card di dalamnya rata. */
+  .kolom-akun .shadow-card { border-color: transparent; box-shadow: none; }
+}
 .latar-header { background-image: linear-gradient(135deg, var(--color-primary), var(--color-header-end)); }
 
 a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -80,6 +88,38 @@ html:has(dialog:modal) { overflow: hidden; }
 .geser-maju { --geser: 32px; animation: geser-masuk var(--dur-enter) var(--ease-enter) backwards; }
 .geser-mundur { --geser: -32px; animation: geser-masuk var(--dur-enter) var(--ease-enter) backwards; }
 @keyframes geser-masuk { from { opacity: 0; transform: translateX(var(--geser)); } }
+
+/* Gerak desktop ala desain (DESIGN.md 17): kartu terangkat, isi tumbuh, kilap. Mati saat reduced motion. */
+@media (width >= 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .angkat {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color var(--dur-press) ease-out, border-color var(--dur-press) ease-out, scale var(--dur-press) ease-out;
+  }
+  .angkat:hover { transform: translateY(-4px); box-shadow: 0 16px 36px -10px rgb(47 51 80 / 0.14); }
+  .toples { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .angkat:hover .toples, .toples:hover { transform: translateY(-3px) scale(1.03); }
+  .batang { position: relative; }
+  .batang::after {
+    content: ""; position: absolute; inset: 0; width: 55%; transform: translateX(-120%); pointer-events: none;
+    background: linear-gradient(105deg, transparent 15%, rgb(255 255 255 / 0.42) 50%, transparent 85%);
+  }
+  .batang:hover::after { animation: sapu 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes sapu { to { transform: translateX(220%); } }
+.isi-tumbuh { transform-origin: left; animation: tumbuh 600ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards; }
+@keyframes tumbuh { from { transform: scaleX(0); } }
+.isi-naik { transform-origin: bottom; animation: naik 600ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards; }
+@keyframes naik { from { transform: scaleY(0); } }
+.cincin { animation: cincin 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes cincin { from { stroke-dasharray: 0 100; } }
+
+/* Koin dari maskot (DESIGN.md 7.2): menyembur, lalu jatuh sambil pudar. */
+.koin { animation: koin 900ms ease-out forwards; }
+@keyframes koin {
+  from { transform: translate(0, 0) scale(0.4); }
+  60% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+  to { opacity: 0; transform: translate(var(--x), calc(var(--y) + 48px)) rotate(var(--r)) scale(0.8); }
+}
 
 /* Skeleton (DESIGN.md 8.6): tunda dan pudar di pembungkus, kilau di tiap blok. */
 .muat-tunda { animation: muncul var(--dur-exit) ease-out 300ms both; }

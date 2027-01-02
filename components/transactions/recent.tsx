@@ -61,7 +61,7 @@ export function RecentTransactions({ transactions, accounts, categories, lastAcc
       ) : (
         <Card padding="p-0">
           <div>
-            <ul className="divide-y divide-lavender">
+            <ul className="divide-y divide-lavender lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:p-2 lg:**:data-baris:rounded-tile lg:**:data-baris:bg-bg">
               {transactions.map((transaction) => (
                 <TransactionRow
                   key={transaction.id}

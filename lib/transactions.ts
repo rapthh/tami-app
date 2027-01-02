@@ -200,3 +200,28 @@ export const categoryOrder = (a: Category, b: Category) => a.sort - b.sort || a.
 
 export const categoryChoices = (categories: readonly Category[], kind: Type, used: readonly (string | null | undefined)[] = []) =>
   categories.filter((c) => c.kind === kind && (!c.archived_at || used.includes(c.id))).sort(categoryOrder);
+
+/** Tombol nominal cepat di form: tiap ditekan menambah nominal. */
+export const QUICK_AMOUNTS: Record<Type, readonly number[]> = {
+  income: [50_000, 100_000, 500_000, 1_000_000],
+  expense: [10_000, 25_000, 50_000, 100_000],
+  transfer: [50_000, 100_000, 250_000, 500_000],
+};
+/** 50000 = "50rb", 1000000 = "1jt". */
+export const shortAmount = (amount: number) => (amount >= 1_000_000 ? `${amount / 1_000_000}jt` : `${amount / 1000}rb`);
+
+/** "" / "all" = tidak disaring. `account` cocok dengan akun asal atau tujuan. */
+export type Filters = { query: string; kind: Type | "all"; category: string; account: string };
+export const NO_FILTERS: Filters = { query: "", kind: "all", category: "", account: "" };
+
+/** Kata cari dicocokkan ke catatan, nama kategori, dan nama akun. */
+export function matches(t: Transaction, filters: Filters, accounts: readonly Account[], categories: readonly Category[]) {
+  if (filters.kind !== "all" && t.kind !== filters.kind) return false;
+  if (filters.category && t.category_id !== filters.category) return false;
+  if (filters.account && t.account_id !== filters.account && t.to_account_id !== filters.account) return false;
+  const query = filters.query.trim().toLowerCase();
+  if (!query) return true;
+  const row = rowText(t, accounts, categories);
+  const category = categories.find((item) => item.id === t.category_id)?.name ?? "";
+  return [t.note, category, row.title, row.account].some((text) => text.toLowerCase().includes(query));
+}

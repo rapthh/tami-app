@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Icon, type IconName } from "./icon";
 
 const VARIANTS = {
-  primary: "bg-primary text-white px-6 shadow-button disabled:shadow-none not-disabled:hover:bg-muted not-disabled:active:bg-ink",
+  primary: "bg-ink text-white px-6 shadow-button disabled:shadow-none not-disabled:hover:bg-muted not-disabled:active:bg-muted",
+  brand: "bg-primary text-white px-6 shadow-button disabled:shadow-none not-disabled:hover:bg-muted not-disabled:active:bg-ink",
   secondary: "bg-lavender text-ink px-6 not-disabled:hover:bg-blue not-disabled:active:bg-blue",
   tertiary:
     "bg-transparent text-primary px-4 not-disabled:hover:bg-lavender not-disabled:hover:text-ink not-disabled:active:bg-lavender not-disabled:active:text-ink",

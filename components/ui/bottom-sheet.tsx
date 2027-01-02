@@ -13,11 +13,17 @@ type Props = {
   dirty?: boolean;
   /** Pindahkan fokus ke judul, misalnya saat isi sheet berganti. */
   focusTitle?: boolean;
+  /** Konfirmasi pendek: tetap di tengah. Selain itu, di 1024 ke atas jadi panel kanan. */
+  center?: boolean;
   /** Sesudah animasi tutup selesai dan fokus sudah kembali ke pemicu. */
   onClosed?: () => void;
   footer?: React.ReactNode;
   children: React.ReactNode;
 };
+
+/** Posisi di luar layar: dari kanan kalau sedang tampil sebagai panel, selain itu dari bawah. */
+const offscreen = (center: boolean) =>
+  !window.matchMedia("(min-width: 1024px)").matches ? "translateY(100%)" : center ? "translateY(12px) scale(0.94)" : "translateX(calc(100% + 16px))";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -31,14 +37,17 @@ function onBackdrop(event: React.MouseEvent<HTMLDialogElement>) {
 function slide(dialog: HTMLDialogElement, from: string, to: string, token: "--dur-enter" | "--dur-exit") {
   const enter = token === "--dur-enter";
   const style = getComputedStyle(document.documentElement);
-  return dialog.animate([{ transform: from }, { transform: to }], {
-    duration: reducedMotion() ? 0 : parseFloat(style.getPropertyValue(token)),
-    easing: style.getPropertyValue(enter ? "--ease-enter" : "--ease-exit") || "ease",
+  // Desktop: panel dan dialog masuk sedikit lebih lembut, dialog sambil memudar (desain desktop).
+  const desktop = window.matchMedia("(min-width: 1024px)").matches;
+  const frame = (transform: string) => (transform.includes("scale") ? { transform, opacity: 0 } : { transform });
+  return dialog.animate([frame(from), frame(to)], {
+    duration: reducedMotion() ? 0 : desktop && enter ? 280 : parseFloat(style.getPropertyValue(token)),
+    easing: desktop && enter ? "cubic-bezier(0.22, 1, 0.36, 1)" : style.getPropertyValue(enter ? "--ease-enter" : "--ease-exit") || "ease",
     fill: enter ? "none" : "forwards",
   });
 }
 
-export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, onClosed, footer, children }: Props) {
+export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, center = false, onClosed, footer, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ startY: number; lastY: number; lastT: number; velocity: number } | null>(null);
   const downOnBackdrop = useRef(false);
@@ -56,9 +65,9 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, o
       // Grup radio: fokus ke pilihan yang aktif, bukan yang pertama.
       const checked = dialog.querySelector<HTMLElement>("[data-sheet-body] input:checked");
       (checked ?? field ?? dialog.querySelector<HTMLElement>("[data-sheet-close]"))?.focus({ preventScroll: true });
-      slide(dialog, "translateY(100%)", "none", "--dur-enter");
+      slide(dialog, offscreen(center), "none", "--dur-enter");
     } else if (!open && dialog.open) {
-      const animation = slide(dialog, dialog.style.transform || "none", "translateY(100%)", "--dur-exit");
+      const animation = slide(dialog, dialog.style.transform || "none", offscreen(center), "--dur-exit");
       animation.onfinish = () => {
         dialog.close(); // fokus kembali ke pemicu (bawaan <dialog>)
         dialog.style.transform = "";
@@ -67,7 +76,7 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, o
       };
       return () => animation.cancel();
     }
-  }, [open]);
+  }, [open, center]);
 
   // Pemilik boleh tetap membuka sheet walau diminta tutup (keluar saat offline): kembalikan ke tempatnya.
   const restore = useEffectEvent(() => {
@@ -156,7 +165,7 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, o
       onClick={(event) => {
         if (downOnBackdrop.current && onBackdrop(event)) requestClose();
       }}
-      className="m-0 bottom-(--kb,0px) mt-auto max-h-[calc(var(--vvh,100dvh)*0.88)] w-full max-w-none flex-col rounded-t-sheet border border-white bg-white/95 p-0 text-ink shadow-float backdrop-blur-xl backdrop:bg-ink/40 open:flex md:m-auto md:max-h-[calc(var(--vvh,100dvh)*0.85)] md:w-120 md:rounded-sheet"
+      className={`m-0 bottom-(--kb,0px) mt-auto max-h-[calc(var(--vvh,100dvh)*0.88)] w-full max-w-none flex-col rounded-t-sheet border border-white bg-white/95 p-0 text-ink shadow-float backdrop-blur-xl backdrop:bg-ink/40 open:flex md:m-auto md:max-h-[calc(var(--vvh,100dvh)*0.85)] md:w-120 md:rounded-sheet ${center ? "" : "lg:my-4 lg:mr-4 lg:ml-auto lg:h-[calc(100dvh-32px)] lg:max-h-none"}`}
     >
       <div
         className="touch-none select-none md:touch-auto md:pt-2"
@@ -201,7 +210,7 @@ export function BottomSheet({ open, onClose, title, dirty = false, focusTitle, o
           </button>
         </div>
       </div>
-      <div data-sheet-body className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-2">
+      <div data-sheet-body className={`flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-2 ${center ? "" : "lg:flex-1"}`}>
         {children}
       </div>
       {footer && <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))]">{footer}</div>}

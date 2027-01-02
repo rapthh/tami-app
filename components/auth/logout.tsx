@@ -48,7 +48,23 @@ export function Logout() {
 
   return (
     <>
-      <Card padding="p-0">
+      {/* 1024 ke atas: card "Sesi akun" seperti desain profil. */}
+      <Card className="hidden lg:flex">
+        <h2 className="font-display text-base font-semibold">Sesi akun</h2>
+        <p className="text-sm text-muted">Keluar dari akun di perangkat ini. Semua catatan kamu tetap tersimpan.</p>
+        <Button
+          variant="destructive"
+          icon="logout"
+          fullWidth
+          onClick={() => {
+            setFailed(false);
+            setOpen(true);
+          }}
+        >
+          Keluar dari akun
+        </Button>
+      </Card>
+      <Card padding="p-0" className="lg:hidden">
         <button
           type="button"
           onClick={() => {
@@ -64,6 +80,7 @@ export function Logout() {
         open={open}
         onClose={gone ? leave : close}
         dirty={busy}
+        center
         title={gone ? "Kamu udah keluar di sini" : "Keluar dari TAMI?"}
         focusTitle={gone}
         footer={

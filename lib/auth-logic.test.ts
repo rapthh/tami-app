@@ -2,6 +2,7 @@ import { createChunks, stringToBase64URL } from "@supabase/ssr";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  changeEmail,
   changePassword,
   checkConfirmation,
   checkCurrentPassword,
@@ -135,4 +136,17 @@ test("ubah nama: gagal memperbarui token bukan berarti gagal simpan", async () =
   const result = await saveName(failed, "Uji");
   assert.ok("failure" in result && result.failure.reason === "session");
   assert.equal(failed.calls.length, 1);
+});
+
+test("ganti email: password diperiksa dulu; email sama atau password salah tidak mengirim apa-apa", async () => {
+  const sent: string[] = [];
+  const auth = (code?: string) => ({
+    signInWithPassword: async () => ({ error: code ? { code } : null }),
+    updateUser: async ({ email }: { email: string }) => (sent.push(email), { error: null }),
+  });
+  assert.equal((await changeEmail(auth(), "a@x.id", "p", "A@X.id", "u"))?.field, "baru");
+  assert.equal((await changeEmail(auth("invalid_credentials"), "a@x.id", "p", "b@x.id", "u"))?.field, "sekarang");
+  assert.deepEqual(sent, []);
+  assert.equal(await changeEmail(auth(), "a@x.id", "p", "b@x.id", "u"), undefined);
+  assert.deepEqual(sent, ["b@x.id"]);
 });

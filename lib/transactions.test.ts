@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Account } from "./accounts.ts";
 import {
+  matches,
+  NO_FILTERS,
+  shortAmount,
+  type Filters,
   accountChoices,
   amountText,
   categoryChoices,
@@ -159,4 +163,14 @@ test("isi baris dan pilihan form", () => {
   assert.deepEqual(row({ category_id: "Makan" }), ["Makan", "BCA"]);
   assert.deepEqual(row({}), ["Tanpa kategori", "BCA"]);
   assert.deepEqual(row({ kind: "transfer", to_account_id: "Lama" }), ["Transfer", "BCA ke Lama"]);
+});
+
+test("cari dan saring: catatan, kategori, akun asal atau tujuan", () => {
+  const t = { kind: "transfer", note: "Isi saldo", account_id: "a", to_account_id: "b", category_id: null } as Transaction;
+  const accounts = [{ id: "a", name: "BCA" }, { id: "b", name: "OVO" }] as Account[];
+  const hit = (filters: Partial<Filters>) => matches(t, { ...NO_FILTERS, ...filters }, accounts, []);
+  assert.ok(hit({ query: " saldo " }) && hit({ query: "ovo" }) && hit({ account: "b" }) && hit({ kind: "transfer" }));
+  assert.ok(!hit({ query: "makan" }) && !hit({ account: "c" }) && !hit({ category: "x" }) && !hit({ kind: "income" }));
+  assert.equal(shortAmount(50_000), "50rb");
+  assert.equal(shortAmount(1_000_000), "1jt");
 });

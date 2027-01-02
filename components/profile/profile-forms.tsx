@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  changeEmail,
   changePassword,
   checkConfirmation,
   checkCurrentPassword,
+  checkEmail,
   checkName,
   checkNewPassword,
   saveName,
@@ -132,7 +134,7 @@ export function NameForm({ name, email }: { name: string; email: string }) {
         <div>
           <p className="text-sm font-semibold">Email</p>
           <p className="text-base wrap-anywhere">{email}</p>
-          <p className="text-xs text-muted">Dipakai buat masuk. Belum bisa diganti.</p>
+          <p className="text-xs text-muted">Dipakai buat masuk. Gantinya di card Email.</p>
         </div>
         <Submit label="Simpan nama" variant="primary" busy={busy} done={done} check={done !== SAME_NAME} />
       </form>
@@ -187,6 +189,51 @@ export function PasswordForm({ email }: { email: string }) {
         <NewPasswordInput key={`baru-${round}`} label="Password baru" {...field("password")} />
         <ConfirmPasswordInput key={`konfirmasi-${round}`} {...field("konfirmasi")} />
         <Submit label="Ganti password" variant="secondary" busy={busy} done={done ? "Password sudah diganti." : undefined} check />
+      </form>
+    </Card>
+  );
+}
+
+export function EmailForm({ email }: { email: string }) {
+  const [sentTo, setSentTo] = useState<string>();
+  const [round, setRound] = useState(0);
+  const { form, field, failure, busy } = useAuthForm(
+    { baru: (v) => checkEmail(v.baru), sekarang: (v) => checkCurrentPassword(v.sekarang) },
+    async ({ baru, sekarang }, element) => {
+      const next = baru.trim();
+      const failed = await changeEmail(browserAuth(), email, sekarang, next, `${window.location.origin}/lainnya/profil`);
+      if (failed) return failed;
+      if (element.contains(document.activeElement)) element.querySelector<HTMLButtonElement>('[type="submit"]')!.focus();
+      setRound((current) => current + 1);
+      setSentTo(next);
+    },
+    true,
+  );
+
+  return (
+    <Card>
+      <form
+        {...form}
+        onSubmit={(event) => {
+          setSentTo(undefined);
+          form.onSubmit(event);
+        }}
+        onChange={() => setSentTo(undefined)}
+        className="flex flex-col gap-4 **:scroll-mb-24"
+      >
+        <Heading icon="mail" circle="bg-blue">
+          Email
+        </Heading>
+        {failure && <SaveAlert failure={failure} />}
+        <Input key={`email-${round}`} label="Email baru" icon="mail" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} {...field("baru")} />
+        <Input key={`password-${round}`} label="Password kamu" icon="lock" type="password" autoComplete="current-password" {...field("sekarang")} />
+        <Submit
+          label="Ganti email"
+          variant="secondary"
+          busy={busy}
+          done={sentTo ? `Cek email di ${sentTo} (dan email lama kalau diminta), lalu klik linknya. Sebelum itu, masuknya masih pakai email lama.` : undefined}
+          check
+        />
       </form>
     </Card>
   );

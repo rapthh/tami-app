@@ -34,10 +34,10 @@ export function LupaPasswordForm({ loggedIn }: { loggedIn: boolean }) {
       {sentTo ? (
         <Sent email={sentTo} />
       ) : (
-        <FormCard {...form} intro="Tulis email akun kamu, nanti kami kirim link buat ganti password.">
+        <FormCard {...form} title="Lupa password" intro="Tulis email akun kamu, nanti kami kirim link buat ganti password.">
           {failure && <FormAlert>{failure.text}</FormAlert>}
           <EmailInput {...field("email")} />
-          <Button type="submit" fullWidth loading={busy} iconRight="send">
+          <Button variant="brand" type="submit" fullWidth loading={busy} iconRight="send">
             Kirim link
           </Button>
         </FormCard>

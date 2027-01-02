@@ -53,7 +53,7 @@ export function PasswordBaruForm() {
         title="Password sudah diganti"
         description="Lain kali masuk pakai password yang baru."
         action={
-          <ButtonLink href="/" variant="primary">
+          <ButtonLink href="/" variant="brand">
             Lanjut ke Beranda
           </ButtonLink>
         }
@@ -68,7 +68,7 @@ export function PasswordBaruForm() {
         title="Link-nya udah nggak berlaku"
         description="Minta link baru, lalu buka dari browser yang sama."
         action={
-          <ButtonLink href="/lupa-password" variant="primary">
+          <ButtonLink href="/lupa-password" variant="brand">
             Minta link baru
           </ButtonLink>
         }
@@ -99,11 +99,11 @@ function NewPasswordForm({ onView }: { onView: (view: View) => void }) {
   );
 
   return (
-    <FormCard {...form} intro="Bikin password baru buat akun kamu.">
+    <FormCard {...form} title="Buat password baru" intro="Bikin password baru buat akun kamu.">
       {failure && <FormAlert>{failure.text}</FormAlert>}
       <NewPasswordInput label="Password baru" {...field("password")} />
       <ConfirmPasswordInput {...field("konfirmasi")} />
-      <Button type="submit" fullWidth loading={busy}>
+      <Button variant="brand" type="submit" fullWidth loading={busy}>
         Simpan password
       </Button>
     </FormCard>

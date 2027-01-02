@@ -12,24 +12,25 @@ import { sessionUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Lainnya" };
 
-/** Tanpa `href` artinya fiturnya belum ada. */
-type Row = [title: string, description: string, icon: IconName, href?: string];
+type Row = [title: string, description: string, icon: IconName, href: string, soon?: boolean];
 
+// Semua menu desktop yang tidak ada di navbar HP, plus Kategori. `soon`: halamannya masih "Segera hadir".
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Kelola keuangan",
     rows: [
       ["My Wallet", "Bank, e-wallet, sama dompet tunai", "account_balance_wallet", "/lainnya/wallet"],
       ["Kategori", "Kelompok uang masuk dan keluar", "category", "/lainnya/kategori"],
-      ["Analytics", "Cek arus kas dan kategori", "bar_chart"],
-      ["Import", "Masukin file mutasi", "upload_file"],
+      ["Analytics", "Cek arus kas dan kategori", "bar_chart", "/lainnya/analytics", true],
+      ["Import", "Masukin file mutasi", "upload_file", "/lainnya/import", true],
     ],
   },
   {
     title: "Space",
     rows: [
-      ["My Spaces", "Pindah atau bikin space baru", "workspaces"],
-      ["Members", "Atur akses pasangan atau grup", "group"],
+      ["My Spaces", "Pindah atau bikin space baru", "workspaces", "/lainnya/spaces", true],
+      ["Anggota", "Atur akses pasangan atau grup", "group", "/lainnya/anggota", true],
+      ["Pengaturan", "Kategori dan urusan space", "settings", "/lainnya/pengaturan"],
     ],
   },
 ];
@@ -61,25 +62,19 @@ export default async function Lainnya() {
           <h2 className="text-sm font-semibold text-muted">{group.title}</h2>
           <Card padding="p-0">
             <ul className="divide-y divide-lavender">
-              {group.rows.map(([title, description, icon, href], i) => (
+              {group.rows.map(([title, description, icon, href, soon], i) => (
                 <li key={title} className="group/row">
-                  {href ? (
-                    <Link
-                      href={href}
-                      prefetch={true}
-                      className="flex min-h-18 items-center gap-4 p-4 transition-colors duration-(--dur-press) ease-out group-first/row:rounded-t-card group-last/row:rounded-b-card hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
-                    >
-                      <MenuRow icon={icon} tone={TONES[i % TONES.length]} title={title} description={description} />
-                      <span className="flex text-muted">
-                        <Icon name="chevron_right" />
-                      </span>
-                    </Link>
-                  ) : (
-                    <div className="flex min-h-18 items-center gap-4 p-4">
-                      <MenuRow icon={icon} tone={TONES[i % TONES.length]} title={title} description={description} />
-                      <Badge>Segera hadir</Badge>
-                    </div>
-                  )}
+                  <Link
+                    href={href}
+                    prefetch={true}
+                    className="flex min-h-18 items-center gap-4 p-4 transition-colors duration-(--dur-press) ease-out group-first/row:rounded-t-card group-last/row:rounded-b-card hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
+                  >
+                    <MenuRow icon={icon} tone={TONES[i % TONES.length]} title={title} description={description} />
+                    {soon && <Badge>Segera hadir</Badge>}
+                    <span className="flex text-muted">
+                      <Icon name="chevron_right" />
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>

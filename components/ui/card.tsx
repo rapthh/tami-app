@@ -19,7 +19,7 @@ export function Card({ title, href, onClick, id, disabled, padding = "p-4", tone
   const interactive = !disabled && (href || onClick);
   const classes = `flex flex-col gap-2 rounded-card border border-line/40 shadow-card ${tone} ${padding} ${
     interactive
-      ? "cursor-pointer transition-[background-color,border-color,scale] duration-(--dur-press) ease-out hover:border-primary active:scale-[0.98] active:bg-bg"
+      ? "angkat cursor-pointer transition-[background-color,border-color,scale] duration-(--dur-press) ease-out hover:border-primary active:scale-[0.98] active:bg-bg"
       : ""
   } ${disabled ? "opacity-45" : ""} ${className}`;
   const content = (
