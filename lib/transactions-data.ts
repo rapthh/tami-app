@@ -1,16 +1,9 @@
 // Bacaan transaksi dan kategori untuk Server Component. Aksesnya dijaga RLS. null = gagal dibaca; jangan dianggap kosong.
 import { cache } from "react";
-import { serverClient } from "./supabase/server";
+import { activeSpace } from "./spaces-data";
 import { shiftMonth, type Category, type Transaction } from "./transactions";
 
 const FIELDS = "id, kind, amount, date, account_id, to_account_id, category_id, note, created_at, archived_at";
-
-export const personalSpace = cache(async () => {
-  const supabase = await serverClient();
-  if (!supabase) return null;
-  const { data } = await supabase.from("spaces").select("id").eq("kind", "personal").maybeSingle();
-  return data && { supabase, spaceId: data.id as string };
-});
 
 function failed(what: string, error: { code: string }) {
   console.error(`Gagal membaca ${what}:`, error.code);
@@ -18,7 +11,7 @@ function failed(what: string, error: { code: string }) {
 }
 
 export const getCategories = cache(async (): Promise<Category[] | null> => {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const { data, error } = await space.supabase
     .from("categories")
@@ -29,7 +22,7 @@ export const getCategories = cache(async (): Promise<Category[] | null> => {
 
 /** Semua transaksi satu bulan (YYYY-MM), termasuk yang diarsipkan. Diambil bertahap: API membatasi baris per permintaan. */
 export async function getMonthRows(month: string): Promise<Transaction[] | null> {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const rows: Transaction[] = [];
   for (;;) {
@@ -49,7 +42,7 @@ export async function getMonthRows(month: string): Promise<Transaction[] | null>
 
 /** Pemasukan dan pengeluaran satu bulan, dijumlahkan database. */
 export const getMonthTotals = cache(async (month: string) => {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const { data, error } = await space.supabase
     .from("monthly_totals")
@@ -63,7 +56,7 @@ export const getMonthTotals = cache(async (month: string) => {
 
 /** Lima transaksi terakhir menurut tanggal lalu waktu dicatat. */
 export async function getRecent(): Promise<Transaction[] | null> {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const { data, error } = await space.supabase
     .from("transactions")
@@ -78,7 +71,7 @@ export async function getRecent(): Promise<Transaction[] | null> {
 
 /** `date`: tanggal transaksi paling akhir. `accountId`: akun yang terakhir dipakai mencatat. */
 export async function getLatest() {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const last = (column: string) =>
     space.supabase

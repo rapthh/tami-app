@@ -6,6 +6,7 @@ import { totalBalance } from "@/lib/accounts";
 import { getAccounts } from "@/lib/accounts-data";
 import { firstName, initials } from "@/lib/format";
 import { sessionUser } from "@/lib/supabase/server";
+import { activeSpace } from "@/lib/spaces-data";
 import { dateString, formatSigned, monthOf } from "@/lib/transactions";
 import { getCategories, getMonthTotals } from "@/lib/transactions-data";
 
@@ -16,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   // Layout ini tidak tertangkap error.tsx, jadi bacaan data tidak pernah melempar: gagal = null.
   const month = monthOf(dateString(new Date(), "Asia/Jakarta"));
-  const [accounts, totals, categories] = await Promise.all([getAccounts(), getMonthTotals(month), getCategories()]);
+  const [accounts, totals, categories, context] = await Promise.all([getAccounts(), getMonthTotals(month), getCategories(), activeSpace()]);
   const total = accounts && totalBalance(accounts);
 
   const header = {
@@ -27,10 +28,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     month: new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date()),
     date: new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date()),
     total,
+    space: context?.space ?? null,
     // Angka utama menu lain. Halaman Transaksi dan Kategori menggantinya dengan bacaannya sendiri.
     figures: {
       "/transaksi": totals && formatSigned(totals.income - totals.expense),
-      "/jadwal": "Rp0",
       // Angka Goals dikirim halamannya sendiri (HeaderFigure).
       "/lainnya/kategori": categories && String(categories.filter((category) => !category.archived_at).length),
     },

@@ -61,7 +61,7 @@ export function CatatOff() {
   return null;
 }
 
-const WITH_TOTAL = ["/", "/lainnya", "/lainnya/wallet"];
+const WITH_TOTAL = ["/", "/lainnya"];
 
 /** Cocokkan saat pindah menu atau kembali ke tab, karena data bisa berubah dari tab atau perangkat lain. */
 export function useFreshTotal(pathname: string, total: number | null) {

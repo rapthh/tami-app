@@ -4,7 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { isUuid } from "./accounts";
 import { parseEntryInput, parseGoalInput } from "./goals";
-import { personalSpace } from "./transactions-data";
+import { activeSpace } from "./spaces-data";
 
 /** kurang: saldo bebas tidak cukup. inactive: goalnya sudah diarsipkan. */
 export type GoalResult = "ok" | "kurang" | "inactive" | "failed";
@@ -25,7 +25,7 @@ function failure(error: { message: string }): GoalResult {
 
 export async function saveGoal(mode: "add" | "edit", input: unknown): Promise<GoalResult> {
   const goal = parseGoalInput(input);
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!goal || !space) return "failed";
   const { id, ...fields } = goal;
   if (mode === "add") {
@@ -45,7 +45,7 @@ export async function saveGoal(mode: "add" | "edit", input: unknown): Promise<Go
 
 export async function addGoalEntry(input: unknown): Promise<GoalResult> {
   const entry = parseEntryInput(input);
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!entry || !space) return "failed";
   const { error } = await space.supabase.from("goal_entries").insert({ space_id: space.spaceId, ...entry });
   if (error && error.code !== "23505") return failure(error);
@@ -54,7 +54,7 @@ export async function addGoalEntry(input: unknown): Promise<GoalResult> {
 }
 
 async function setArchived(table: "goals" | "goal_entries", id: string, archived: boolean): Promise<GoalResult> {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!isUuid(id) || typeof archived !== "boolean" || !space) return "failed";
   const { data, error } = await space.supabase
     .from(table)

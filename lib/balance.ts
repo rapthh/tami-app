@@ -5,7 +5,8 @@ import { formatRupiah } from "./format.ts";
 import type { Transaction } from "./transactions.ts";
 
 /** Penolakan `saldo_kurang`: nama akun, kekurangannya, dan apakah akunnya diarsipkan. */
-export type Shortage = { akun: string; kurang: number; arsip: boolean };
+/** `space` terisi kalau yang kurang jatah space itu, bukan seluruh akunnya. */
+export type Shortage = { akun: string; kurang: number; arsip: boolean; space?: string | null };
 
 /** null = error lain. */
 export const shortageOf = (error: { message: string; details?: string | null }): Shortage | null =>
@@ -21,7 +22,8 @@ const REJECTED = {
 export const rejection = (action: keyof typeof REJECTED) => (shortage: Shortage) => {
   const [start, advice] = REJECTED[action];
   const end = shortage.arsip ? "Akunnya lagi diarsipkan, pulihkan dulu di My Wallet." : advice;
-  return `${start} ${shortage.akun} bakal minus ${formatRupiah(shortage.kurang)}. ${end}`;
+  const name = shortage.space ? `${shortage.akun} buat ${shortage.space}` : shortage.akun;
+  return `${start} ${name} bakal minus ${formatRupiah(shortage.kurang)}. ${end}`;
 };
 
 type Movement = Pick<Transaction, "kind" | "amount" | "account_id" | "to_account_id">;

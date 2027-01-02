@@ -1418,3 +1418,26 @@ Alur desktop mengikuti desain dan tidak diubah; yang boleh hanya memperhalus. Pe
 - **Detail goal** adalah halaman (Kembali ke daftar goals, Tambah kontribusi, Edit), bukan panel. Edit dan kontribusi tetap panel kanan.
 - **Bulan transaksi** dipilih lewat dropdown.
 - **Gerak:** card yang bisa disorot terangkat 4px (180ms); toples membesar 1.03; bar dan cincin terisi saat tampil (600 sampai 700ms); bar berkilap saat disorot; panel masuk 280ms; konfirmasi muncul dari 0.94 sambil memudar. Hover hanya untuk perangkat ber-mouse, semuanya mati saat reduced motion.
+
+## 18. Space dan akun banyak space
+
+Acuan: `my_wallet/` dan `design_dekstop/.../my_spaces` di folder TAMI 2. Menang atas 10 kalau bertentangan.
+
+- **Space aktif:** semua layar (Beranda, Transaksi, Goals, Kategori) menampilkan space yang sedang dibuka; pilihannya disimpan di cookie. Chip nama space di header membuka My Spaces.
+- **My Spaces:** card per space (jenis, jumlah akun, total jatah), tombol **Buka**, dan **Buat space** (nama; Shared atau Group). Personal dibuat otomatis, satu. Undang anggota belum ada.
+- **Akun:** bisa dipakai di satu atau beberapa space ("Digunakan di space", hanya tampil kalau punya lebih dari satu space). Lebih dari satu: isi jatah saldo awal tiap space, totalnya tampil. Saldo tiap space = jatah + transaksi space itu; jumlah semua space = saldo akun.
+- Di dalam sebuah space, saldo akun yang tampil (total, pilihan di form, peringatan) adalah jatah space itu. Jatah tidak boleh minus.
+- **My Wallet:** semua akun lintas space, angka header "Total semua space", saringan per space, "Dipakai di N space". Menekan akun membuka detail di halaman yang sama: saldo, **Alokasi per space** dan totalnya, Perhitungan saldo, Riwayat, tombol Edit (Arsipkan ada di dalamnya).
+- Space yang sudah punya transaksi dari sebuah akun tidak bisa dilepas.
+- Belum ada: Sesuaikan saldo, undang anggota, pengaturan space, panel transfer otomatis (dibatalkan).
+
+## 19. Tabungan dan jadwal (`/jadwal`)
+
+Keputusan pemilik: semua setoran **manual** dengan sumber dan tujuan; transfer otomatis dibatalkan. Menang atas acuan `jadwal_nabung`.
+
+- Tabungan: nama, satu atau lebih akun tujuan, jadwal opsional (harian, mingguan, bulanan + nominal + tanggal mulai).
+- Setor: sumber, tujuan (salah satu akun tujuan), nominal, tanggal. Beda akun = transaksi transfer; sama = cuma ditandai. Total saldo tetap.
+- Yang ditandai di sebuah akun tidak boleh melebihi saldonya saat menyetor. Tabungan mengurangi Tabungan Bebas di Goals.
+- Status periode berjalan: "Sudah nabung" atau "Belum nabung". Kalender bulan ini menandai hari yang ada setoran.
+- Batalkan setoran (dua tekan) mengarsipkan transfernya juga. Transfer setoran tidak bisa diubah dari Transaksi.
+- Belum ada: goal tersambung ke tabungan, pengingat, anggota per jadwal.

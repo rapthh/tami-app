@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { amountSize, formatRupiah } from "@/lib/format";
+import type { Space } from "@/lib/spaces";
 import { AuthHeader } from "./auth/auth-page";
 import { Avatar } from "./avatar";
 import { CatatContext, CatatOffContext, CatatTriggerContext, FigureContext, TotalContext, useFreshTotal, type Figure as PageFigure } from "./header-total";
@@ -31,17 +32,18 @@ const AMOUNT_LABELS: Record<string, string> = {
   "/jadwal": "Total tabungan",
   "/goals": "Dialokasikan ke goals",
   "/lainnya": "Total saldo",
-  "/lainnya/wallet": "Total saldo",
+  "/lainnya/wallet": "Total semua space",
   "/lainnya/kategori": "Kategori aktif",
 };
 
 /** Halaman yang punya susunan desktop lebar (DESIGN.md 13). */
-const WIDE = ["/", "/transaksi", "/goals", "/lainnya/profil", "/lainnya/spaces", "/lainnya/analytics", "/lainnya/import", "/lainnya/anggota", "/lainnya/pengaturan"];
+const WIDE = ["/jadwal", "/lainnya/wallet", "/", "/transaksi", "/goals", "/lainnya/profil", "/lainnya/spaces", "/lainnya/analytics", "/lainnya/import", "/lainnya/anggota", "/lainnya/pengaturan"];
 
 /** Judul dua warna di desktop. Beranda memakai sapaan. */
 const DESKTOP_TITLES: Record<string, [string, string]> = {
   "/transaksi": ["Daftar", "Transaksi"],
   "/goals": ["Daftar", "Goals"],
+  "/jadwal": ["Jadwal", "Nabung"],
   "/lainnya/profil": ["Profil", "Akun"],
   "/lainnya/spaces": ["My", "Spaces"],
   "/lainnya/analytics": ["Analytics", "Space"],
@@ -64,6 +66,8 @@ export type HeaderData = {
   date: string;
   /** Total saldo dalam rupiah. null = gagal dibaca. */
   total: number | null;
+  /** Space yang sedang dibuka. */
+  space: Space | null;
   /** Teks angka utama rute yang bukan total saldo. null = gagal dibaca. */
   figures: Record<string, string | null>;
 };
@@ -138,6 +142,7 @@ function MenuHeader({ pathname, title, data, total, page, onCatat, catatOff, fad
   return (
     <PageHeader
       subtitle={data.date}
+      space={data.space}
       wide={wide}
       initials={data.initials}
       title={heading}

@@ -28,7 +28,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Space",
     rows: [
-      ["My Spaces", "Pindah atau bikin space baru", "workspaces", "/lainnya/spaces", true],
+      ["My Spaces", "Pindah atau bikin space baru", "workspaces", "/lainnya/spaces"],
       ["Anggota", "Atur akses pasangan atau grup", "group", "/lainnya/anggota", true],
       ["Pengaturan", "Kategori dan urusan space", "settings", "/lainnya/pengaturan"],
     ],

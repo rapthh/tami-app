@@ -56,17 +56,19 @@ test("nama akun", () => {
 test("server menolak isian yang tidak sah", () => {
   assert.ok(isUuid(randomId()));
   assert.notEqual(randomId(), randomId());
-  const good = { id: "11111111-1111-4111-8111-111111111111", kind: "bank", name: " BCA ", opening_balance: 0 };
+  const good = { id: "11111111-1111-4111-8111-111111111111", kind: "bank", name: " BCA ", shares: [{ space_id: "00000000-0000-4000-8000-000000000009", share: 1000 }] };
   assert.deepEqual(parseAccountInput(good), { ...good, name: "BCA" });
   for (const bad of [
     null,
     { ...good, id: "1" },
     { ...good, kind: "emoney" },
     { ...good, name: " " },
-    { ...good, opening_balance: -1 },
-    { ...good, opening_balance: 1.5 },
-    { ...good, opening_balance: "10" },
-    { ...good, opening_balance: 100_000_000_000 },
+    { ...good, shares: [] },
+    { ...good, shares: [{ space_id: good.id, share: -1 }] },
+    { ...good, shares: [{ space_id: good.id, share: 1.5 }] },
+    { ...good, shares: [{ space_id: "x", share: 1 }] },
+    { ...good, shares: [good.shares[0], good.shares[0]] },
+    { ...good, shares: [{ space_id: good.id, share: 100_000_000_000 }] },
   ]) {
     assert.equal(parseAccountInput(bad), null);
   }

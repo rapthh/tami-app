@@ -1,25 +1,19 @@
 import type { Metadata } from "next";
-import { MenuRow } from "@/components/menu-row";
 import { PageBody } from "@/components/page";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { SavingsPage } from "@/components/savings/savings";
+import { getAccounts } from "@/lib/accounts-data";
+import { getSavings } from "@/lib/savings-data";
+import { dateString } from "@/lib/transactions";
 
 export const metadata: Metadata = { title: "Jadwal" };
 
-export default function Jadwal() {
+export default async function Jadwal() {
+  const [accounts, data] = await Promise.all([getAccounts(), getSavings()]);
+  if (!accounts || !data) throw new Error("Gagal membaca tabungan");
+
   return (
     <PageBody>
-      <Card>
-        <div className="flex items-center gap-4">
-          <MenuRow icon="event_repeat" tone="blue" title="Cuma catatan" description="Centang jadwal nggak mengubah saldo kamu." />
-        </div>
-      </Card>
-      <EmptyState
-        icon="event_repeat"
-        title="Jadwal nabung lagi disiapin"
-        description="Nanti kamu bisa bikin checklist biar rajin nabung."
-        badge="Segera hadir"
-      />
+      <SavingsPage savings={data.savings} deposits={data.deposits} accounts={accounts} serverToday={dateString(new Date(), "Asia/Jakarta")} />
     </PageBody>
   );
 }

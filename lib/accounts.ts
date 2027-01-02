@@ -35,7 +35,12 @@ export type Account = {
   balance: number;
   archived_at: string | null;
   created_at: string;
+  /** Hanya di halaman My Wallet: jatah tiap space. */
+  spaces?: Portion[];
 };
+
+/** Bagian sebuah akun di satu space: saldo awalnya (share) dan saldo sekarang. */
+export type Portion = { space_id: string; share: number; balance: number };
 
 export const kindOf = (kind: Kind) => KINDS.find((item) => item.value === kind)!;
 
@@ -100,7 +105,8 @@ export const groupByKind = (accounts: readonly Account[]) =>
     (group) => group.accounts.length > 0,
   );
 
-export type AccountInput = { id: string; kind: Kind; name: string; opening_balance: number };
+export type Share = { space_id: string; share: number };
+export type AccountInput = { id: string; kind: Kind; name: string; shares: Share[] };
 
 /** Id acak berbentuk uuid. Bukan crypto.randomUUID: itu tidak ada di http selain localhost (uji di HP lewat alamat IP). */
 export const randomId = () =>
@@ -113,10 +119,17 @@ export const isUuid = (value: unknown): value is string => typeof value === "str
 
 /** Pemeriksaan di server: isinya bisa apa saja, bukan hanya yang dikirim form. null = tolak. */
 export function parseAccountInput(input: unknown): AccountInput | null {
-  const { id, kind, name, opening_balance } = (input ?? {}) as Record<string, unknown>;
+  const { id, kind, name, shares } = (input ?? {}) as Record<string, unknown>;
   if (!isUuid(id) || !KINDS.some((item) => item.value === kind)) return null;
   if (typeof name !== "string" || checkAccountName(name)) return null;
-  if (typeof opening_balance !== "number" || !Number.isInteger(opening_balance)) return null;
-  if (opening_balance < 0 || opening_balance > MAX_BALANCE) return null;
-  return { id, kind: kind as Kind, name: name.trim(), opening_balance };
+  if (!Array.isArray(shares) || !shares.length) return null;
+  const clean: Share[] = [];
+  for (const item of shares) {
+    const { space_id, share } = (item ?? {}) as Record<string, unknown>;
+    if (!isUuid(space_id) || typeof share !== "number" || !Number.isInteger(share) || share < 0) return null;
+    if (clean.some((other) => other.space_id === space_id)) return null;
+    clean.push({ space_id, share });
+  }
+  if (clean.reduce((sum, item) => sum + item.share, 0) > MAX_BALANCE) return null;
+  return { id, kind: kind as Kind, name: name.trim(), shares: clean };
 }

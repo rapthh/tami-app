@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { SPACE_KINDS, type Space } from "@/lib/spaces";
 import { Avatar } from "./avatar";
+import { Icon } from "./ui/icon";
 import { Logo } from "./logo";
 
 /** Kolom isi. Di dalam [data-wide] (halaman yang punya layout desktop) melebar di 1024 ke atas. */
@@ -40,6 +42,8 @@ type HeaderProps = {
   wide?: boolean;
   /** Baris kecil di bawah judul, hanya 1024 ke atas. */
   subtitle?: string;
+  /** Space yang sedang dibuka; ditekan untuk pindah. */
+  space?: Space | null;
 };
 
 /** Header menu: baris 1 (Logo, Avatar) dan baris 2 (judul, chip) selalu di posisi yang sama. */
@@ -53,6 +57,7 @@ export function PageHeader({
   children,
   wide,
   subtitle,
+  space,
 }: HeaderProps) {
   return (
     <header data-wide={wide || undefined} className="on-menu-header relative isolate overflow-x-clip text-white lg:text-ink">
@@ -62,7 +67,16 @@ export function PageHeader({
       <div className={`${COLUMN} ${height} relative pt-[calc(env(safe-area-inset-top)+16px)] lg:h-auto lg:pt-8`}>
         <div className="flex h-10 items-center justify-between gap-2 lg:hidden">
           <Logo variant="menu" />
-          <Avatar initials={initials} size="header" />
+          <div className="flex min-w-0 items-center gap-2">
+            {space && (
+              <Link href="/lainnya/spaces" className="flex h-10 min-w-0 items-center gap-1 rounded-full border border-white/25 bg-ink/25 px-4 text-xs font-medium">
+                <span className="sr-only">Pindah space, sekarang </span>
+                <span className="truncate">{space.name}</span>
+                <Icon name="expand_more" size={16} />
+              </Link>
+            )}
+            <Avatar initials={initials} size="header" />
+          </div>
         </div>
         <div className="mt-2 flex h-12 items-center justify-between gap-2 lg:mt-0 lg:h-auto">
           <div className="flex min-w-0 items-center gap-2">
@@ -73,6 +87,13 @@ export function PageHeader({
             </div>
           </div>
           {chip}
+          {space && (
+            <Link href="/lainnya/spaces" className="hidden h-10 min-w-0 items-center gap-2 rounded-full border border-line/40 bg-surface px-4 text-sm font-semibold shadow-card hover:bg-lavender lg:flex">
+              <span className="sr-only">Pindah space, sekarang </span>
+              <span className="max-w-48 truncate">{space.name}</span>
+              <span className="rounded-full bg-blue px-2 py-1 text-xs font-medium">{SPACE_KINDS[space.kind]}</span>
+            </Link>
+          )}
           <Link href="/lainnya/profil" aria-label="Profil" className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white hover:bg-ink lg:flex">
             {initials}
           </Link>

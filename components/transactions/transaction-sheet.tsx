@@ -39,6 +39,7 @@ import { RupiahInput } from "../ui/rupiah-input";
 import { Select } from "../ui/select";
 
 const MESSAGES = {
+  saving: "Ini setoran tabungan. Batalkan dari halaman Jadwal, lalu setor ulang.",
   inactive: "Transaksi ini udah diarsipkan. Tutup, lalu cek lagi daftarnya.",
   stale: "Akun atau kategorinya udah nggak aktif. Tutup, lalu coba lagi.",
 };

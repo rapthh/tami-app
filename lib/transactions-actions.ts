@@ -5,16 +5,16 @@ import { revalidatePath } from "next/cache";
 import { isUuid } from "./accounts";
 import { shortageOf, type Shortage } from "./balance";
 import { parseCategoryInput, parseTransactionInput } from "./transactions";
-import { personalSpace } from "./transactions-data";
+import { activeSpace } from "./spaces-data";
 
 /** inactive: barisnya sudah diarsipkan. stale: akun atau kategori yang dipilih sudah diarsipkan. Shortage: saldo kurang. */
-export type SaveResult = "ok" | "inactive" | "stale" | "failed" | Shortage;
+export type SaveResult = "ok" | "inactive" | "stale" | "saving" | "failed" | Shortage;
 
 // Total dan angka bulanan ada di layout, jadi yang dibaca ulang seluruh layout.
 const reload = () => revalidatePath("/", "layout");
 
 async function save(table: "transactions" | "categories", mode: "add" | "edit", id: string, fields: object, addOnly: object) {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return "failed";
   const failure = (error: { message: string; details?: string }): SaveResult => {
     const shortage = shortageOf(error);
@@ -23,7 +23,10 @@ async function save(table: "transactions" | "categories", mode: "add" | "edit", 
       reload();
       return shortage;
     }
-    if (!error.message.includes("pilihan_diarsipkan")) return "failed";
+    // Transfer milik setoran tabungan: diubah lewat Jadwal.
+    if (error.message.includes("punya_tabungan")) return "saving";
+    // Akunnya baru saja dilepas dari space ini di tempat lain.
+    if (!/pilihan_diarsipkan|_space"/.test(error.message)) return "failed";
     reload();
     return "stale";
   };
@@ -60,7 +63,7 @@ export async function saveCategory(mode: "add" | "edit", input: unknown): Promis
 
 /** Arsipkan atau pulihkan. Aman diulang: waktu arsip pertama dipertahankan database. */
 async function archive(table: "transactions" | "categories", id: string, archived: boolean): Promise<SaveResult> {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!isUuid(id) || typeof archived !== "boolean" || !space) return "failed";
   const { data, error } = await space.supabase
     .from(table)

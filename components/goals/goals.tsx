@@ -31,13 +31,15 @@ type Props = {
   entries: GoalEntry[];
   /** Total saldo semua akun aktif. */
   total: number;
+  /** Yang sudah ditabung di halaman Jadwal; tidak bisa dipakai goal lagi. */
+  saved: number;
   serverToday: string;
 };
 
 type Sheet = { key: number; open: boolean; id: string | null; mode: "goal" | "entry" | "edit" };
 
 /** Isi halaman Goals (DESIGN.md 15). */
-export function Goals({ goals, entries, total, serverToday }: Props) {
+export function Goals({ goals, entries, total, saved: locked, serverToday }: Props) {
   const today = useSyncExternalStore(noSubscribe, () => dateString(new Date()), () => serverToday);
   const [sheet, setSheet] = useState<Sheet>();
   const [status, setStatus] = useState("");
@@ -46,8 +48,8 @@ export function Goals({ goals, entries, total, serverToday }: Props) {
 
   const active = goals.filter((goal) => !goal.archived_at);
   const archived = goals.filter((goal) => goal.archived_at);
-  const free = freeBalance(total, goals);
-  const allocated = total - free;
+  const free = freeBalance(total - locked, goals);
+  const allocated = total - locked - free;
   const share = total > 0 ? Math.min(100, Math.max(0, (allocated / total) * 100)) : 0;
   const current = goals.find((goal) => goal.id === sheet?.id) ?? null;
   // 1024 ke atas: detail goal tampil sebagai halaman, seperti desain desktop.

@@ -1,38 +1,69 @@
 import { cache } from "react";
-import type { Account } from "./accounts";
-import { serverClient } from "./supabase/server";
+import type { Account, Portion } from "./accounts";
+import { activeSpace } from "./spaces-data";
+import type { Transaction } from "./transactions";
 
+type Row = Omit<Account, "balance" | "spaces">;
+
+/** Semua akun user beserta jatah tiap space. null = gagal dibaca; jangan pernah dianggap kosong. */
+export const getAllAccounts = cache(async (): Promise<(Account & { spaces: Portion[] })[] | null> => {
+  const context = await activeSpace();
+  if (!context) return null;
+  const [accounts, links, portions, totals] = await Promise.all([
+    context.supabase.from("accounts").select("id, kind, name, opening_balance, archived_at, created_at"),
+    context.supabase.from("account_spaces").select("account_id, space_id, share"),
+    context.supabase.from("space_balances").select("account_id, space_id, balance"),
+    context.supabase.from("account_balances").select("account_id, balance"),
+  ]);
+  const error = accounts.error ?? links.error ?? portions.error ?? totals.error;
+  if (error) {
+    console.error("Gagal membaca akun:", error.code);
+    return null;
+  }
+  const total = new Map(totals.data!.map((row) => [row.account_id, Number(row.balance)]));
+  const portion = new Map(portions.data!.map((row) => [`${row.account_id}/${row.space_id}`, Number(row.balance)]));
+  const result = (accounts.data as Row[]).map((account) => ({
+    ...account,
+    balance: total.get(account.id),
+    spaces: links
+      .data!.filter((link) => link.account_id === account.id)
+      .map((link) => ({ space_id: link.space_id as string, share: Number(link.share), balance: portion.get(`${account.id}/${link.space_id}`) })),
+  }));
+  // Saldo yang belum ada (baru dibuat di sela dua bacaan) lebih baik gagal daripada angkanya salah.
+  if (result.some((a) => a.balance === undefined || a.spaces.some((s) => s.balance === undefined))) return null;
+  return result as (Account & { spaces: Portion[] })[];
+});
 
 /**
- * Semua akun di space Personal, termasuk yang diarsipkan. Aksesnya dijaga RLS.
- * null = gagal dibaca; jangan pernah dianggap kosong. cache(): sekali per request.
+ * Akun di space yang sedang dibuka, termasuk yang diarsipkan. `balance` dan `opening_balance` adalah jatah space ini,
+ * jadi total, form, dan peringatan saldo otomatis memakai angka space ini.
  */
 export const getAccounts = cache(async (): Promise<Account[] | null> => {
-  const supabase = await serverClient();
-  if (!supabase) return null;
-  const [spaces, balances] = await Promise.all([
-    supabase
-      .from("spaces")
-      .select("accounts(id, kind, name, opening_balance, archived_at, created_at)")
-      .eq("kind", "personal")
-      .maybeSingle(),
-    supabase.from("account_balances").select("account_id, balance"),
-  ]);
-  const { data, error } = spaces;
-  if (error || !data) {
-    console.error("Gagal membaca akun:", error?.code ?? "space Personal tidak ada");
-    return null;
-  }
-  if (balances.error) {
-    console.error("Gagal membaca saldo:", balances.error.code);
-    return null;
-  }
-  const byId = new Map(balances.data.map((row) => [row.account_id, Number(row.balance)]));
-  const accounts = (data.accounts as Omit<Account, "balance">[]).map((account) => ({
-    ...account,
-    balance: byId.get(account.id),
-  }));
-  // Akun tanpa saldo (baru dibuat di sela dua bacaan) lebih baik gagal daripada angkanya salah.
-  if (accounts.some((account) => account.balance === undefined)) return null;
-  return accounts as Account[];
+  const [context, all] = await Promise.all([activeSpace(), getAllAccounts()]);
+  if (!context || !all) return null;
+  return all.flatMap(({ spaces, ...account }) => {
+    const here = spaces.find((item) => item.space_id === context.spaceId);
+    return here ? [{ ...account, opening_balance: here.share, balance: here.balance }] : [];
+  });
 });
+
+/** Rincian hitungan per akun dan transaksi terbaru lintas space, untuk detail akun. */
+export async function getAccountActivity() {
+  const context = await activeSpace();
+  if (!context) return null;
+  const [sums, recent] = await Promise.all([
+    context.supabase.from("account_sums").select("account_id, income, expense, transfer"),
+    context.supabase
+      .from("transactions")
+      .select("id, kind, amount, date, account_id, to_account_id, note, space_id")
+      .is("archived_at", null)
+      .order("date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ]);
+  if (sums.error || recent.error) return null;
+  return {
+    sums: sums.data as { account_id: string; income: number; expense: number; transfer: number }[],
+    recent: recent.data as (Pick<Transaction, "id" | "kind" | "amount" | "date" | "account_id" | "to_account_id" | "note"> & { space_id: string })[],
+  };
+}

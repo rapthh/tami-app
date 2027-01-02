@@ -7,39 +7,26 @@ import { getAccounts } from "./accounts-data";
 import { shortageOf, type Shortage } from "./balance";
 import { serverClient } from "./supabase/server";
 
-/** inactive: akunnya sudah diarsipkan (atau tidak ada) sehingga tidak bisa disimpan. Shortage: saldo kurang. */
-export type SaveResult = "ok" | "inactive" | "failed" | Shortage;
+/** inactive: akunnya sudah diarsipkan. used: space yang dilepas sudah punya transaksi. Shortage: saldo kurang. */
+export type SaveResult = "ok" | "inactive" | "used" | "failed" | Shortage;
 
 // Header total ada di layout, jadi yang dibaca ulang seluruh layout.
 const reload = () => revalidatePath("/", "layout");
 
-export async function saveAccount(mode: "add" | "edit", input: unknown): Promise<SaveResult> {
+export async function saveAccount(input: unknown): Promise<SaveResult> {
   const account = parseAccountInput(input);
   const supabase = await serverClient();
   if (!account || !supabase) return "failed";
-  const { id, ...fields } = account;
-
-  if (mode === "add") {
-    const space = await supabase.from("spaces").select("id").eq("kind", "personal").maybeSingle();
-    if (!space.data) return "failed";
-    const { error } = await supabase.from("accounts").insert({ id, space_id: space.data.id, ...fields });
-    if (!error) {
-      reload();
-      return "ok";
-    }
-    // 23505: id sudah ada, jadi percobaan sebelumnya sebenarnya tersimpan. Timpa dengan isian terakhir.
-    if (error.code !== "23505") return "failed";
-  }
-
-  const { data, error } = await supabase.from("accounts").update(fields).eq("id", id).is("archived_at", null).select("id");
-  if (error) {
-    const shortage = shortageOf(error);
-    if (!shortage) return "failed";
+  const { error } = await supabase.rpc("save_account", { p_id: account.id, p_kind: account.kind, p_name: account.name, p_shares: account.shares });
+  if (!error) {
     reload();
-    return shortage;
+    return "ok";
   }
+  const shortage = shortageOf(error);
+  if (!shortage && !/akun_diarsipkan|space_dipakai/.test(error.message)) return "failed";
   reload();
-  return data.length ? "ok" : "inactive";
+  if (shortage) return shortage;
+  return error.message.includes("space_dipakai") ? "used" : "inactive";
 }
 
 /**

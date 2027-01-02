@@ -1,11 +1,11 @@
 // Bacaan Goals untuk Server Component. Aksesnya dijaga RLS. null = gagal dibaca; jangan dianggap kosong.
 import { cache } from "react";
 import type { Goal, GoalEntry } from "./goals";
-import { personalSpace } from "./transactions-data";
+import { activeSpace } from "./spaces-data";
 
 /** Semua goal termasuk yang diarsipkan, dengan jumlah terkumpulnya. */
 export const getGoals = cache(async (): Promise<Goal[] | null> => {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const [goals, totals] = await Promise.all([
     space.supabase.from("goals").select("id, name, target, start_date, target_date, created_at, archived_at").eq("space_id", space.spaceId).order("created_at"),
@@ -22,7 +22,7 @@ export const getGoals = cache(async (): Promise<Goal[] | null> => {
 
 /** Kontribusi yang berlaku, terbaru di atas. shortcut: paling banyak 1000 (batas API); tambah halaman kalau sudah mentok. */
 export async function getGoalEntries(): Promise<GoalEntry[] | null> {
-  const space = await personalSpace();
+  const space = await activeSpace();
   if (!space) return null;
   const { data, error } = await space.supabase
     .from("goal_entries")
