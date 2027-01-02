@@ -3,7 +3,7 @@ import { cache } from "react";
 import { activeSpace } from "./spaces-data";
 import { shiftMonth, type Category, type Transaction } from "./transactions";
 
-const FIELDS = "id, kind, amount, date, account_id, to_account_id, category_id, note, created_at, archived_at";
+const FIELDS = "id, kind, amount, date, account_id, to_account_id, category_id, note, created_at, archived_at, adjustment";
 
 function failed(what: string, error: { code: string }) {
   console.error(`Gagal membaca ${what}:`, error.code);

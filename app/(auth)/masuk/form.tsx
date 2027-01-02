@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { AuthFooter } from "@/components/auth/auth-page";
-import { EmailInput } from "@/components/auth/fields";
+import { AuthInput, EmailInput } from "@/components/auth/fields";
 import { FormCard } from "@/components/auth/form-card";
 import { useAuthForm } from "@/components/auth/use-auth-form";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
-import { Input } from "@/components/ui/input";
 import { checkCurrentPassword, checkEmail, explainError } from "@/lib/auth-logic";
 import { browserAuth } from "@/lib/supabase/browser";
 
@@ -22,22 +22,21 @@ export function MasukForm() {
 
   return (
     <>
-      <FormCard {...form} title="Masuk" intro="Lanjut catat keuangan kamu.">
+      <FormCard {...form} title="Masuk" intro="Masukkan email dan kata sandi akun TAMI kamu.">
         {failure && <FormAlert>{failure.text}</FormAlert>}
         <EmailInput {...field("email")} />
-        <div className="flex flex-col">
-          <Input label="Password" icon="lock" type="password" autoComplete="current-password" {...field("password")} />
-          <ButtonLink href="/lupa-password" className="-mr-4 self-end">
-            Lupa password?
-          </ButtonLink>
+        <div className="relative">
+          <AuthInput label="Kata Sandi" type="password" autoComplete="current-password" {...field("password")} />
+          {/* Tampil sebaris dengan label; area ketuknya 44px. */}
+          <Link href="/lupa-password" className="absolute -top-3 right-0 flex h-11 items-center text-xs font-medium text-muted hover:text-ink hover:underline">
+            Lupa Password?
+          </Link>
         </div>
-        <Button variant="brand" type="submit" fullWidth loading={busy} iconRight="arrow_forward">
+        <Button variant="brand" type="submit" fullWidth loading={busy}>
           Masuk
         </Button>
       </FormCard>
-      <AuthFooter text="Belum punya akun?">
-        <ButtonLink href="/daftar">Daftar</ButtonLink>
-      </AuthFooter>
+      <AuthFooter text="Belum punya akun?" href="/daftar" label="Daftar" />
     </>
   );
 }

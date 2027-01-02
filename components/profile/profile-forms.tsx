@@ -18,6 +18,7 @@ import { browserAuth } from "@/lib/supabase/browser";
 import { ConfirmPasswordInput, NewPasswordInput } from "../auth/fields";
 import { setSigningOutHere } from "../auth/session-guard";
 import { useAuthForm } from "../auth/use-auth-form";
+import { Avatar } from "../avatar";
 import { Button, ButtonLink } from "../ui/button";
 import { Card } from "../ui/card";
 import { FormAlert } from "../ui/form-alert";
@@ -69,11 +70,11 @@ type SubmitProps = {
 /** Tombol kirim dengan pesan sukses di bawahnya. Wadah role="status" selalu ada supaya pesannya dibacakan. */
 function Submit({ label, variant, busy, done, check }: SubmitProps) {
   return (
-    <div>
-      <Button type="submit" variant={variant} fullWidth loading={busy}>
+    <div className="lg:flex lg:flex-col lg:items-end">
+      <Button type="submit" variant={variant} fullWidth className="lg:w-auto" loading={busy}>
         {label}
       </Button>
-      <div role="status">
+      <div role="status" className="lg:w-full lg:text-right">
         {done && (
           <p className="flex items-center gap-2 pt-4 text-sm text-ink">
             {check && (
@@ -91,7 +92,7 @@ function Submit({ label, variant, busy, done, check }: SubmitProps) {
 
 const SAME_NAME = "Namanya masih sama.";
 
-export function NameForm({ name, email }: { name: string; email: string }) {
+export function NameForm({ name, email, mark }: { name: string; email: string; mark: string }) {
   const router = useRouter();
   const [saved, setSaved] = useState(name);
   const [done, setDone] = useState<string>();
@@ -126,9 +127,13 @@ export function NameForm({ name, email }: { name: string; email: string }) {
         // scroll-mb: elemen yang difokus tidak berhenti di balik navbar bawah.
         className="flex flex-col gap-4 **:scroll-mb-24"
       >
-        <Heading icon="person" circle="bg-blue">
-          Info akun
-        </Heading>
+        <div className="flex items-center gap-4 border-b border-line/40 pb-4">
+          <Avatar initials={mark} size="card" />
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-semibold">Info akun</h2>
+            <p className="text-xs text-muted">Identitas yang tampil di semua space kamu.</p>
+          </div>
+        </div>
         {failure && <SaveAlert failure={failure} />}
         <Input label="Nama lengkap" icon="person" autoComplete="name" autoCapitalize="words" defaultValue={name} {...field("nama")} />
         <div>
@@ -186,8 +191,10 @@ export function PasswordForm({ email }: { email: string }) {
             Lupa password?
           </ButtonLink>
         </div>
-        <NewPasswordInput key={`baru-${round}`} label="Password baru" {...field("password")} />
-        <ConfirmPasswordInput key={`konfirmasi-${round}`} {...field("konfirmasi")} />
+        <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start">
+          <NewPasswordInput key={`baru-${round}`} label="Password baru" {...field("password")} />
+          <ConfirmPasswordInput key={`konfirmasi-${round}`} {...field("konfirmasi")} />
+        </div>
         <Submit label="Ganti password" variant="secondary" busy={busy} done={done ? "Password sudah diganti." : undefined} check />
       </form>
     </Card>

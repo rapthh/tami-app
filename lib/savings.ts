@@ -31,6 +31,22 @@ export function period(date: string, frequency: Frequency) {
   return day.toISOString().slice(0, 10);
 }
 
+/** Kunci periode terakhir (paling lama dulu), paling banyak `count`, tidak sebelum jadwalnya mulai. */
+export function recentPeriods(frequency: Frequency, start: string, today: string, count = 5) {
+  const keys: string[] = [];
+  const first = period(start, frequency);
+  let date = today;
+  while (keys.length < count && period(date, frequency) >= first) {
+    const key = period(date, frequency);
+    keys.unshift(key);
+    // Mundur ke hari terakhir periode sebelumnya.
+    const before = new Date(`${key.length === 7 ? `${key}-01` : key}T00:00:00Z`);
+    before.setUTCDate(before.getUTCDate() - 1);
+    date = before.toISOString().slice(0, 10);
+  }
+  return keys;
+}
+
 /** Sudah nabung di periode berjalan? */
 export const doneThisPeriod = (savings: Savings, deposits: readonly Deposit[], today: string) =>
   savings.frequency !== null &&

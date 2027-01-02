@@ -13,7 +13,8 @@ export default async function MyWallet() {
 
   return (
     <PageBody>
-      <Wallet accounts={accounts} spaces={context.spaces} activeId={context.spaceId} activity={activity} />
+      <Wallet
+        /* My Wallet hanya dompet milik sendiri. */ accounts={accounts.filter((account) => account.mine !== false)} spaces={context.spaces} activeId={context.spaceId} activity={activity} />
     </PageBody>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
 import { startTransition, useRef, useState, useSyncExternalStore } from "react";
+import type { Account } from "@/lib/accounts";
 import { formatRupiah } from "@/lib/format";
-import { freeBalance, goalStatus, percent, type Goal, type GoalEntry, type Status } from "@/lib/goals";
+import { freeBalance, goalStatus, percent, type Goal, type GoalEntry } from "@/lib/goals";
 import { setGoalArchived } from "@/lib/goals-actions";
+import type { Savings } from "@/lib/savings";
 import { dateString, longDate } from "@/lib/transactions";
 import { ArchivedCard } from "../archived-card";
 import { run } from "../form-sheet";
@@ -11,16 +13,10 @@ import { HeaderFigure } from "../header-total";
 import { useFocusNext } from "../list-row";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
-import { EmptyState } from "../ui/empty-state";
+import { Icon } from "../ui/icon";
 import { GoalDetail } from "./goal-detail";
 import { EntrySheet, GoalSheet } from "./goal-sheets";
-
-const STATUS_STYLE: Record<Status, string> = {
-  Tercapai: "bg-income text-white",
-  "Lewat target": "bg-warning text-white",
-  "Sesuai rencana": "bg-blue text-ink",
-  Aktif: "bg-lavender text-ink",
-};
+import { Jar, STATUS_STYLE } from "./jar";
 
 const noSubscribe = () => () => {};
 /** "55,2" */
@@ -33,13 +29,15 @@ type Props = {
   total: number;
   /** Yang sudah ditabung di halaman Jadwal; tidak bisa dipakai goal lagi. */
   saved: number;
+  accounts: Account[];
+  savings: Savings[];
   serverToday: string;
 };
 
 type Sheet = { key: number; open: boolean; id: string | null; mode: "goal" | "entry" | "edit" };
 
 /** Isi halaman Goals (DESIGN.md 15). */
-export function Goals({ goals, entries, total, saved: locked, serverToday }: Props) {
+export function Goals({ goals, entries, total, saved: locked, accounts, savings, serverToday }: Props) {
   const today = useSyncExternalStore(noSubscribe, () => dateString(new Date()), () => serverToday);
   const [sheet, setSheet] = useState<Sheet>();
   const [status, setStatus] = useState("");
@@ -49,12 +47,16 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
   const active = goals.filter((goal) => !goal.archived_at);
   const archived = goals.filter((goal) => goal.archived_at);
   const free = freeBalance(total - locked, goals);
-  const allocated = total - locked - free;
+  const allocated = active.reduce((sum, goal) => sum + goal.total, 0);
+  // Tabungan yang tidak disambung ke goal mana pun.
+  const other = total - free - allocated;
   const share = total > 0 ? Math.min(100, Math.max(0, (allocated / total) * 100)) : 0;
   const current = goals.find((goal) => goal.id === sheet?.id) ?? null;
   // 1024 ke atas: detail goal tampil sebagai halaman, seperti desain desktop.
   const [viewing, setViewing] = useState<string>();
   const viewed = active.find((goal) => goal.id === viewing);
+  const linkedTo = (goal: Goal | null | undefined) => savings.find((item) => item.id === goal?.savings_id && !item.archived_at);
+  const taken = active.filter((goal) => goal.id !== sheet?.id).flatMap((goal) => (goal.savings_id ? [goal.savings_id] : []));
   const show = (id: string) => {
     if (!window.matchMedia("(min-width: 1024px)").matches) return openSheet(id);
     setViewing(id);
@@ -80,7 +82,11 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
   };
 
   async function restore(id: string) {
-    const error = await run(() => setGoalArchived(id, false), { kurang: "Belum bisa dipulihkan, Tabungan Bebas-nya nggak cukup." });
+    const error = await run(() => setGoalArchived(id, false), {
+      kurang: "Belum bisa dipulihkan, Tabungan Bebas-nya nggak cukup.",
+      lebih: "Belum bisa dipulihkan, saldo akun tujuannya udah nggak cukup. Catat pemasukan dulu, lalu coba lagi.",
+      terpakai: "Belum bisa dipulihkan, tabungannya udah disambung ke goal lain.",
+    });
     if (error) return error;
     focusNextRef.current = [`goal-${id}`];
     setStatus("Goal dipulihkan");
@@ -95,6 +101,8 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
           <GoalDetail
             goal={viewed}
             entries={entries.filter((entry) => entry.goal_id === viewed.id)}
+            accounts={accounts}
+            savingsName={linkedTo(viewed)?.name}
             today={today}
             onBack={() => {
               setViewing(undefined);
@@ -113,7 +121,10 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-sm text-muted lg:text-white">Total saldo • {active.length} goal aktif</p>
+              <p className="flex w-fit items-center gap-2 text-sm text-muted lg:rounded-full lg:bg-ink/30 lg:px-4 lg:py-1 lg:text-white">
+                <Icon name="flag" size={16} />
+                Total saldo • {active.length} goal aktif
+              </p>
               <p className="font-display text-xl font-bold tabular-nums wrap-anywhere lg:text-2xl">{formatRupiah(total)}</p>
             </div>
             <p className="text-xs text-muted lg:rounded-full lg:bg-ink/30 lg:px-4 lg:py-1 lg:text-white">
@@ -122,14 +133,16 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
                 : "Goal itu bagian dari saldo kamu, bukan uang tambahan ya."}
             </p>
           </div>
-          <div aria-hidden="true" className="batang flex h-4 overflow-hidden rounded-full bg-blue">
-            <div className="isi-tumbuh h-full bg-primary lg:bg-white" style={{ width: `${share}%` }} />
+          <div aria-hidden="true" className="batang flex h-5 gap-1 overflow-hidden rounded-full bg-ink/10 p-1 lg:bg-ink/30">
+            {share > 0 && <div className="isi-tumbuh h-full rounded-full bg-primary lg:bg-white" style={{ width: `${share}%` }} />}
+            {share < 100 && <div className="h-full min-w-0 flex-1 rounded-full bg-blue" />}
           </div>
           <dl className="grid gap-2 text-sm lg:grid-cols-2">
             {(
               [
                 ["Dialokasikan", allocated, share, "bg-primary lg:bg-white"],
-                ["Tabungan Bebas", free, total > 0 ? 100 - share : 0, "bg-blue"],
+                ["Tabungan Bebas", free, total > 0 ? (free / total) * 100 : 0, "bg-blue"],
+                ...(other > 0 ? ([["Tabungan lain", other, total > 0 ? (other / total) * 100 : 0, "bg-line"]] as const) : []),
               ] as const
             ).map(([label, value, part, dot]) => (
               <div key={label} className="flex items-center gap-2 rounded-full bg-bg px-4 py-2 lg:bg-ink/30">
@@ -144,16 +157,20 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
       </Card>
 
       {active.length === 0 ? (
-        <EmptyState
-          icon="flag"
-          title="Belum ada goal"
-          description="Sisihkan sebagian saldo buat target tertentu. Saldo akun nggak berubah."
-          action={
-            <Button id="buat-goal" icon="add" onClick={() => openSheet(null)}>
-              Buat goal pertama
-            </Button>
-          }
-        />
+        <Card padding="p-8" className="items-center text-center">
+          <span aria-hidden="true" className="flex w-32 flex-col items-center">
+            <span className="h-2 w-1/2 rounded-t-full bg-line" />
+            <span className="flex h-36 w-full flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-line bg-bg text-muted">
+              <Icon name="savings" size={32} />
+              <span className="text-xs">0%</span>
+            </span>
+          </span>
+          <h2 className="font-display text-base font-semibold">Belum ada goal</h2>
+          <p className="max-w-70 text-sm text-muted">Sisihkan sebagian saldo buat target tertentu. Saldo akun nggak berubah.</p>
+          <Button id="buat-goal" icon="add" onClick={() => openSheet(null)}>
+            Buat goal pertama
+          </Button>
+        </Card>
       ) : (
         <>
           <Button id="buat-goal" icon="add" className="self-start lg:order-first lg:self-end" onClick={() => openSheet(null)}>
@@ -167,33 +184,27 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
                 <li key={goal.id} className="flex">
                   <Card id={`goal-${goal.id}`} onClick={() => show(goal.id)} className="w-full scroll-mb-24">
                     <span className="flex gap-4">
-                      {/* Toples: tutup di atas, isinya setinggi persen yang juga tertulis. */}
-                      <span aria-hidden="true" className="toples flex w-20 shrink-0 flex-col items-center self-stretch lg:w-36">
-                        <span className="h-2 w-1/2 rounded-full bg-line" />
-                        <span className="relative flex min-h-32 w-full flex-1 items-end rounded-card border-2 border-line bg-lavender p-1 lg:min-h-48">
-                          <span className="isi-naik w-full rounded-tile bg-primary" style={{ height: `${value}%` }} />
-                          <span className="absolute inset-x-0 top-2 text-center">
-                            <span className="rounded-full bg-white px-2 py-1 text-xs font-bold tabular-nums">{value}%</span>
-                          </span>
-                        </span>
-                      </span>
+                      <Jar value={value} status={state} className="w-20 self-stretch lg:w-36" body="min-h-32 lg:min-h-48" />
                       <span className="flex min-w-0 flex-1 flex-col gap-2">
                         <span className="flex flex-col items-start gap-1 lg:flex-row lg:justify-between">
                           <span className="max-w-full min-w-0">
                             <span className="block truncate font-display text-base font-semibold">{goal.name}</span>
-                            <span className="block text-xs text-muted">Target {longDate(goal.target_date)}</span>
+                            <span className={`block text-xs ${state === "Lewat target" ? "text-warning-strong" : "text-muted"}`}>Target {longDate(goal.target_date)}</span>
                           </span>
                           <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${STATUS_STYLE[state]}`}>{state}</span>
                         </span>
                         <span className="sr-only">{value} persen.</span>
-                        <span className="my-auto block">
-                          <span className="block text-xs text-muted">Terkumpul</span>
+                        <span className="my-auto block lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-2">
+                          <span className="block text-xs text-muted lg:w-full">Terkumpul</span>
                           <span className="font-display text-xl font-bold tabular-nums wrap-anywhere">{formatRupiah(goal.total)}</span>
-                          <span className="block text-xs text-muted tabular-nums">dari {formatRupiah(goal.target)}</span>
+                          <span className="block text-xs text-muted tabular-nums lg:text-sm">dari {formatRupiah(goal.target)}</span>
                         </span>
                         <span className="flex flex-wrap justify-between gap-x-2 rounded-tile border border-line/40 bg-bg px-2 py-2 text-xs">
                           <span className="text-muted">Sisa target</span>
-                          <span className="font-semibold tabular-nums">{formatRupiah(Math.max(0, goal.target - goal.total))}</span>
+                          <span className={`font-semibold tabular-nums ${state === "Tercapai" ? "text-income-strong" : ""}`}>
+                            {formatRupiah(Math.max(0, goal.target - goal.total))}
+                            {state === "Tercapai" && " • Selesai"}
+                          </span>
                         </span>
                       </span>
                     </span>
@@ -229,7 +240,7 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
 
       {sheet &&
         (sheet.mode === "entry" && current ? (
-          <EntrySheet key={sheet.key} goal={current} free={free} open={sheet.open} onClose={closeSheet} onClosed={onClosed} onSaved={onSaved} />
+          <EntrySheet key={sheet.key} goal={current} free={free} accounts={accounts} savings={linkedTo(current)} open={sheet.open} onClose={closeSheet} onClosed={onClosed} onSaved={onSaved} />
         ) : (
           <GoalSheet
             key={sheet.key}
@@ -237,6 +248,9 @@ export function Goals({ goals, entries, total, saved: locked, serverToday }: Pro
             editOnly={sheet.mode === "edit"}
             entries={entries}
             free={free}
+            accounts={accounts}
+            savings={savings}
+            taken={taken}
             open={sheet.open}
             onClose={closeSheet}
             onClosed={onClosed}

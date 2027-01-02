@@ -8,6 +8,9 @@ import { FormAlert } from "./ui/form-alert";
 
 const NETWORK = "Nggak bisa nyambung. Cek internet kamu, lalu coba lagi.";
 const FAILED = "Ada yang nggak beres di kami. Coba lagi sebentar lagi, ya.";
+const CLOSED = "Dompet di transaksi ini milik orang yang udah keluar dari space, jadi nggak bisa diubah lagi.";
+const LEFT = "Kamu udah bukan anggota space ini, jadi nggak ada yang disimpan. Muat ulang, ya.";
+const DENIED = "Kamu belum diizinin buat ini. Minta ke owner space-nya.";
 
 /** Jalankan server action; kembalikan pesan error, atau undefined kalau berhasil. `short`: teks saldo kurang. */
 export async function run(
@@ -19,7 +22,7 @@ export async function run(
   try {
     const result = await action();
     if (typeof result !== "string") return short?.(result) ?? FAILED;
-    if (result !== "ok") return messages[result] ?? FAILED;
+    if (result !== "ok") return messages[result] ?? (result === "denied" ? DENIED : result === "closed" ? CLOSED : result === "space" ? LEFT : FAILED);
   } catch (error) {
     // fetch yang tidak sampai melempar TypeError.
     return error instanceof TypeError ? NETWORK : FAILED;
@@ -40,7 +43,7 @@ type Props = {
   dirty: boolean;
   submitLabel: string;
   /** Ada isinya: sheet dibuka di tampilan baca dulu, form muncul sesudah menekan "Ubah". */
-  detail?: { title: string; editLabel: string; body: React.ReactNode };
+  detail?: { title: string; editLabel?: string; body: React.ReactNode };
   archive?: {
     label: string;
     title: string;
@@ -50,11 +53,13 @@ type Props = {
   };
   /** Isinya bukan form yang bisa disimpan (belum ada akun): tanpa footer. */
   noFooter?: boolean;
+  /** Dialog di tengah, bukan panel samping. */
+  center?: boolean;
   children: React.ReactNode;
 };
 
 /** Satu sheet untuk Tambah, Ubah, Arsipkan, dan Buang isian (DESIGN.md 10.6). Di-mount ulang tiap dibuka. */
-export function FormSheet({ open, onClose, onClosed, title, formId, form, failure, busy, dirty, submitLabel, detail, archive, noFooter, children }: Props) {
+export function FormSheet({ open, onClose, onClosed, title, formId, form, failure, busy, dirty, submitLabel, detail, archive, noFooter, center, children }: Props) {
   const [view, setView] = useState<"detail" | "form" | "discard" | "archive">(detail ? "detail" : "form");
   // Batal arsip kembali ke tampilan asalnya.
   const [archiveFrom, setArchiveFrom] = useState<"detail" | "form">("form");
@@ -133,16 +138,19 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
         </>
       )}
       {view === "detail" && (
-        <>
-          <Button fullWidth onClick={() => setView("form")}>
-            {detail!.editLabel}
-          </Button>
+        // 1024 ke atas: Ubah di kanan, Arsipkan di kiri.
+        <div className="flex w-full flex-col gap-2 lg:flex-row-reverse lg:justify-between">
+          {detail!.editLabel && (
+            <Button fullWidth className="lg:ml-auto lg:w-auto" onClick={() => setView("form")}>
+              {detail!.editLabel}
+            </Button>
+          )}
           {archive && (
-            <Button variant="secondary" fullWidth onClick={() => askArchive("detail")}>
+            <Button variant="secondary" fullWidth className="lg:mr-auto lg:w-auto" onClick={() => askArchive("detail")}>
               {archive.label}
             </Button>
           )}
-        </>
+        </div>
       )}
       {view === "discard" && (
         <>
@@ -169,6 +177,7 @@ export function FormSheet({ open, onClose, onClosed, title, formId, form, failur
 
   return (
     <BottomSheet
+      center={center}
       open={open}
       onClose={close}
       onClosed={onClosed}

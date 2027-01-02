@@ -39,6 +39,8 @@ export type Transaction = {
   note: string;
   created_at: string;
   archived_at: string | null;
+  /** Penyesuaian saldo: mengubah saldo, tapi bukan pemasukan atau pengeluaran. */
+  adjustment: boolean;
 };
 
 // ---- Tanggal ----
@@ -161,6 +163,7 @@ export function rowText(transaction: Transaction, accounts: readonly Account[], 
   }
   const category = categories.find((item) => item.id === category_id);
   const account = nameOf(account_id);
+  if (transaction.adjustment) return { title: "Penyesuaian saldo", description: `${note}, ${account}`, account, icon: "settings" as IconName, tone: "blue" as const };
   return {
     title: note || category?.name || "Tanpa kategori",
     description: note && category ? `${category.name}, ${account}` : account,
@@ -181,7 +184,7 @@ export function groupByDay(transactions: readonly Transaction[]) {
     let day = days.at(-1);
     if (day?.date !== transaction.date) days.push((day = { date: transaction.date, total: null, transactions: [] }));
     day.transactions.push(transaction);
-    if (transaction.kind !== "transfer") day.total = (day.total ?? 0) + SIGN[transaction.kind] * transaction.amount;
+    if (transaction.kind !== "transfer" && !transaction.adjustment) day.total = (day.total ?? 0) + SIGN[transaction.kind] * transaction.amount;
   }
   return days;
 }

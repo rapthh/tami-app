@@ -33,13 +33,14 @@ export function TransactionRow({ transaction, accounts, categories, description,
           icon={row.icon}
           tone={row.tone}
           title={<span className="block truncate">{row.title}</span>}
-          description={<span className="block truncate">{description ?? row.description}</span>}
+          // Di baris tabel, kategori dan akun sudah punya kolom sendiri.
+          description={<span className={`block truncate ${table && !transaction.adjustment ? "lg:hidden" : ""}`}>{description ?? row.description}</span>}
         />
         {table && (
           <>
             <span className="hidden w-40 shrink-0 lg:block">
               <span className="inline-block max-w-full truncate rounded-full bg-lavender px-2 py-1 text-xs font-medium">
-                {transaction.kind === "transfer" ? "Transfer" : (categories.find((c) => c.id === transaction.category_id)?.name ?? "Tanpa kategori")}
+                {transaction.adjustment ? "Penyesuaian" : transaction.kind === "transfer" ? "Transfer" : (categories.find((c) => c.id === transaction.category_id)?.name ?? "Tanpa kategori")}
               </span>
             </span>
             <span className="hidden w-40 shrink-0 truncate text-sm lg:block">{row.account}</span>

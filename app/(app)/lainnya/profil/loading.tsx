@@ -5,7 +5,7 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 export default function Loading() {
   return (
     <PageBody>
-      <SkeletonStatus className="gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+      <SkeletonStatus className="gap-4 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start">
         <div className="flex flex-col gap-4">
           <Skeleton className="h-80" />
           <Skeleton className="h-80" />

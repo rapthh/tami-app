@@ -6,6 +6,7 @@ import { checkCategoryName, type Category, type CategoryKind } from "@/lib/trans
 import { saveCategory, setCategoryArchived } from "@/lib/transactions-actions";
 import { useAuthForm } from "../auth/use-auth-form";
 import { FormSheet, run } from "../form-sheet";
+import { useSpaceId } from "../space-scope";
 import { ChoiceGroup } from "../ui/choice-group";
 import { Input } from "../ui/input";
 
@@ -28,6 +29,7 @@ type Props = {
 /** Tambah, Ubah, dan Arsipkan kategori (DESIGN.md 11.5). Di-mount ulang tiap dibuka. */
 export function CategorySheet({ category, open, onClose, onSaved, onClosed }: Props) {
   const formId = useId();
+  const spaceId = useSpaceId();
   const [id] = useState(() => category?.id ?? randomId());
   const [kind, setKind] = useState<CategoryKind>(category?.kind ?? "expense");
   const [name, setName] = useState(category?.name ?? "");
@@ -36,7 +38,7 @@ export function CategorySheet({ category, open, onClose, onSaved, onClosed }: Pr
   const { form, field, failure, busy } = useAuthForm({ nama: ({ nama }) => checkCategoryName(nama) }, async ({ nama }) => {
     if (category && !dirty) return void onClose();
     const trimmed = nama.trim();
-    const error = await run(() => saveCategory(category ? "edit" : "add", { id, kind, name: trimmed }), MESSAGES);
+    const error = await run(() => saveCategory(spaceId, category ? "edit" : "add", { id, kind, name: trimmed }), MESSAGES);
     if (error) return { text: error };
     onSaved(`${trimmed} ${category ? "diubah" : "ditambahkan"}`, category ? `kategori-${id}` : "tambah-kategori");
   });

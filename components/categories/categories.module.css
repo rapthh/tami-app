@@ -1,0 +1,2 @@
+/* Tanpa izin pengaturan: daftar Diarsipkan tetap kelihatan, tombol Pulihkan tidak. */
+.tanpaPulih li > button { display: none; }

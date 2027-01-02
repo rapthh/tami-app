@@ -1,0 +1,7 @@
+/* Gerak grafik meniru acuan analitik_space: segmen donat menebal, titik tren membesar. */
+.seg { transition: stroke-width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease; }
+.point { transform-box: fill-box; transform-origin: center; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .point { transition: scale 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .point:hover { scale: 1.4; }
+}

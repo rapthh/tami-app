@@ -3,15 +3,33 @@
 // Server Action adalah alamat publik: isinya diperiksa lagi di sini, dan haknya dijaga database (RLS).
 import { revalidatePath } from "next/cache";
 import { isUuid } from "./accounts";
+import { shortageOf, type Shortage } from "./balance";
 import { parseEntryInput, parseGoalInput } from "./goals";
-import { activeSpace } from "./spaces-data";
+import { activeSpace, shownSpace } from "./spaces-data";
 
-/** kurang: saldo bebas tidak cukup. inactive: goalnya sudah diarsipkan. */
-export type GoalResult = "ok" | "kurang" | "inactive" | "failed";
+/**
+ * kurang: saldo bebas tidak cukup. lebih: yang ditandai melebihi saldo akun tujuan.
+ * terpakai: tabungannya sudah disambung ke goal lain. inactive: goalnya sudah diarsipkan. space: bukan anggota space itu lagi.
+ */
+export type GoalResult = "ok" | "kurang" | "lebih" | "terpakai" | "inactive" | "denied" | "space" | "failed" | Shortage;
 
 const reload = () => revalidatePath("/", "layout");
 
-function failure(error: { message: string }): GoalResult {
+function failure(error: { message: string; details?: string }): GoalResult {
+  const shortage = shortageOf(error);
+  if (shortage) {
+    reload();
+    return shortage;
+  }
+  if (error.message.includes("tidak_boleh")) return "denied";
+  if (error.message.includes("tabungan_kurang")) {
+    reload();
+    return "lebih";
+  }
+  if (error.message.includes("goals_savings")) {
+    reload();
+    return "terpakai";
+  }
   if (error.message.includes("bebas_kurang")) {
     reload();
     return "kurang";
@@ -23,10 +41,11 @@ function failure(error: { message: string }): GoalResult {
   return "failed";
 }
 
-export async function saveGoal(mode: "add" | "edit", input: unknown): Promise<GoalResult> {
+export async function saveGoal(spaceId: string, mode: "add" | "edit", input: unknown): Promise<GoalResult> {
   const goal = parseGoalInput(input);
-  const space = await activeSpace();
-  if (!goal || !space) return "failed";
+  if (!goal) return "failed";
+  const space = await shownSpace(spaceId);
+  if (typeof space === "string") return space;
   const { id, ...fields } = goal;
   if (mode === "add") {
     const { error } = await space.supabase.from("goals").insert({ id, space_id: space.spaceId, ...fields });
@@ -35,29 +54,38 @@ export async function saveGoal(mode: "add" | "edit", input: unknown): Promise<Go
       reload();
       return "ok";
     }
-    if (error.code !== "23505") return failure(error);
+    if (error.code !== "23505" || error.message.includes("goals_savings")) return failure(error);
   }
-  const { data, error } = await space.supabase.from("goals").update(fields).eq("id", id).is("archived_at", null).select("id");
+  const { data, error } = await space.supabase.from("goals").update(fields).eq("id", id).eq("space_id", space.spaceId).is("archived_at", null).select("id");
   if (error) return failure(error);
   reload();
   return data.length ? "ok" : "inactive";
 }
 
+/** Space-nya diambil database dari goalnya, bukan dari cookie. */
 export async function addGoalEntry(input: unknown): Promise<GoalResult> {
   const entry = parseEntryInput(input);
   const space = await activeSpace();
   if (!entry || !space) return "failed";
-  const { error } = await space.supabase.from("goal_entries").insert({ space_id: space.spaceId, ...entry });
-  if (error && error.code !== "23505") return failure(error);
+  const { error } = await space.supabase.rpc("save_goal_entry", {
+    p_id: entry.id,
+    p_goal: entry.goal_id,
+    p_from: entry.from_account_id,
+    p_to: entry.to_account_id,
+    p_amount: entry.amount,
+    p_date: entry.date,
+    p_note: entry.note,
+  });
+  if (error) return failure(error);
   reload();
   return "ok";
 }
 
-async function setArchived(table: "goals" | "goal_entries", id: string, archived: boolean): Promise<GoalResult> {
+export async function setGoalArchived(id: string, archived: boolean): Promise<GoalResult> {
   const space = await activeSpace();
   if (!isUuid(id) || typeof archived !== "boolean" || !space) return "failed";
   const { data, error } = await space.supabase
-    .from(table)
+    .from("goals")
     .update({ archived_at: archived ? new Date().toISOString() : null })
     .eq("id", id)
     .select("id");
@@ -67,9 +95,11 @@ async function setArchived(table: "goals" | "goal_entries", id: string, archived
   return "ok";
 }
 
-export async function setGoalArchived(id: string, archived: boolean) {
-  return setArchived("goals", id, archived);
-}
-export async function cancelGoalEntry(id: string) {
-  return setArchived("goal_entries", id, true);
+export async function cancelGoalEntry(id: string): Promise<GoalResult> {
+  const space = await activeSpace();
+  if (!isUuid(id) || !space) return "failed";
+  const { error } = await space.supabase.rpc("cancel_goal_entry", { p_id: id });
+  if (error) return failure(error);
+  reload();
+  return "ok";
 }

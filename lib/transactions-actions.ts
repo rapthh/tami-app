@@ -2,20 +2,20 @@
 
 // Server Action adalah alamat publik: isinya diperiksa lagi di sini, dan haknya dijaga database (RLS).
 import { revalidatePath } from "next/cache";
-import { isUuid } from "./accounts";
+import { isUuid, MAX_BALANCE } from "./accounts";
 import { shortageOf, type Shortage } from "./balance";
-import { parseCategoryInput, parseTransactionInput } from "./transactions";
-import { activeSpace } from "./spaces-data";
+import { checkDate, checkNote, dateString, parseCategoryInput, parseTransactionInput } from "./transactions";
+import { activeSpace, shownSpace } from "./spaces-data";
 
-/** inactive: barisnya sudah diarsipkan. stale: akun atau kategori yang dipilih sudah diarsipkan. Shortage: saldo kurang. */
-export type SaveResult = "ok" | "inactive" | "stale" | "saving" | "failed" | Shortage;
+/** inactive: barisnya sudah diarsipkan. stale: akun atau kategori yang dipilih sudah diarsipkan. space: bukan anggota space itu lagi. Shortage: saldo kurang. */
+export type SaveResult = "ok" | "inactive" | "stale" | "saving" | "denied" | "closed" | "space" | "failed" | Shortage;
 
 // Total dan angka bulanan ada di layout, jadi yang dibaca ulang seluruh layout.
 const reload = () => revalidatePath("/", "layout");
 
-async function save(table: "transactions" | "categories", mode: "add" | "edit", id: string, fields: object, addOnly: object) {
-  const space = await activeSpace();
-  if (!space) return "failed";
+async function save(table: "transactions" | "categories", mode: "add" | "edit", spaceId: unknown, id: string, fields: object, addOnly: object) {
+  const space = await shownSpace(spaceId);
+  if (typeof space === "string") return space;
   const failure = (error: { message: string; details?: string }): SaveResult => {
     const shortage = shortageOf(error);
     // Saldo di layar ternyata basi: segarkan, sama seperti "stale".
@@ -23,6 +23,8 @@ async function save(table: "transactions" | "categories", mode: "add" | "edit", 
       reload();
       return shortage;
     }
+    if (error.message.includes("tidak_boleh")) return "denied";
+    if (error.message.includes("dompet_ditutup")) return "closed";
     // Transfer milik setoran tabungan: diubah lewat Jadwal.
     if (error.message.includes("punya_tabungan")) return "saving";
     // Akunnya baru saja dilepas dari space ini di tempat lain.
@@ -41,24 +43,49 @@ async function save(table: "transactions" | "categories", mode: "add" | "edit", 
     if (error.code !== "23505") return failure(error);
   }
 
-  const { data, error } = await space.supabase.from(table).update(fields).eq("id", id).is("archived_at", null).select("id");
+  const { data, error } = await space.supabase.from(table).update(fields).eq("id", id).eq("space_id", space.spaceId).is("archived_at", null).select("id");
   if (error) return failure(error);
   reload();
   return data.length ? "ok" : "inactive";
 }
 
-export async function saveTransaction(mode: "add" | "edit", input: unknown): Promise<SaveResult> {
+export async function saveTransaction(spaceId: string, mode: "add" | "edit", input: unknown): Promise<SaveResult> {
   const transaction = parseTransactionInput(input);
   if (!transaction) return "failed";
   const { id, ...fields } = transaction;
-  return save("transactions", mode, id, fields, {});
+  return save("transactions", mode, spaceId, id, fields, {});
 }
 
-export async function saveCategory(mode: "add" | "edit", input: unknown): Promise<SaveResult> {
+/** `target`: saldo sebenarnya dompet itu di space `spaceId`. Selisih dari catatan disimpan sebagai penyesuaian. */
+export async function saveAdjustment(input: unknown): Promise<SaveResult> {
+  const { accountId, spaceId, target, date, reason } = (input ?? {}) as Record<string, unknown>;
+  const context = await activeSpace();
+  if (!context || !isUuid(accountId) || !context.spaces.some((space) => space.id === spaceId)) return "failed";
+  if (typeof target !== "number" || !Number.isInteger(target) || target < 0 || target > MAX_BALANCE) return "failed";
+  if (typeof reason !== "string" || !reason.trim() || checkNote(reason)) return "failed";
+  // Kelonggaran satu hari dari UTC, sama dengan transaksi.
+  if (typeof date !== "string" || checkDate(date, dateString(new Date(Date.now() + 86_400_000), "UTC"))) return "failed";
+  const { error } = await context.supabase.rpc("save_adjustment", {
+    p_account: accountId,
+    p_space: spaceId,
+    p_target: target,
+    p_date: date,
+    p_note: reason.trim(),
+  });
+  if (error) {
+    const shortage = shortageOf(error);
+    if (shortage) return shortage;
+    return error.message.includes("tidak_boleh") ? "denied" : "failed";
+  }
+  reload();
+  return "ok";
+}
+
+export async function saveCategory(spaceId: string, mode: "add" | "edit", input: unknown): Promise<SaveResult> {
   const category = parseCategoryInput(input);
   if (!category) return "failed";
   // Jenis kategori hanya ditentukan saat dibuat.
-  return save("categories", mode, category.id, { name: category.name }, { kind: category.kind });
+  return save("categories", mode, spaceId, category.id, { name: category.name }, { kind: category.kind });
 }
 
 /** Arsipkan atau pulihkan. Aman diulang: waktu arsip pertama dipertahankan database. */
@@ -75,6 +102,8 @@ async function archive(table: "transactions" | "categories", id: string, archive
     reload();
     return shortage;
   }
+  if (error?.message.includes("tidak_boleh")) return "denied";
+  if (error?.message.includes("dompet_ditutup")) return "closed";
   if (error || !data.length) return "failed";
   reload();
   return "ok";

@@ -37,6 +37,7 @@ const transaction = (over: Partial<Transaction>): Transaction => ({
   account_id: A,
   to_account_id: null,
   category_id: null,
+  adjustment: false,
   note: "",
   created_at: "2026-12-31T01:00:00Z",
   archived_at: null,

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { SPACE_KINDS, type Space } from "@/lib/spaces";
 import { Avatar } from "./avatar";
+import { Bell } from "./notifications/bell";
 import { Icon } from "./ui/icon";
 import { Logo } from "./logo";
+import { SpaceScope } from "./space-scope";
 
 /** Kolom isi. Di dalam [data-wide] (halaman yang punya layout desktop) melebar di 1024 ke atas. */
 export const COLUMN = "mx-auto w-full max-w-112 px-4 lg:in-data-wide:max-w-none lg:in-data-wide:px-4";
@@ -44,6 +46,7 @@ type HeaderProps = {
   subtitle?: string;
   /** Space yang sedang dibuka; ditekan untuk pindah. */
   space?: Space | null;
+  notices?: string[];
 };
 
 /** Header menu: baris 1 (Logo, Avatar) dan baris 2 (judul, chip) selalu di posisi yang sama. */
@@ -58,6 +61,7 @@ export function PageHeader({
   wide,
   subtitle,
   space,
+  notices = [],
 }: HeaderProps) {
   return (
     <header data-wide={wide || undefined} className="on-menu-header relative isolate overflow-x-clip text-white lg:text-ink">
@@ -75,6 +79,7 @@ export function PageHeader({
                 <Icon name="expand_more" size={16} />
               </Link>
             )}
+            <Bell ids={notices} className="border border-white/25 bg-ink/25" />
             <Avatar initials={initials} size="header" />
           </div>
         </div>
@@ -90,10 +95,11 @@ export function PageHeader({
           {space && (
             <Link href="/lainnya/spaces" className="hidden h-10 min-w-0 items-center gap-2 rounded-full border border-line/40 bg-surface px-4 text-sm font-semibold shadow-card hover:bg-lavender lg:flex">
               <span className="sr-only">Pindah space, sekarang </span>
-              <span className="max-w-48 truncate">{space.name}</span>
+              <span className="max-w-24 truncate lg:in-data-wide:max-w-48">{space.name}</span>
               <span className="rounded-full bg-blue px-2 py-1 text-xs font-medium">{SPACE_KINDS[space.kind]}</span>
             </Link>
           )}
+          <Bell ids={notices} className="hidden border border-line/40 bg-surface shadow-card hover:bg-lavender lg:flex" />
           <Link href="/lainnya/profil" aria-label="Profil" className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white hover:bg-ink lg:flex">
             {initials}
           </Link>
@@ -104,7 +110,14 @@ export function PageHeader({
   );
 }
 
-/** Isi halaman, naik menimpa gelombang. Blok pertama selalu Card atau Skeleton. */
-export function PageBody({ children }: { children: React.ReactNode }) {
-  return <div className={`${COLUMN} relative z-10 -mt-6 flex flex-col gap-4 pb-4 lg:mt-6 lg:pb-8`}>{children}</div>;
+/**
+ * Isi halaman, naik menimpa gelombang. Blok pertama selalu Card atau Skeleton.
+ * `spaceId`: wajib di halaman yang bisa menyimpan ke space; form di dalamnya membacanya lewat useSpaceId.
+ */
+export function PageBody({ spaceId, children }: { spaceId?: string; children: React.ReactNode }) {
+  return (
+    <div className={`${COLUMN} relative z-10 -mt-6 flex flex-col gap-4 pb-4 lg:mt-6 lg:pb-8`}>
+      {spaceId ? <SpaceScope id={spaceId}>{children}</SpaceScope> : children}
+    </div>
+  );
 }

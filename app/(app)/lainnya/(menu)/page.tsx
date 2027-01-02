@@ -21,7 +21,8 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     rows: [
       ["My Wallet", "Bank, e-wallet, sama dompet tunai", "account_balance_wallet", "/lainnya/wallet"],
       ["Kategori", "Kelompok uang masuk dan keluar", "category", "/lainnya/kategori"],
-      ["Analytics", "Cek arus kas dan kategori", "bar_chart", "/lainnya/analytics", true],
+      ["Analytics", "Cek arus kas dan kategori", "bar_chart", "/lainnya/analytics"],
+      ["Notifikasi", "Pengingat dan aktivitas anggota", "notifications", "/lainnya/notifikasi"],
       ["Import", "Masukin file mutasi", "upload_file", "/lainnya/import", true],
     ],
   },
@@ -29,7 +30,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     title: "Space",
     rows: [
       ["My Spaces", "Pindah atau bikin space baru", "workspaces", "/lainnya/spaces"],
-      ["Anggota", "Atur akses pasangan atau grup", "group", "/lainnya/anggota", true],
+      ["Anggota", "Atur akses pasangan atau grup", "group", "/lainnya/anggota"],
       ["Pengaturan", "Kategori dan urusan space", "settings", "/lainnya/pengaturan"],
     ],
   },

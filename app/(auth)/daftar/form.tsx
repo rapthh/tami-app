@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { AuthFooter } from "@/components/auth/auth-page";
-import { ConfirmPasswordInput, EmailInput, NewPasswordInput } from "@/components/auth/fields";
+import { AuthInput, ConfirmPasswordInput, EmailInput, NewPasswordInput } from "@/components/auth/fields";
 import { FormCard } from "@/components/auth/form-card";
 import { useAuthForm } from "@/components/auth/use-auth-form";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
-import { Input } from "@/components/ui/input";
 import { checkConfirmation, checkEmail, checkName, checkNewPassword, explainError } from "@/lib/auth-logic";
 import { browserAuth } from "@/lib/supabase/browser";
 
@@ -34,7 +33,7 @@ export function DaftarForm() {
 
   return (
     <>
-      <FormCard {...form} title="Daftar" intro="Bikin akun buat mulai catat keuangan kamu.">
+      <FormCard {...form} title="Daftar" intro="Buat akun TAMI kamu dan mulai rapikan dompet dalam hitungan menit.">
         {failure && (
           <FormAlert>
             {failure.text}
@@ -45,17 +44,15 @@ export function DaftarForm() {
             )}
           </FormAlert>
         )}
-        <Input label="Nama lengkap" icon="person" autoComplete="name" autoCapitalize="words" {...field("nama")} />
+        <AuthInput label="Nama Lengkap" autoComplete="name" autoCapitalize="words" placeholder="Masukkan nama lengkap kamu" {...field("nama")} />
         <EmailInput {...field("email")} />
         <NewPasswordInput {...field("password")} />
         <ConfirmPasswordInput {...field("konfirmasi")} />
-        <Button variant="brand" type="submit" fullWidth loading={busy} iconRight="arrow_forward">
-          Daftar
+        <Button variant="brand" type="submit" fullWidth loading={busy}>
+          Buat Akun
         </Button>
       </FormCard>
-      <AuthFooter text="Sudah punya akun?">
-        <ButtonLink href="/masuk">Masuk</ButtonLink>
-      </AuthFooter>
+      <AuthFooter text="Sudah punya akun?" href="/masuk" label="Masuk" />
     </>
   );
 }

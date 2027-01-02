@@ -1,0 +1,12 @@
+/* Saringan di card tabel jadi pil kecil (acuan daftar_transaksi). */
+@media (width >= 1024px) {
+  .saring input,
+  .saring select { height: 40px; font-size: 14px; line-height: 20px; }
+  .saring select { padding-left: 14px; padding-right: 34px; }
+  .saring select + span { right: 8px; }
+  .bulan select { background: var(--color-lavender); border-color: transparent; font-weight: 600; }
+  /* Keadaan kosong dan gagal di dalam card tabel tidak jadi card di dalam card. */
+  .rata > * { border-color: transparent; box-shadow: none; }
+}
+/* Member tanpa izin arsip: daftar Diarsipkan tetap kelihatan, tombol Pulihkan (pasti ditolak) tidak. */
+.tanpaPulih li > button { display: none; }

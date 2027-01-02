@@ -41,6 +41,7 @@ import { Select } from "../ui/select";
 import { Skeleton, SkeletonStatus } from "../ui/skeleton";
 import { TransactionRow } from "./transaction-row";
 import { TransactionSheet, type Saved } from "./transaction-sheet";
+import styles from "./transactions.module.css";
 
 type Props = {
   /** Bulan yang dipilih, YYYY-MM. */
@@ -60,6 +61,9 @@ type Props = {
   lastAccountId: string | null;
   /** Isi awal "Tampilkan", dari card Beranda (?jenis=). */
   initialFilter: Type | "all";
+  /** Izin space; yang memutuskan database. */
+  canEdit: boolean;
+  canArchive: boolean;
 };
 
 type Sheet = { key: number; open: boolean; transaction: Transaction | null; kind: Type; focusAfterArchive: string[] };
@@ -67,7 +71,7 @@ type Sheet = { key: number; open: boolean; transaction: Transaction | null; kind
 const noSubscribe = () => () => {};
 
 /** Isi halaman Transaksi (DESIGN.md 11.2 dan 11.6). */
-export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, accounts, categories, lastAccountId, initialFilter }: Props) {
+export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, accounts, categories, lastAccountId, initialFilter, canEdit, canArchive }: Props) {
   const router = useRouter();
   const [pending, startNavigation] = useTransition();
   // Nama bulan langsung berganti; isinya menyusul.
@@ -102,7 +106,7 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
   const archived = (rows ?? []).filter((t) => t.archived_at).sort((a, b) => b.archived_at!.localeCompare(a.archived_at!));
   const filtered = visible.filter((t) => matches(t, filters, accounts, categories));
   const days = groupByDay(filtered);
-  const sum = (kind: Type) => visible.filter((t) => t.kind === kind).reduce((total, t) => total + t.amount, 0);
+  const sum = (kind: Type) => visible.filter((t) => t.kind === kind && !t.adjustment).reduce((total, t) => total + t.amount, 0);
   const income = sum("income");
   const expense = sum("expense");
   const filtering = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
@@ -113,6 +117,21 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
   const usedAccounts = accountChoices(accounts, [filters.account]).filter(
     (a) => a.id === filters.account || visible.some((t) => t.account_id === a.id || t.to_account_id === a.id),
   );
+
+  const chips = (
+    [
+      filters.query.trim() && { key: "query", text: `Cari: ${filters.query.trim()}` },
+      filters.kind !== "all" && { key: "kind", text: `Jenis: ${TYPES.find((type) => type.value === filters.kind)!.label}` },
+      filters.category && { key: "category", text: `Kategori: ${categories.find((c) => c.id === filters.category)?.name ?? "?"}` },
+      filters.account && { key: "account", text: `Akun: ${accounts.find((a) => a.id === filters.account)?.name ?? "?"}` },
+    ] satisfies (false | "" | { key: keyof typeof NO_FILTERS; text: string })[]
+  ).filter((chip) => typeof chip === "object");
+  const filterBox = useRef<HTMLDivElement>(null);
+  function removeChip(key: keyof typeof NO_FILTERS) {
+    setFilters({ ...filters, [key]: NO_FILTERS[key] });
+    // Chip yang ditekan hilang: fokusnya jangan lepas ke <body>.
+    filterBox.current?.focus({ preventScroll: true });
+  }
 
   function goTo(next: string) {
     if (!navigator.onLine) return setOffline(next);
@@ -137,7 +156,7 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
       open: true,
       transaction,
       kind,
-      focusAfterArchive: [...neighbors, "catat-expense"],
+      focusAfterArchive: [...neighbors, "catat-expense", "tambah-desktop"],
     }));
   }
   const closeSheet = () => setSheet((current) => current && { ...current, open: false });
@@ -184,6 +203,11 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
           <EmptyState
             icon="receipt_long"
             title={recorded ? "Bulan ini masih kosong" : "Belum ada transaksi"}
+            action={
+              <Button icon="add" onClick={() => openSheet(null, "expense")}>
+                Tambah transaksi
+              </Button>
+            }
             description={
               recorded
                 ? `Nggak ada transaksi di ${monthLabel(shown)}.`
@@ -197,7 +221,7 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
             description={`Coba ubah kata cari atau saringannya. Yang dicari cuma ${monthLabel(shown)}.`}
             action={
               <Button variant="secondary" onClick={reveal}>
-                Lihat semua
+                Hapus filter
               </Button>
             }
           />
@@ -228,6 +252,7 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
           </div>
         )}
         {archived.length > 0 && (
+          <div className={canArchive ? undefined : styles.tanpaPulih}>
           <ArchivedCard
             key={month}
             unit="transaksi"
@@ -245,6 +270,7 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
               };
             })}
           />
+          </div>
         )}
       </>
     );
@@ -257,11 +283,16 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
       {/* 1024 ke atas (acuan daftar_transaksi): hero arus kas, Pemasukan vs Pengeluaran, lalu satu card tabel. */}
       <div className="hidden lg:grid lg:grid-cols-2 lg:gap-4">
         <div className="latar-header on-header relative flex flex-col items-start gap-2 overflow-hidden rounded-card p-6 text-white">
+          {income > 0 && income > expense && !failed && !pending && (
+            <span className="absolute top-6 right-6 rounded-full bg-ink/40 px-4 py-1 text-xs font-medium tabular-nums">
+              {Math.round(((income - expense) / income) * 100)}% pemasukan tersisa
+            </span>
+          )}
           <span aria-hidden="true" className="pointer-events-none absolute -top-12 -right-8 size-44 rounded-full bg-white/10" />
           <p className="rounded-full bg-ink/40 px-4 py-1 text-xs font-medium">Arus kas bersih • {monthLabel(shown)}</p>
           <p className="font-display text-2xl font-bold tabular-nums">{failed || cash === null ? "Belum kebaca" : formatSigned(cash)}</p>
           <div className="relative mt-auto flex gap-2 pt-2">
-            <Button variant="secondary" icon="add" onClick={() => openSheet(null, "expense")}>
+            <Button id="tambah-desktop" variant="secondary" icon="add" onClick={() => openSheet(null, "expense")}>
               Tambah
             </Button>
             <Button variant="secondary" icon="swap_horiz" onClick={() => openSheet(null, "transfer")}>
@@ -271,7 +302,9 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
         </div>
         <Card padding="p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-semibold">Pemasukan vs Pengeluaran</h2>
+            <h2 className="font-display text-base font-semibold">
+              Pemasukan vs Pengeluaran <span className="block text-xs font-normal text-muted xl:inline">{monthLabel(shown)}</span>
+            </h2>
             <span className="rounded-full bg-lavender px-4 py-1 text-xs font-semibold tabular-nums">Selisih {formatSigned(income - expense)}</span>
           </div>
           {(
@@ -282,14 +315,19 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
           ).map(([label, value, bar, text, sign]) => (
             <div key={label} className="flex flex-col gap-1">
               <div className="flex justify-between gap-2 text-sm font-semibold">
-                <span>{label}</span>
+                <span className="flex items-center gap-2">
+                  <span aria-hidden="true" className={`size-2 rounded-full ${bar}`} />
+                  {label}
+                </span>
                 <span className={`tabular-nums ${text}`}>
                   {value > 0 && sign}
                   {formatRupiah(value)}
                 </span>
               </div>
               <div aria-hidden="true" className="batang h-4 overflow-hidden rounded-full bg-bg">
-                <div className={`isi-tumbuh h-full rounded-full ${bar}`} style={{ width: `${(value / Math.max(income, expense, 1)) * 100}%` }} />
+                <div className={`isi-tumbuh flex h-full items-center justify-end rounded-full text-xs font-medium text-white ${bar}`} style={{ width: `${(value / Math.max(income, expense, 1)) * 100}%` }}>
+                  {value / Math.max(income, expense, 1) >= 0.15 && <span className="px-2 tabular-nums">{Math.round((value / Math.max(income, expense, 1)) * 100)}%</span>}
+                </div>
               </div>
             </div>
           ))}
@@ -323,8 +361,8 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
       </Card>
 
       <div className="contents lg:flex lg:flex-col lg:gap-2 lg:rounded-card lg:border lg:border-line/40 lg:bg-surface lg:p-4 lg:shadow-card">
-      <div className="contents lg:flex lg:items-center lg:gap-4">
-      <Card className="lg:w-48 lg:shrink-0 lg:border-0 lg:p-0 lg:shadow-none">
+      <div className={`contents lg:flex lg:items-center lg:gap-2 ${styles.saring}`}>
+      <Card className={`lg:w-44 lg:shrink-0 lg:border-0 lg:p-0 lg:shadow-none ${styles.bulan}`}>
         <div className="flex flex-col gap-4">
           <div className="hidden lg:block lg:[&_label]:sr-only">
             <Select label="Bulan" value={shown} onChange={(event) => goTo(event.target.value)}>
@@ -350,12 +388,12 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
 
       {visible.length > 0 && !failed && !pending && (
         <Card className="lg:min-w-0 lg:flex-1 lg:border-0 lg:p-0 lg:shadow-none">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-2 lg:[&_label]:sr-only">
+          <div ref={filterBox} tabIndex={-1} className="grid grid-cols-2 gap-4 lg:grid-cols-[minmax(0,1fr)_9rem_9rem_9rem] lg:gap-2 lg:[&_label]:sr-only">
             <div className="col-span-2 lg:col-span-1">
               <Input
                 label="Cari"
                 type="search"
-                placeholder="Catatan, kategori, akun"
+                placeholder="Cari catatan, kategori, akun"
                 autoComplete="off"
                 value={filters.query}
                 onChange={(event) => setFilters({ ...filters, query: event.target.value })}
@@ -371,26 +409,44 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
                 ))}
               </Select>
             </div>
+            <div className="col-span-2 lg:col-span-1">
             <Select label="Kategori" value={filters.category} onChange={(event) => setFilters({ ...filters, category: event.target.value })}>
-              <option value="">Semua</option>
+              <option value="">Semua kategori</option>
               {usedCategories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
               ))}
             </Select>
+            </div>
+            <div className="col-span-2 lg:col-span-1">
             <Select label="Akun" value={filters.account} onChange={(event) => setFilters({ ...filters, account: event.target.value })}>
-              <option value="">Semua</option>
+              <option value="">Semua akun</option>
               {usedAccounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
                 </option>
               ))}
             </Select>
+            </div>
             {filtering && (
-              <p role="status" className="col-span-2 text-sm text-muted lg:col-span-4">
-                {filtered.length} dari {visible.length} transaksi
-              </p>
+              <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-4">
+                {chips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-label={`Hapus saringan ${chip.text}`}
+                    onClick={() => removeChip(chip.key)}
+                    className="flex h-11 max-w-full cursor-pointer items-center gap-1 rounded-full bg-lavender px-4 text-xs font-semibold transition-colors duration-(--dur-press) ease-out hover:bg-blue lg:h-8"
+                  >
+                    <span className="truncate">{chip.text}</span>
+                    <Icon name="close" size={16} />
+                  </button>
+                ))}
+                <p role="status" className="text-sm text-muted">
+                  {filtered.length} dari {visible.length} transaksi
+                </p>
+              </div>
             )}
           </div>
         </Card>
@@ -407,7 +463,7 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
         </div>
       )}
 
-      {list()}
+      <div className={`contents lg:flex lg:flex-col lg:gap-2 ${styles.rata}`}>{list()}</div>
       </div>
 
       <p role="status" className="sr-only">
@@ -422,6 +478,8 @@ export function Ledger({ month, maxMonth, serverToday, rows, cash, recorded, acc
           accounts={accounts}
           categories={categories}
           lastAccountId={lastAccountId}
+          canEdit={canEdit}
+          canArchive={canArchive}
           open={sheet.open}
           onClose={closeSheet}
           onSaved={(result) => {

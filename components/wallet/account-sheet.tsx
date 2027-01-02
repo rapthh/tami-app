@@ -163,6 +163,7 @@ export function AccountSheet({ account, latest, spaces, activeId, open, onClose,
               </label>
             ))}
           </div>
+          <p className="mt-2 text-xs text-muted">Satu akun bisa dipakai di satu atau beberapa space sekaligus.</p>
         </fieldset>
       )}
       {chosen.length > 1 ? (

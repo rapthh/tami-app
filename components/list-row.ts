@@ -19,7 +19,8 @@ export function useFocusNext(wait = false) {
     if (wait || !next.current) return;
     for (const id of next.current) {
       const element = document.getElementById(id);
-      if (!element) continue;
+      // Yang disembunyikan susunan lain (HP atau desktop) dilewati.
+      if (!element?.getClientRects().length) continue;
       next.current = undefined;
       element.focus();
       element.scrollIntoView({ block: "nearest" });

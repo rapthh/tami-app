@@ -3,7 +3,9 @@ const ON_HEADER = "bg-white/15 border border-white/30";
 
 const VARIANTS = {
   menu: { wrap: "flex items-center gap-2", box: `size-10 rounded-tile ${ON_HEADER}`, symbol: "size-6", word: "text-lg" },
-  auth: { wrap: "flex items-center gap-2 text-left", box: `size-10 rounded-tile ${ON_HEADER}`, symbol: "size-6", word: "text-lg" },
+  auth: { wrap: "flex items-center gap-2 text-left", box: "size-10 rounded-tile bg-white/20", symbol: "size-6", word: "text-lg leading-tight" },
+  /** Halaman depan publik, di latar terang. */
+  public: { wrap: "flex min-w-0 items-center gap-2 text-left", box: "size-9 rounded-tile bg-ink shadow-card", symbol: "size-5", word: "text-base leading-tight" },
   /** Rail (tanpa wordmark) dan sidebar. */
   side: {
     wrap: "flex items-center justify-center gap-2 lg:justify-start lg:px-1 lg:py-4",
@@ -28,6 +30,7 @@ export function Logo({ variant }: { variant: keyof typeof VARIANTS }) {
       <span className="flex flex-col">
         <span className={`font-display font-bold ${word}`}>TAMI</span>
         {variant === "auth" && <span className="text-xs font-medium">One Input. Multiple Insights.</span>}
+        {variant === "public" && <span className="text-xs font-medium text-muted">Thoughtful Asset Management &amp; Insights</span>}
         {variant === "side" && (
           <span className="hidden text-xs font-medium whitespace-nowrap text-blue lg:block lg:opacity-0 lg:group-hover/side:opacity-100 lg:group-has-focus-visible/side:opacity-100">
             Keuangan tenang

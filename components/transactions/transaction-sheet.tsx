@@ -29,6 +29,7 @@ import {
 import { saveTransaction, setTransactionArchived } from "@/lib/transactions-actions";
 import { useAuthForm } from "../auth/use-auth-form";
 import { FormSheet, run } from "../form-sheet";
+import { useSpaceId } from "../space-scope";
 import { TONES } from "../menu-row";
 import { ButtonLink } from "../ui/button";
 import { ChoiceGroup } from "../ui/choice-group";
@@ -38,8 +39,14 @@ import { Input } from "../ui/input";
 import { RupiahInput } from "../ui/rupiah-input";
 import { Select } from "../ui/select";
 
+const NOTE_EXAMPLE: Record<Type, string> = {
+  income: "Misalnya: bonus proyek",
+  expense: "Misalnya: belanja dapur",
+  transfer: "Misalnya: isi saldo e-wallet",
+};
+
 const MESSAGES = {
-  saving: "Ini setoran tabungan. Batalkan dari halaman Jadwal, lalu setor ulang.",
+  saving: "Ini setoran tabungan atau kontribusi goal. Batalkan dari Jadwal atau Goals, lalu setor ulang.",
   inactive: "Transaksi ini udah diarsipkan. Tutup, lalu cek lagi daftarnya.",
   stale: "Akun atau kategorinya udah nggak aktif. Tutup, lalu coba lagi.",
 };
@@ -54,6 +61,9 @@ type Props = {
   categories: Category[];
   /** Akun yang terakhir dipakai mencatat. */
   lastAccountId: string | null;
+  /** Izin space; yang memutuskan database. */
+  canEdit: boolean;
+  canArchive: boolean;
   open: boolean;
   onClose: () => void;
   onSaved: (saved: Saved) => void;
@@ -91,8 +101,9 @@ function initialValues({ transaction, initialKind, accounts, lastAccountId }: Pr
 
 /** Catat, Ubah, dan Arsipkan transaksi (DESIGN.md 11.4 dan 11.6). Di-mount ulang tiap dibuka. */
 export function TransactionSheet(props: Props) {
-  const { transaction, accounts, categories, open, onClose, onSaved, onClosed } = props;
+  const { transaction, accounts, categories, canEdit, canArchive, open, onClose, onSaved, onClosed } = props;
   const formId = useId();
+  const spaceId = useSpaceId();
   // Sekali per sheet, supaya coba lagi sesudah koneksi putus tidak membuat transaksi dobel.
   const [id] = useState(() => transaction?.id ?? randomId());
   const [initial] = useState(() => initialValues(props));
@@ -138,7 +149,7 @@ export function TransactionSheet(props: Props) {
         category_id: transfer ? null : category[kind] || null,
         note: catatan.trim(),
       };
-      const error = await run(() => saveTransaction(transaction ? "edit" : "add", input), MESSAGES, rejection("simpan"));
+      const error = await run(() => saveTransaction(spaceId, transaction ? "edit" : "add", input), MESSAGES, rejection("simpan"));
       if (error) return { text: error };
       onSaved({ message: `Transaksi ${transaction ? "diubah" : "disimpan"}`, id, date: tanggal, kind, archived: false });
     },
@@ -236,65 +247,168 @@ export function TransactionSheet(props: Props) {
         })
       : [];
 
+  const dateInput = (
+    <Input
+      label="Tanggal"
+      type="date"
+      {...field("tanggal")}
+      value={date}
+      onChange={(event) => {
+        setDate(event.target.value);
+        field("tanggal").onChange(event);
+      }}
+    />
+  );
+  const noteInput = (
+    <Input
+      label="Catatan (opsional)"
+      {...field("catatan")}
+      value={note}
+      placeholder={NOTE_EXAMPLE[kind]}
+      onChange={(event) => {
+        setNote(event.target.value);
+        field("catatan").onChange(event);
+      }}
+      autoComplete="off"
+      autoCapitalize="sentences"
+    />
+  );
+  const preview = previews.length > 0 && (
+    <dl className={`grid gap-2 text-sm ${previews.length > 1 ? "grid-cols-2" : ""}`}>
+      {previews.map(({ account, after }) => (
+        <div
+          key={account.id}
+          className={`flex flex-wrap gap-x-4 gap-y-1 rounded-tile p-4 ${
+            previews.length > 1 ? "flex-col" : "items-center justify-between"
+          } ${previews.length > 1 && account.id === from ? "bg-lavender" : "bg-blue"}`}
+        >
+          <dt className="min-w-0">
+            <span className="block font-semibold wrap-anywhere">Saldo {account.name} nanti</span>
+            <span className="block text-xs text-muted">Sekarang {formatRupiah(account.balance)}</span>
+          </dt>
+          <dd className={`text-base font-semibold tabular-nums ${after < account.balance ? "text-expense-strong" : "text-income-strong"}`}>{formatRupiah(after)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+
   let archive;
   let detail;
   if (transaction) {
-    const nameOf = (accountId: string | null) => accounts.find((a) => a.id === accountId)?.name ?? "?";
+    const accountOf = (accountId: string | null) => accounts.find((a) => a.id === accountId);
     const category = categories.find((item) => item.id === transaction.category_id);
-    const rows: [string, string][] = [
-      ...(transaction.kind === "transfer"
-        ? ([
-            ["Dari akun", nameOf(transaction.account_id)],
-            ["Ke akun", nameOf(transaction.to_account_id)],
-          ] satisfies [string, string][])
-        : ([
-            ["Kategori", category?.name ?? "Tanpa kategori"],
-            ["Akun", nameOf(transaction.account_id)],
-          ] satisfies [string, string][])),
-      ["Catatan", transaction.note || "-"],
-    ];
+    const account = (accountId: string | null) => {
+      const found = accountOf(accountId);
+      return (
+        <span className="inline-flex max-w-full items-center gap-1">
+          {found && <Icon name={kindOf(found.kind).icon} size={16} />}
+          <span className="min-w-0 wrap-anywhere">{found?.name ?? "?"}</span>
+        </span>
+      );
+    };
+    const rows: [string, React.ReactNode][] =
+      transaction.kind === "transfer"
+        ? [
+            ["Dari akun", account(transaction.account_id)],
+            ["Ke akun", account(transaction.to_account_id)],
+          ]
+        : [
+            [
+              "Kategori",
+              <span key="kategori" className="inline-flex max-w-full items-center gap-1 rounded-full bg-lavender px-2 py-1 text-xs">
+                <Icon name={category?.icon ?? "category"} size={16} />
+                <span className="min-w-0 wrap-anywhere">{category?.name ?? "Tanpa kategori"}</span>
+              </span>,
+            ],
+            ["Akun", account(transaction.account_id)],
+          ];
+    const type = TYPES.find((item) => item.value === transaction.kind)!;
+    const badge = transaction.adjustment ? "bg-blue" : { income: "bg-income text-white", expense: "bg-expense text-white", transfer: "bg-blue" }[transaction.kind];
+    const fullDate = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+      new Date(`${transaction.date}T00:00:00Z`),
+    );
+    // Penyesuaian tidak bisa diubah: arsipkan, lalu sesuaikan lagi.
+    const editable = canEdit && !transaction.adjustment;
     detail = {
       title: "Detail transaksi",
-      editLabel: "Ubah transaksi",
+      editLabel: editable ? "Ubah transaksi" : undefined,
       body: (
         <>
           <div className="flex flex-col items-center gap-1 rounded-card bg-bg p-4 text-center">
-            <p className="text-sm font-semibold text-muted">{TYPES.find((type) => type.value === transaction.kind)!.label}</p>
-            <p className={`font-display text-2xl font-bold tabular-nums ${AMOUNT_COLOR[transaction.kind]}`}>{amountText(transaction)}</p>
-            <p className="text-sm text-muted">{longDate(transaction.date)}</p>
+            <p className={`flex items-center gap-1 rounded-full px-4 py-1 text-xs font-semibold ${badge}`}>
+              <Icon name={transaction.adjustment ? "settings" : type.icon} size={16} />
+              {transaction.adjustment ? "Penyesuaian saldo" : type.label}
+            </p>
+            <p className="font-display text-2xl font-bold tabular-nums wrap-anywhere">{amountText(transaction)}</p>
+            <p className="text-sm text-muted">{fullDate}</p>
           </div>
-          <dl className="flex flex-col divide-y divide-lavender text-sm">
+          <dl className="flex flex-col divide-y divide-lavender rounded-tile border border-lavender px-4 text-sm">
             {rows.map(([label, value]) => (
-              <div key={label} className="flex items-start justify-between gap-4 py-2">
-                <dt className="shrink-0 text-muted">{label}</dt>
-                <dd className="min-w-0 text-right font-semibold wrap-anywhere">{value}</dd>
+              <div key={label} className="flex min-h-11 items-center justify-between gap-4 py-2">
+                <dt className="shrink-0 text-xs text-muted">{label}</dt>
+                <dd className="flex min-w-0 justify-end text-right font-semibold">{value}</dd>
               </div>
             ))}
+            <div className="flex flex-col gap-1 py-2">
+              <dt className="text-xs text-muted">Catatan</dt>
+              <dd className="wrap-anywhere">{transaction.note || "-"}</dd>
+            </div>
           </dl>
+          {(!canEdit || !canArchive) && <p className="text-xs text-muted">Buat {!canEdit && !canArchive ? "ubah atau arsipkan" : !canEdit ? "ubah" : "arsipkan"}, minta izin ke owner space-nya.</p>}
         </>
       ),
     };
-    const title = rowText(transaction, accounts, categories).title;
-    archive = {
-      label: "Arsipkan transaksi",
-      title: "Arsipkan transaksi ini?",
-      body: (
-        <>
-          <p>
-            {title}, {amountText(transaction)}, {longDate(transaction.date)}.
-          </p>
-          <p>
-            Saldo akun dihitung ulang tanpa transaksi ini. Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi, bulan{" "}
-            {monthLabel(monthOf(transaction.date))}.
-          </p>
-        </>
-      ),
-      run: async () => {
-        const error = await run(() => setTransactionArchived(id, true), {}, rejection("arsip"));
-        if (!error) onSaved({ message: "Transaksi diarsipkan", id, date: transaction.date, kind: transaction.kind, archived: true });
-        return error;
-      },
-    };
+    const row = rowText(transaction, accounts, categories);
+    // Saldo tiap akun kalau transaksi ini tidak dihitung lagi.
+    const impact = [transaction.account_id, transaction.to_account_id].flatMap((accountId) => {
+      const found = seen.find((a) => a.id === accountId);
+      return found ? [{ account: found, after: balanceAfter(found, transaction, { ...transaction, amount: 0 }) }] : [];
+    });
+    if (canArchive)
+      archive = {
+        label: "Arsipkan transaksi",
+        title: "Arsipkan transaksi ini?",
+        body: (
+          <>
+            <div className="flex items-center gap-4 rounded-tile border border-lavender bg-bg p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lavender">
+                <Icon name={row.icon} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{row.title}</span>
+                <span className="block text-xs text-muted">
+                  {row.account}, {longDate(transaction.date)}
+                </span>
+              </span>
+              <span className={`shrink-0 font-semibold tabular-nums ${AMOUNT_COLOR[transaction.kind]}`}>{amountText(transaction)}</span>
+            </div>
+            {impact.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-tile bg-blue p-4">
+                <p className="font-semibold">Dampak ke saldo</p>
+                {impact.map(({ account, after }) => (
+                  <p key={account.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-full bg-white px-4 py-2 text-xs">
+                    <span>Saldo {account.name}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
+                      <span className="text-muted">{formatRupiah(account.balance)}</span>
+                      <Icon name="arrow_forward" size={16} />
+                      <span className="sr-only">jadi</span>
+                      <span className={after < 0 ? "text-expense-strong" : ""}>{formatRupiah(after)}</span>
+                    </span>
+                  </p>
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-muted">
+              Kalau berubah pikiran, pulihkan dari Diarsipkan di halaman Transaksi, bulan {monthLabel(monthOf(transaction.date))}.
+            </p>
+          </>
+        ),
+        run: async () => {
+          const error = await run(() => setTransactionArchived(id, true), {}, rejection("arsip"));
+          if (!error) onSaved({ message: "Transaksi diarsipkan", id, date: transaction.date, kind: transaction.kind, archived: true });
+          return error;
+        },
+      };
   }
 
   return (
@@ -334,7 +448,7 @@ export function TransactionSheet(props: Props) {
           ) : (
             <>
               <RupiahInput
-                label="Nominal"
+                label={`Nominal ${TYPES.find((type) => type.value === kind)!.label.toLowerCase()}`}
                 {...nominal}
                 value={amount}
                 onValueChange={setAmount}
@@ -345,15 +459,16 @@ export function TransactionSheet(props: Props) {
                   if (!event.relatedTarget?.matches("button:active, a:active")) warn();
                 }}
               />
-              <div role="group" aria-label="Tambah nominal cepat" className="-mt-2 grid grid-cols-4 gap-2">
+              <div role="group" aria-label="Tambah nominal cepat" className="-mt-2 grid grid-cols-4 gap-2 lg:flex lg:flex-wrap">
                 {QUICK_AMOUNTS[kind].map((more) => (
                   <button
                     key={more}
                     type="button"
                     onClick={(event) => addAmount(event, more)}
-                    className="h-11 cursor-pointer rounded-full bg-lavender text-xs font-semibold tabular-nums transition-[background-color,scale] duration-(--dur-press) ease-out hover:bg-blue active:scale-[0.97] active:bg-blue"
+                    className="h-11 cursor-pointer rounded-full bg-lavender text-xs lg:h-8 lg:px-3 font-semibold tabular-nums transition-[background-color,scale] duration-(--dur-press) ease-out hover:bg-blue active:scale-[0.97] active:bg-blue"
                   >
-                    +{shortAmount(more)}
+                    <span className="lg:hidden">+{shortAmount(more)}</span>
+                    <span className="hidden lg:inline">+{formatRupiah(more)}</span>
                   </button>
                 ))}
               </div>
@@ -366,7 +481,7 @@ export function TransactionSheet(props: Props) {
                       return (
                         <label
                           key={item.id}
-                          className={`relative flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-4 text-xs transition-[background-color,border-color,scale] duration-(--dur-press) ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-[0.97] ${
+                          className={`relative flex h-11 shrink-0 lg:h-9 cursor-pointer items-center gap-1 rounded-full border px-4 text-xs transition-[background-color,border-color,scale] duration-(--dur-press) ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-[0.97] ${
                             selected ? "border-primary bg-lavender font-semibold" : "border-line bg-bg hover:border-primary"
                           }`}
                         >
@@ -386,43 +501,26 @@ export function TransactionSheet(props: Props) {
                   </div>
                 </fieldset>
               )}
-              <div className="grid gap-4 lg:grid-cols-2">
-              {accountSelect(kind === "transfer" ? "Dari akun" : "Akun", "akun", from, setFrom)}
-              {kind === "transfer" && accountSelect("Ke akun", "tujuan", to, setTo)}
-              <Input
-                label="Tanggal"
-                type="date"
-                {...field("tanggal")}
-                value={date}
-                onChange={(event) => {
-                  setDate(event.target.value);
-                  field("tanggal").onChange(event);
-                }}
-              />
-              </div>
-              <Input
-                label="Catatan (opsional)"
-                {...field("catatan")}
-                value={note}
-                onChange={(event) => {
-                  setNote(event.target.value);
-                  field("catatan").onChange(event);
-                }}
-                autoComplete="off"
-                autoCapitalize="sentences"
-              />
-              {previews.length > 0 && (
-                <dl className="flex flex-col gap-2 rounded-card bg-blue p-4 text-sm">
-                  {previews.map(({ account, after }) => (
-                    <div key={account.id} className="flex items-center justify-between gap-4">
-                      <dt className="min-w-0">
-                        <span className="block truncate font-semibold">Saldo {account.name} nanti</span>
-                        <span className="block text-xs text-muted">Sekarang {formatRupiah(account.balance)}</span>
-                      </dt>
-                      <dd className={`shrink-0 font-semibold tabular-nums ${after < 0 ? "text-expense-strong" : ""}`}>{formatRupiah(after)}</dd>
-                    </div>
-                  ))}
-                </dl>
+              {kind === "transfer" ? (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="flex flex-col gap-4 lg:col-span-2 lg:gap-2">
+                    {accountSelect("Dari akun", "akun", from, setFrom)}
+                    <span aria-hidden="true" className="hidden size-8 items-center justify-center self-center rounded-full bg-lavender lg:flex">
+                      <Icon name="arrow_downward" size={16} />
+                    </span>
+                    {accountSelect("Ke akun", "tujuan", to, setTo)}
+                  </div>
+                  {preview && <div className="lg:col-span-2">{preview}</div>}
+                  {dateInput}
+                  {noteInput}
+                </div>
+              ) : (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {accountSelect(kind === "income" ? "Akun tujuan" : "Akun sumber", "akun", from, setFrom)}
+                  {dateInput}
+                  <div className="lg:col-span-2">{noteInput}</div>
+                  {preview && <div className="lg:col-span-2">{preview}</div>}
+                </div>
               )}
             </>
           )}

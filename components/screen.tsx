@@ -11,13 +11,14 @@ import { CatatContext, CatatOffContext, CatatTriggerContext, FigureContext, Tota
 import { BOTTOM_NAV } from "./nav-items";
 import { slideClass } from "./nav-logic.ts";
 import { COLUMN, PageHeader } from "./page";
+import { HeaderSpaceContext } from "./space-scope";
 import { Button } from "./ui/button";
 import { Icon } from "./ui/icon";
 import { Skeleton, SkeletonStatus } from "./ui/skeleton";
 
 // Urutan menentukan arah geser (DESIGN.md 8.3); teksnya jadi H1.
 const ROUTES = {
-  app: [...BOTTOM_NAV.map((item) => [item.href, item.label]), ["/lainnya/wallet", "My Wallet"], ["/lainnya/kategori", "Kategori"], ["/lainnya/profil", "Profil"], ["/lainnya/spaces", "My Spaces"], ["/lainnya/analytics", "Analytics"], ["/lainnya/import", "Import"], ["/lainnya/anggota", "Anggota"], ["/lainnya/pengaturan", "Pengaturan"]],
+  app: [...BOTTOM_NAV.map((item) => [item.href, item.label]), ["/lainnya/wallet", "My Wallet"], ["/lainnya/kategori", "Kategori"], ["/lainnya/profil", "Profil"], ["/lainnya/spaces", "My Spaces"], ["/lainnya/analytics", "Analytics"], ["/lainnya/import", "Import"], ["/lainnya/anggota", "Anggota"], ["/lainnya/pengaturan", "Pengaturan"], ["/lainnya/notifikasi", "Notifikasi"]],
   auth: [
     ["/masuk", "Masuk"],
     ["/daftar", "Daftar"],
@@ -37,23 +38,25 @@ const AMOUNT_LABELS: Record<string, string> = {
 };
 
 /** Halaman yang punya susunan desktop lebar (DESIGN.md 13). */
-const WIDE = ["/jadwal", "/lainnya/wallet", "/", "/transaksi", "/goals", "/lainnya/profil", "/lainnya/spaces", "/lainnya/analytics", "/lainnya/import", "/lainnya/anggota", "/lainnya/pengaturan"];
+const WIDE = ["/lainnya/notifikasi", "/jadwal", "/lainnya/wallet", "/", "/transaksi", "/goals", "/lainnya/profil", "/lainnya/spaces", "/lainnya/analytics", "/lainnya/import", "/lainnya/anggota", "/lainnya/pengaturan"];
 
 /** Judul dua warna di desktop. Beranda memakai sapaan. */
 const DESKTOP_TITLES: Record<string, [string, string]> = {
   "/transaksi": ["Daftar", "Transaksi"],
   "/goals": ["Daftar", "Goals"],
   "/jadwal": ["Jadwal", "Nabung"],
+  "/lainnya/wallet": ["Daftar", "My Wallet"],
   "/lainnya/profil": ["Profil", "Akun"],
   "/lainnya/spaces": ["My", "Spaces"],
   "/lainnya/analytics": ["Analytics", "Space"],
   "/lainnya/import": ["Import", "Transaksi"],
   "/lainnya/anggota": ["Anggota", "Space"],
   "/lainnya/pengaturan": ["Pengaturan", "Space"],
+  "/lainnya/notifikasi": ["Pusat", "Notifikasi"],
 };
 
 /** Halaman di bawah Lainnya yang punya tombol kembali. */
-const SUB_PAGES = ["/lainnya/wallet", "/lainnya/kategori", "/lainnya/profil", "/lainnya/spaces", "/lainnya/analytics", "/lainnya/import", "/lainnya/anggota", "/lainnya/pengaturan"];
+const SUB_PAGES = ["/lainnya/notifikasi", "/lainnya/wallet", "/lainnya/kategori", "/lainnya/profil", "/lainnya/spaces", "/lainnya/analytics", "/lainnya/import", "/lainnya/anggota", "/lainnya/pengaturan"];
 
 export type HeaderData = {
   initials: string;
@@ -70,6 +73,8 @@ export type HeaderData = {
   space: Space | null;
   /** Teks angka utama rute yang bukan total saldo. null = gagal dibaca. */
   figures: Record<string, string | null>;
+  /** Id notifikasi yang ada sekarang, untuk angka di lonceng. */
+  notices: string[];
 };
 
 /** `text`: undefined = sedang memuat, null = gagal dibaca. */
@@ -143,6 +148,7 @@ function MenuHeader({ pathname, title, data, total, page, onCatat, catatOff, fad
     <PageHeader
       subtitle={data.date}
       space={data.space}
+      notices={data.notices}
       wide={wide}
       initials={data.initials}
       title={heading}
@@ -258,7 +264,9 @@ export function Screen({ group, header, children }: Props) {
           <FigureContext value={setPageFigure}>
             <CatatContext value={catat}>
               <CatatTriggerContext value={() => setCatat((count) => count + 1)}>
-              <CatatOffContext value={setCatatOff}>{content}</CatatOffContext>
+              <CatatOffContext value={setCatatOff}>
+                <HeaderSpaceContext value={header.space?.id}>{content}</HeaderSpaceContext>
+              </CatatOffContext>
             </CatatTriggerContext>
             </CatatContext>
           </FigureContext>

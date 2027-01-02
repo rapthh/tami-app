@@ -2,10 +2,14 @@ import { Input } from "../ui/input";
 
 type FieldProps = Omit<React.ComponentProps<typeof Input>, "label">;
 
+/** Bentuk field layar akun (acuan: sudut membulat, bukan pil). */
+export const AuthInput = ({ className = "", ...props }: React.ComponentProps<typeof Input>) => (
+  <Input {...props} className={`rounded-tile! lg:h-11! lg:text-sm! ${className}`} />
+);
+
 export const EmailInput = (props: FieldProps) => (
-  <Input
+  <AuthInput
     label="Email"
-    icon="mail"
     type="email"
     autoComplete="email"
     autoCapitalize="none"
@@ -15,10 +19,10 @@ export const EmailInput = (props: FieldProps) => (
   />
 );
 
-export const NewPasswordInput = ({ label = "Password", ...props }: FieldProps & { label?: string }) => (
-  <Input label={label} icon="lock" type="password" autoComplete="new-password" hint="Minimal 8 karakter." {...props} />
+export const NewPasswordInput = ({ label = "Kata Sandi", ...props }: FieldProps & { label?: string }) => (
+  <AuthInput label={label} type="password" autoComplete="new-password" placeholder="Minimal 8 karakter" {...props} />
 );
 
 export const ConfirmPasswordInput = (props: FieldProps) => (
-  <Input label="Konfirmasi password" icon="lock" type="password" autoComplete="new-password" {...props} />
+  <AuthInput label="Konfirmasi Kata Sandi" type="password" autoComplete="new-password" placeholder="Ulangi kata sandi kamu" {...props} />
 );

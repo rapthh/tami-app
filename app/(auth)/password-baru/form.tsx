@@ -4,16 +4,17 @@ import { useEffect, useState } from "react";
 import { AuthFooter } from "@/components/auth/auth-page";
 import { ConfirmPasswordInput, NewPasswordInput } from "@/components/auth/fields";
 import { FormCard } from "@/components/auth/form-card";
+import { LockReset } from "@/components/auth/icons";
 import { useAuthForm } from "@/components/auth/use-auth-form";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
-import { checkConfirmation, checkNewPassword, explainError } from "@/lib/auth-logic";
+import { checkConfirmation, checkNewPassword, explainError, fromRecovery } from "@/lib/auth-logic";
 import { browserAuth } from "@/lib/supabase/browser";
 
-type View = "checking" | "form" | "done" | "expired" | "expired-logged-in";
+type View = "checking" | "form" | "done" | "expired" | "expired-logged-in" | "no-link";
 
 async function checkLink(): Promise<View> {
   const auth = browserAuth();
@@ -22,8 +23,11 @@ async function checkLink(): Promise<View> {
   const { data } = await auth.getSession();
   // `code` masih ada = link diminta dari browser lain. Jangan sampai password akun yang sedang login ikut terganti.
   const failed = error || new URLSearchParams(window.location.search).has("code");
-  if (data.session) return failed ? "expired-logged-in" : "form";
-  return "expired";
+  if (!data.session) return "expired";
+  if (failed) return "expired-logged-in";
+  // Login biasa: ganti password wajib lewat Profil, yang menanyakan password sekarang.
+  const { data: token } = await auth.getClaims();
+  return fromRecovery(token?.claims.amr) ? "form" : "no-link";
 }
 
 export function PasswordBaruForm() {
@@ -65,21 +69,17 @@ export function PasswordBaruForm() {
       <EmptyState
         error
         focusTitle
-        title="Link-nya udah nggak berlaku"
-        description="Minta link baru, lalu buka dari browser yang sama."
+        title={view === "no-link" ? "Buka dari link di email, ya" : "Link-nya udah nggak berlaku"}
+        description={view === "no-link" ? "Masih ingat password sekarang? Ganti lewat Profil. Kalau lupa, minta link baru." : "Minta link baru, lalu buka dari browser yang sama."}
         action={
           <ButtonLink href="/lupa-password" variant="brand">
             Minta link baru
           </ButtonLink>
         }
       />
-      <AuthFooter>
-        {view === "expired" ? (
-          <ButtonLink href="/masuk">Balik ke Masuk</ButtonLink>
-        ) : (
-          <ButtonLink href="/">Ke Beranda</ButtonLink>
-        )}
-      </AuthFooter>
+      {view === "expired" && <AuthFooter href="/masuk" label="Balik ke Masuk" />}
+      {view === "expired-logged-in" && <AuthFooter href="/" label="Ke Beranda" />}
+      {view === "no-link" && <AuthFooter href="/lainnya/profil" label="Ke Profil" />}
     </>
   );
 }
@@ -99,9 +99,9 @@ function NewPasswordForm({ onView }: { onView: (view: View) => void }) {
   );
 
   return (
-    <FormCard {...form} title="Buat password baru" intro="Bikin password baru buat akun kamu.">
+    <FormCard {...form} title="Buat password baru" intro="Bikin kata sandi baru buat akun kamu." icon={<LockReset />}>
       {failure && <FormAlert>{failure.text}</FormAlert>}
-      <NewPasswordInput label="Password baru" {...field("password")} />
+      <NewPasswordInput label="Kata Sandi Baru" {...field("password")} />
       <ConfirmPasswordInput {...field("konfirmasi")} />
       <Button variant="brand" type="submit" fullWidth loading={busy}>
         Simpan password

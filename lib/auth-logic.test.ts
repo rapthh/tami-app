@@ -10,23 +10,25 @@ import {
   checkName,
   checkNewPassword,
   explainError,
+  fromRecovery,
   redirectFor,
   saveName,
   sessionOwner,
   sessionRemoved,
 } from "./auth-logic.ts";
 
-test("belum login: semua halaman selain layar akun dialihkan ke /masuk", () => {
-  for (const path of ["/", "/transaksi", "/jadwal", "/goals", "/lainnya", "/lainnya/profil", "/komponen", "/rute-baru", "/masuk/lain", "/masukan", "//evil.com"]) {
+test("belum login: / ke /mulai, halaman lain yang terkunci ke /masuk", () => {
+  assert.equal(redirectFor("/", false), "/mulai");
+  for (const path of ["/transaksi", "/jadwal", "/goals", "/lainnya", "/lainnya/profil", "/komponen", "/rute-baru", "/masuk/lain", "/masukan", "/mulai/lain", "//evil.com"]) {
     assert.equal(redirectFor(path, false), "/masuk", path);
   }
-  for (const path of ["/masuk", "/daftar", "/lupa-password", "/password-baru"]) {
+  for (const path of ["/masuk", "/daftar", "/mulai", "/lupa-password", "/password-baru"]) {
     assert.equal(redirectFor(path, false), null, path);
   }
 });
 
 test("sudah login: masuk dan daftar dialihkan ke Beranda; lupa dan password baru tetap terbuka", () => {
-  for (const path of ["/masuk", "/daftar"]) assert.equal(redirectFor(path, true), "/", path);
+  for (const path of ["/masuk", "/daftar", "/mulai"]) assert.equal(redirectFor(path, true), "/", path);
   for (const path of ["/", "/transaksi", "/lupa-password", "/password-baru"]) {
     assert.equal(redirectFor(path, true), null, path);
   }
@@ -149,4 +151,12 @@ test("ganti email: password diperiksa dulu; email sama atau password salah tidak
   assert.deepEqual(sent, []);
   assert.equal(await changeEmail(auth(), "a@x.id", "p", "b@x.id", "u"), undefined);
   assert.deepEqual(sent, ["b@x.id"]);
+});
+
+test("password baru tanpa password lama hanya untuk sesi dari link reset", () => {
+  assert.ok(fromRecovery([{ method: "recovery", timestamp: 1 }]));
+  assert.ok(fromRecovery(["recovery"]));
+  for (const amr of [[{ method: "password", timestamp: 1 }], [{ method: "otp" }], [null], [], "recovery", undefined]) assert.equal(fromRecovery(amr), false);
+  assert.equal(explainError({ code: "current_password_mismatch" }).field, "sekarang");
+  assert.match(explainError({ code: "current_password_required" }).text, /Profil/);
 });

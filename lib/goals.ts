@@ -11,11 +11,26 @@ export type Goal = {
   target_date: string;
   created_at: string;
   archived_at: string | null;
-  /** Jumlah kontribusi yang tidak dibatalkan. */
+  /** Tabungan yang disambung (opsional). */
+  savings_id: string | null;
+  /** Jumlah kontribusi yang tidak dibatalkan, ditambah setoran tabungan yang disambung. */
   total: number;
+  /** Bagian total yang berasal dari setoran tabungan. */
+  linked: number;
 };
 
-export type GoalEntry = { id: string; goal_id: string; amount: number; date: string; note: string };
+export type GoalEntry = {
+  id: string;
+  goal_id: string;
+  amount: number;
+  date: string;
+  note: string;
+  /** Kosong di kontribusi lama. */
+  from_account_id: string | null;
+  to_account_id: string | null;
+  /** true = setoran tabungan yang disambung ke goal ini. */
+  deposit?: boolean;
+};
 
 export const checkGoalName = (value: string) => {
   const name = value.trim();
@@ -30,9 +45,15 @@ export const checkStartDate = (date: string) =>
 export const checkTargetDate = (date: string, start: string) =>
   !isDate(date) ? "Pilih tanggal targetnya dulu, ya." : date < start ? "Targetnya nggak boleh sebelum tanggal mulai." : undefined;
 
-/** Saldo yang belum disisihkan ke goal aktif mana pun. Bisa minus kalau uangnya sudah terpakai. */
+/**
+ * Saldo yang belum disisihkan ke goal aktif mana pun. Bisa minus kalau uangnya sudah terpakai.
+ * `totalBalance` sudah dikurangi semua tabungan, jadi bagian goal dari tabungan tidak dikurangi dua kali.
+ */
 export const freeBalance = (totalBalance: number, goals: readonly Goal[]) =>
-  totalBalance - goals.reduce((sum, goal) => (goal.archived_at ? sum : sum + goal.total), 0);
+  totalBalance - goals.reduce((sum, goal) => (goal.archived_at ? sum : sum + goal.total - goal.linked), 0);
+
+/** Bagian goal aktif yang berasal dari setoran tabungan. */
+export const linkedTotal = (goals: readonly Goal[]) => goals.reduce((sum, goal) => (goal.archived_at ? sum : sum + goal.linked), 0);
 
 export const percent = (goal: Pick<Goal, "total" | "target">) => Math.min(100, Math.floor((goal.total / goal.target) * 100));
 
@@ -55,22 +76,25 @@ export function monthlyNeed(goal: Goal, today: string) {
   return { months, amount: Math.ceil(Math.max(0, goal.target - goal.total) / months) };
 }
 
-export type GoalInput = Pick<Goal, "id" | "name" | "target" | "start_date" | "target_date">;
+export type GoalInput = Pick<Goal, "id" | "name" | "target" | "start_date" | "target_date" | "savings_id">;
 
 /** Pemeriksaan di server: isinya bisa apa saja. null = tolak. */
 export function parseGoalInput(input: unknown): GoalInput | null {
-  const { id, name, target, start_date, target_date } = (input ?? {}) as Record<string, unknown>;
+  const { id, name, target, start_date, target_date, savings_id } = (input ?? {}) as Record<string, unknown>;
   if (!isUuid(id) || typeof name !== "string" || checkGoalName(name)) return null;
   if (typeof target !== "number" || !Number.isInteger(target) || checkTarget(target)) return null;
   if (typeof start_date !== "string" || checkStartDate(start_date)) return null;
   if (typeof target_date !== "string" || checkTargetDate(target_date, start_date)) return null;
-  return { id, name: name.trim(), target, start_date, target_date };
+  if (savings_id !== null && !isUuid(savings_id)) return null;
+  return { id, name: name.trim(), target, start_date, target_date, savings_id };
 }
 
-export function parseEntryInput(input: unknown): GoalEntry | null {
-  const { id, goal_id, amount, date, note } = (input ?? {}) as Record<string, unknown>;
-  if (!isUuid(id) || !isUuid(goal_id)) return null;
+export type EntryInput = Pick<GoalEntry, "id" | "goal_id" | "amount" | "date" | "note"> & { from_account_id: string; to_account_id: string };
+
+export function parseEntryInput(input: unknown): EntryInput | null {
+  const { id, goal_id, amount, date, note, from_account_id, to_account_id } = (input ?? {}) as Record<string, unknown>;
+  if (!isUuid(id) || !isUuid(goal_id) || !isUuid(from_account_id) || !isUuid(to_account_id)) return null;
   if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 1 || amount > MAX_BALANCE) return null;
   if (typeof date !== "string" || checkStartDate(date) || typeof note !== "string" || checkNote(note)) return null;
-  return { id, goal_id, amount, date, note: note.trim() };
+  return { id, goal_id, amount, date, note: note.trim(), from_account_id, to_account_id };
 }

@@ -8,7 +8,6 @@ import { CatatContext } from "../header-total";
 import { useFocusNext } from "../list-row";
 import { MenuRow } from "../menu-row";
 import { Card } from "../ui/card";
-import { Icon } from "../ui/icon";
 import { TransactionRow } from "./transaction-row";
 import { TransactionSheet, type Saved } from "./transaction-sheet";
 
@@ -18,12 +17,16 @@ type Props = {
   accounts: Account[];
   categories: Category[];
   lastAccountId: string | null;
+  canEdit: boolean;
+  canArchive: boolean;
+  /** Beranda space baru: hanya sheet Catat, tanpa card kosong. */
+  quiet?: boolean;
 };
 
 type Sheet = { key: number; open: boolean; transaction: Transaction | null; focusAfterArchive: string[] };
 
 /** "Transaksi terbaru" di Beranda (DESIGN.md 11.7), sekaligus pemilik sheet untuk tombol Catat di header. */
-export function RecentTransactions({ transactions, accounts, categories, lastAccountId }: Props) {
+export function RecentTransactions({ transactions, accounts, categories, lastAccountId, canEdit, canArchive, quiet }: Props) {
   const [sheet, setSheet] = useState<Sheet>();
   const [status, setStatus] = useState("");
   const saved = useRef<Saved>(undefined);
@@ -37,7 +40,7 @@ export function RecentTransactions({ transactions, accounts, categories, lastAcc
       key: (current?.key ?? 0) + 1,
       open: true,
       transaction,
-      focusAfterArchive: [...neighbors, "tombol-catat"],
+      focusAfterArchive: [...neighbors, "tombol-catat", "terbaru-semua"],
     }));
   }
   const closeSheet = () => setSheet((current) => current && { ...current, open: false });
@@ -53,15 +56,24 @@ export function RecentTransactions({ transactions, accounts, categories, lastAcc
   return (
     <>
       {transactions.length === 0 ? (
+        quiet ? null : (
         <Card>
           <div className="flex items-center gap-4">
             <MenuRow icon="receipt_long" title="Belum ada transaksi" description="Tekan Catat di atas buat mulai." />
           </div>
         </Card>
+        )
       ) : (
         <Card padding="p-0">
           <div>
-            <ul className="divide-y divide-lavender lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:p-2 lg:**:data-baris:rounded-tile lg:**:data-baris:bg-bg">
+            {/* 1024 ke atas judulnya di dalam card (acuan beranda_desktop); di HP judulnya di atas card. */}
+            <div className="hidden items-center justify-between gap-2 px-4 pt-4 pb-2 lg:flex">
+              <h2 className="font-display text-base font-semibold">Transaksi terbaru</h2>
+              <Link id="terbaru-semua" href="/transaksi" prefetch={true} className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-lavender hover:text-ink">
+                Lihat semua
+              </Link>
+            </div>
+            <ul className="divide-y divide-lavender lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:p-4 lg:pt-0 lg:**:data-baris:rounded-tile lg:**:data-baris:bg-bg">
               {transactions.map((transaction) => (
                 <TransactionRow
                   key={transaction.id}
@@ -73,16 +85,6 @@ export function RecentTransactions({ transactions, accounts, categories, lastAcc
                 />
               ))}
             </ul>
-            <Link
-              href="/transaksi"
-              prefetch={true}
-              className="flex h-12 items-center justify-between rounded-b-card border-t border-lavender px-4 text-sm font-semibold transition-colors duration-(--dur-press) ease-out hover:bg-bg focus-visible:-outline-offset-2 active:bg-lavender"
-            >
-              Lihat semua
-              <span className="flex text-muted">
-                <Icon name="chevron_right" />
-              </span>
-            </Link>
           </div>
         </Card>
       )}
@@ -99,6 +101,8 @@ export function RecentTransactions({ transactions, accounts, categories, lastAcc
           accounts={accounts}
           categories={categories}
           lastAccountId={lastAccountId}
+          canEdit={canEdit}
+          canArchive={canArchive}
           open={sheet.open}
           onClose={closeSheet}
           onSaved={(result) => {

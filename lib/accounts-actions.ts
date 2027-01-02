@@ -8,7 +8,7 @@ import { shortageOf, type Shortage } from "./balance";
 import { serverClient } from "./supabase/server";
 
 /** inactive: akunnya sudah diarsipkan. used: space yang dilepas sudah punya transaksi. Shortage: saldo kurang. */
-export type SaveResult = "ok" | "inactive" | "used" | "failed" | Shortage;
+export type SaveResult = "ok" | "inactive" | "used" | "denied" | "failed" | Shortage;
 
 // Header total ada di layout, jadi yang dibaca ulang seluruh layout.
 const reload = () => revalidatePath("/", "layout");
@@ -22,6 +22,7 @@ export async function saveAccount(input: unknown): Promise<SaveResult> {
     reload();
     return "ok";
   }
+  if (error.message.includes("tidak_boleh")) return "denied";
   const shortage = shortageOf(error);
   if (!shortage && !/akun_diarsipkan|space_dipakai/.test(error.message)) return "failed";
   reload();
@@ -37,6 +38,11 @@ export async function saveAccount(input: unknown): Promise<SaveResult> {
 export async function syncTotal(shown: number | null) {
   const accounts = await getAccounts();
   if (accounts && totalBalance(accounts) !== shown) reload();
+}
+
+/** Baca ulang semuanya: header, halaman yang tampil, dan cache menu lain. */
+export async function refreshAll() {
+  reload();
 }
 
 /** Arsipkan atau pulihkan. Aman diulang: waktu arsip pertama dipertahankan database. */

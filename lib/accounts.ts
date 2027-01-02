@@ -37,10 +37,12 @@ export type Account = {
   created_at: string;
   /** Hanya di halaman My Wallet: jatah tiap space. */
   spaces?: Portion[];
+  /** false = dompet milik anggota lain: cuma bisa dipakai, tidak bisa diubah. */
+  mine?: boolean;
 };
 
 /** Bagian sebuah akun di satu space: saldo awalnya (share) dan saldo sekarang. */
-export type Portion = { space_id: string; share: number; balance: number };
+export type Portion = { space_id: string; share: number; balance: number; archived_at?: string | null };
 
 export const kindOf = (kind: Kind) => KINDS.find((item) => item.value === kind)!;
 

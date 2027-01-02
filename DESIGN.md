@@ -1440,4 +1440,48 @@ Keputusan pemilik: semua setoran **manual** dengan sumber dan tujuan; transfer o
 - Yang ditandai di sebuah akun tidak boleh melebihi saldonya saat menyetor. Tabungan mengurangi Tabungan Bebas di Goals.
 - Status periode berjalan: "Sudah nabung" atau "Belum nabung". Kalender bulan ini menandai hari yang ada setoran.
 - Batalkan setoran (dua tekan) mengarsipkan transfernya juga. Transfer setoran tidak bisa diubah dari Transaksi.
-- Belum ada: goal tersambung ke tabungan, pengingat, anggota per jadwal.
+- Belum ada: pengingat, anggota per jadwal.
+
+### 19.1 Goal dan tabungan (menang atas 15 kalau bertentangan)
+
+- Form goal punya **Sambung ke tabungan (opsional)**. Satu tabungan cuma untuk satu goal aktif.
+- **Tambah kontribusi** dan Alokasi awal selalu pakai sumber dan tujuan. Beda akun = transfer; sama = cuma ditandai. Bawaan tanpa tabungan: akun yang sama.
+- Goal tersambung: tujuan dibatasi akun tabungannya, setorannya tercatat sebagai setoran tabungan (muncul juga di Jadwal), dan terkumpul = setoran tabungan + kontribusi lama goal.
+- Yang ditandai di sebuah akun (tabungan + goal) tidak boleh melebihi saldonya saat menyetor.
+- Ringkasan Goals: Dialokasikan = total terkumpul goal aktif; tabungan yang tidak disambung tampil sebagai "Tabungan lain".
+
+## 20. Jadwal, My Wallet, dan My Spaces di desktop
+
+Menang atas 18 dan 19 kalau bertentangan.
+
+- **Jadwal:** banner pengingat kalau ada jadwal yang belum disetor periode ini; kartu tabungan (kepala gradasi di 1024 ke atas) dengan check-in 5 periode terakhir; kalender bisa ganti bulan dan pilih tanggal, di bawahnya daftar setoran tanggal itu. Tidak ada Jeda, Ingatkan, atau status Gagal.
+- **My Wallet (1024 ke atas):** tombol Tambah akun kanan atas, legend persen, saringan jenis, grid kartu per akun. HP tetap daftar per jenis.
+- **My Spaces (1024 ke atas):** kolom Personal, Shared, Group; kotak putus-putus "Buat space" di Shared dan Group.
+- **Beranda:** judul Transaksi terbaru punya "Lihat semua".
+
+## 21. Anggota, izin, dan pengaturan space
+
+Acuan: `anggota`, `izin_member`, `pengaturan_space`, `gabung_space`. Menang atas 18 kalau bertentangan.
+
+- **Undang:** kode 12 karakter atau tautan `/lainnya/spaces?gabung=KODE`, sekali pakai, 7 hari, hanya owner. Tidak ada undangan email dan anggota tanpa akun.
+- **Gabung:** My Spaces, "Gabung pakai kode": Cek kode (nama space, jenis, pengundang), lalu Gabung.
+- **Izin member:** lihat dan catat selalu boleh. Tambahan: ubah transaksi, arsipkan/pulihkan, tambah dompet sendiri, pengaturan (space, kategori, goals, tabungan). Dompet hanya bisa diubah dan diarsipkan pemiliknya.
+- **Dompet orang lain:** anggota hanya melihat nama, jenis, dan bagian space itu.
+- **Keluar/dikeluarkan:** dua tekan. Riwayat tetap; dompetnya ditutup di space itu, sisa bagiannya pulang ke Personal. Owner harus serah kepemilikan dulu.
+- Belum ada: hapus space, kategori di dalam halaman Pengaturan (masih tautan).
+
+## 22. Sesuaikan saldo, Analytics, Notifikasi
+
+- **Sesuaikan saldo** (detail dompet, hanya pemilik): isi saldo sebenarnya, tanggal, alasan wajib. Selisihnya jadi transaksi bertanda penyesuaian: mengubah saldo, tidak dihitung pemasukan atau pengeluaran, tidak bisa diubah (arsipkan lalu sesuaikan lagi). Saldo awal tetap bisa diubah lewat Edit.
+- **Analytics** (`/lainnya/analytics`): saringan bulan dan akun, donat kategori, masuk vs keluar, tren 6 bulan, progres goals, ringkasan per pencatat untuk space bersama.
+- **Notifikasi** (`/lainnya/notifikasi`, lonceng di header): dihitung dari data space yang dibuka (jadwal belum disetor, goal tercapai/lewat/tinggal 7 hari, catatan dan anggota baru 14 hari terakhir). Tanda dibaca disimpan di perangkat. Belum ada dropdown di lonceng.
+
+## 23. Desain final (menang atas semua bagian sebelumnya kalau bertentangan)
+
+Acuan sekarang `dekstop_final/` dan `maskot/` di folder TAMI 2 (menggantikan `design_dekstop/`).
+
+- Maskot robot SVG menggantikan burung hantu (bagian 7): `components/auth/mascot.tsx`, ukuran sm, md, auth.
+- Landing publik di `/mulai`; yang belum login membuka `/` diarahkan ke sana.
+- Konfirmasi memakai dialog, bukan tombol "Yakin?" (menggantikan 20 dan 21); My Wallet desktop satu kolom per jenis.
+- Lonceng membuka dropdown di 1024 ke atas (menggantikan 22).
+- Transaksi tetap "Arsipkan"; tidak ada Import, anggaran, transfer otomatis, undangan email, anggota tanpa akun, atau hapus space.

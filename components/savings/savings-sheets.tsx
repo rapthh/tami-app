@@ -9,6 +9,7 @@ import { cancelDeposit, saveDeposit, saveSavings, setSavingsArchived } from "@/l
 import { checkAmount, checkDate, dateString, longDate } from "@/lib/transactions";
 import { useAuthForm } from "../auth/use-auth-form";
 import { FormSheet, run } from "../form-sheet";
+import { useSpaceId } from "../space-scope";
 import { Button } from "../ui/button";
 import { FormAlert } from "../ui/form-alert";
 import { Input } from "../ui/input";
@@ -33,6 +34,7 @@ type SavingsProps = Sheet & {
 /** Buat, lihat, ubah, dan arsipkan tabungan berikut jadwalnya (DESIGN.md 19). */
 export function SavingsSheet({ item, deposits, accounts, onDeposit, open, onClose, onClosed, onSaved }: SavingsProps) {
   const formId = useId();
+  const spaceId = useSpaceId();
   const [id] = useState(() => item?.id ?? randomId());
   const [name, setName] = useState(item?.name ?? "");
   const [chosen, setChosen] = useState<string[]>(item?.accountIds ?? []);
@@ -58,7 +60,7 @@ export function SavingsSheet({ item, deposits, accounts, onDeposit, open, onClos
         start_date: start,
         accountIds: chosen,
       };
-      const error = await run(() => saveSavings(item ? "edit" : "add", input), MESSAGES);
+      const error = await run(() => saveSavings(spaceId, input), MESSAGES);
       if (error) return { text: error };
       onSaved(item ? "Tabungan diubah" : "Tabungan dibuat");
     },
@@ -186,21 +188,29 @@ export function SavingsSheet({ item, deposits, accounts, onDeposit, open, onClos
           ))}
         </div>
       </fieldset>
-      <Select
-        label="Jadwal nabung"
-        value={frequency}
-        onChange={(event) => {
-          setFrequency(event.target.value as Frequency | "");
-          setChanged(true);
-        }}
-      >
-        <option value="">Tanpa jadwal</option>
-        {Object.entries(FREQUENCIES).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-semibold">Jadwal nabung</legend>
+        <div className="grid grid-cols-4 gap-1 rounded-full border border-line/40 bg-white p-1">
+          {([["", "Tanpa"], ...Object.entries(FREQUENCIES)] as [Frequency | "", string][]).map(([value, label]) => (
+            <label
+              key={value}
+              className={`relative flex h-11 cursor-pointer items-center justify-center rounded-full text-xs has-focus-visible:outline-2 has-focus-visible:outline-primary ${frequency === value ? "bg-ink font-semibold text-white" : "hover:bg-lavender"}`}
+            >
+              <input
+                type="radio"
+                name="jadwal"
+                className="sr-only"
+                checked={frequency === value}
+                onChange={() => {
+                  setFrequency(value);
+                  setChanged(true);
+                }}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {frequency && (
         <>
           <RupiahInput
@@ -212,6 +222,25 @@ export function SavingsSheet({ item, deposits, accounts, onDeposit, open, onClos
               setChanged(true);
             }}
           />
+          <div role="group" aria-label="Nominal cepat" className="-mt-2 flex flex-wrap gap-2">
+            {[10_000, 20_000, 50_000, 100_000].map((value) => {
+              const text = groupDigits(String(value));
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={amount === text}
+                  onClick={() => {
+                    setAmount(text);
+                    setChanged(true);
+                  }}
+                  className={`h-11 cursor-pointer rounded-full border px-4 text-xs font-semibold ${amount === text ? "border-primary bg-lavender" : "border-transparent bg-lavender/60 hover:bg-lavender"}`}
+                >
+                  {value / 1000}rb
+                </button>
+              );
+            })}
+          </div>
           <Input
             label="Tanggal mulai"
             type="date"
@@ -223,7 +252,44 @@ export function SavingsSheet({ item, deposits, accounts, onDeposit, open, onClos
           />
         </>
       )}
+      <p className="rounded-card border border-line/40 bg-lavender/60 p-4 text-sm">
+        Setorannya selalu kamu catat sendiri. Jadwal cuma buat ngingetin, saldo nggak berubah sampai kamu setor.
+      </p>
     </FormSheet>
+  );
+}
+
+type PairProps = {
+  accounts: Account[];
+  /** Pilihan akun tujuan. */
+  targets: Account[];
+  from: string;
+  to: string;
+  onFrom: (id: string) => void;
+  onTo: (id: string) => void;
+};
+
+/** Sumber dan tujuan setoran, plus keterangan apa yang terjadi. Dipakai juga oleh Goals. */
+export function AccountPair({ accounts, targets, from, to, onFrom, onTo }: PairProps) {
+  const pick = (label: string, value: string, set: (v: string) => void, list: Account[]) => (
+    <Select label={label} value={value} onChange={(event) => set(event.target.value)}>
+      {list.map((account) => (
+        <option key={account.id} value={account.id}>
+          {`${account.name} (${formatRupiah(account.balance)})`}
+        </option>
+      ))}
+    </Select>
+  );
+  return (
+    <>
+      {pick("Dari akun (sumber)", from, onFrom, accounts)}
+      {pick("Ke akun (tujuan)", to, onTo, targets)}
+      <p className="rounded-card bg-blue p-4 text-sm">
+        {from === to
+          ? "Sumber dan tujuan sama: saldo akun tetap, uangnya cuma ditandai sebagai tabungan."
+          : "Uangnya pindah dari sumber ke tujuan. Total saldo tetap sama."}
+      </p>
+    </>
   );
 }
 
@@ -253,23 +319,6 @@ export function DepositSheet({ item, accounts, open, onClose, onClosed, onSaved 
     },
   );
 
-  const pick = (label: string, value: string, set: (v: string) => void, list: Account[]) => (
-    <Select
-      label={label}
-      value={value}
-      onChange={(event) => {
-        set(event.target.value);
-        setChanged(true);
-      }}
-    >
-      {list.map((account) => (
-        <option key={account.id} value={account.id}>
-          {`${account.name} (${formatRupiah(account.balance)})`}
-        </option>
-      ))}
-    </Select>
-  );
-
   return (
     <FormSheet
       open={open}
@@ -288,8 +337,20 @@ export function DepositSheet({ item, accounts, open, onClose, onClosed, onSaved 
         <FormAlert>Akun tujuannya udah nggak aktif. Ubah tabungannya dulu, ya.</FormAlert>
       ) : (
         <>
-          {pick("Dari akun (sumber)", from, setFrom, active)}
-          {pick("Ke akun (tujuan)", to, setTo, targets)}
+          <AccountPair
+            accounts={active}
+            targets={targets}
+            from={from}
+            to={to}
+            onFrom={(value) => {
+              setFrom(value);
+              setChanged(true);
+            }}
+            onTo={(value) => {
+              setTo(value);
+              setChanged(true);
+            }}
+          />
           <RupiahInput
             label="Nominal"
             {...field("nominal")}
@@ -310,11 +371,6 @@ export function DepositSheet({ item, accounts, open, onClose, onClosed, onSaved 
               field("tanggal").onChange(event);
             }}
           />
-          <p className="rounded-card bg-blue p-4 text-sm">
-            {from === to
-              ? "Sumber dan tujuan sama: saldo akun tetap, uangnya cuma ditandai sebagai tabungan."
-              : "Uangnya pindah dari sumber ke tujuan. Total saldo tetap sama."}
-          </p>
         </>
       )}
     </FormSheet>

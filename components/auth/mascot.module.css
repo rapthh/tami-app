@@ -1,0 +1,45 @@
+/* Gerak maskot (porting dari maskot/code.html). Semua hanya jalan kalau pengguna tidak minta gerak dikurangi. */
+.bubble {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+.greet .bubble { opacity: 1; transform: translate(-50%, 0); }
+
+.eyesHappy, .mouthTalk { opacity: 0; }
+.greet .eyesHappy, .greet .mouthTalk { opacity: 1; }
+.greet .eyesNormal, .greet .mouthIdle { opacity: 0; }
+
+.body, .head, .armLeft, .armRight, .coin, .shadow, .eyesNormal, .mouthTalk { transform-box: fill-box; }
+.body, .head { transform-origin: center bottom; }
+.armLeft { transform-origin: 85% 20%; }
+.armRight { transform-origin: 15% 20%; }
+.coin, .shadow, .eyesNormal { transform-origin: center; }
+.mouthTalk { transform-origin: center top; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .body { animation: breathe 2.8s ease-in-out infinite; }
+  .head { animation: bob 2.8s ease-in-out infinite; }
+  .armLeft { animation: armLeft 2.8s ease-in-out infinite; }
+  .armRight { animation: armRight 2.8s ease-in-out infinite; }
+  .coin { animation: float 2.4s ease-in-out infinite; }
+  .shadow { animation: shadow 2.8s ease-in-out infinite; }
+  .eyesNormal { animation: blink 4.2s linear infinite; }
+
+  .greet .body { animation: hop 700ms ease-in-out infinite; }
+  .greet .head { animation: talk 450ms ease-in-out infinite; }
+  .greet .armRight { animation: wave 360ms ease-in-out infinite; }
+  .greet .mouthTalk { animation: mouth 240ms ease-in-out infinite alternate; }
+}
+
+@keyframes breathe { 50% { transform: scale(1.03, 0.97); } }
+@keyframes bob { 50% { transform: translateY(2px) rotate(-1deg); } }
+@keyframes armLeft { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(12deg); } }
+@keyframes armRight { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-12deg); } }
+@keyframes float { 50% { transform: translateY(-4px) rotate(6deg); } }
+@keyframes shadow { 50% { transform: scaleX(1.05); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes hop { 0%, 100% { transform: scale(1.05, 0.95); } 45% { transform: translateY(-10px) scale(0.96, 1.04); } }
+@keyframes wave { 0%, 100% { transform: rotate(-32deg); } 50% { transform: rotate(-68deg); } }
+@keyframes talk { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: translateY(-2.5px) rotate(1.5deg); } }
+@keyframes mouth { from { transform: scale(0.92, 0.45); } to { transform: scale(1, 1.05); } }

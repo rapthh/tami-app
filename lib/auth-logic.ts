@@ -1,17 +1,19 @@
 // Logika murni akun (tanpa DOM dan Supabase) supaya bisa dites dengan `node --test`. Teks dari DESIGN.md bagian 7.
 
-const GUEST_ONLY = ["/masuk", "/daftar"];
+const GUEST_ONLY = ["/masuk", "/daftar", "/mulai"];
 /** Boleh dibuka dengan atau tanpa login. /password-baru memeriksa sesi dari link sendiri. */
 const OPEN = ["/lupa-password", "/password-baru"];
 
 /**
  * Tujuan pengalihan, atau null kalau halaman boleh dibuka. Rute baru otomatis terkunci.
- * Tujuannya hanya dua alamat tetap, tidak pernah dari URL (tidak ada open redirect).
+ * Tujuannya hanya tiga alamat tetap, tidak pernah dari URL (tidak ada open redirect).
  */
-export function redirectFor(pathname: string, loggedIn: boolean): "/" | "/masuk" | null {
+export function redirectFor(pathname: string, loggedIn: boolean): "/" | "/masuk" | "/mulai" | null {
   if (OPEN.includes(pathname)) return null;
   if (GUEST_ONLY.includes(pathname)) return loggedIn ? "/" : null;
-  return loggedIn ? null : "/masuk";
+  if (loggedIn) return null;
+  // Alamat utama menampilkan halaman depan; tautan ke dalam aplikasi langsung ke Masuk.
+  return pathname === "/" ? "/mulai" : "/masuk";
 }
 
 export function checkName(value: string) {
@@ -56,6 +58,10 @@ export function sessionOwner(cookies: string, name: string): string | null {
   }
 }
 
+/** Sesi dibuat dari link reset password? `amr` = cara masuk di access token. */
+export const fromRecovery = (amr: unknown) =>
+  Array.isArray(amr) && amr.some((entry) => entry === "recovery" || entry?.method === "recovery");
+
 /** Sesudah signOut gagal: true hanya kalau sesi di perangkat ini pasti sudah hilang. */
 export const sessionRemoved = ({ data, error }: { data: { session: unknown }; error: unknown }) =>
   !data.session && !error;
@@ -85,6 +91,8 @@ const BY_CODE = new Map<string | undefined, Failure>([
   ["email_address_invalid", { text: EMAIL_FORMAT, field: "email" }],
   ["weak_password", { text: "Password-nya gampang ditebak. Coba yang lain.", field: "password" }],
   ["same_password", { text: "Pakai password yang beda dari sebelumnya.", field: "password" }],
+  ["current_password_required", { text: "Password yang sekarang dibutuhin. Ganti lewat Profil, atau minta link baru." }],
+  ["current_password_mismatch", { text: "Belum cocok. Cek lagi, atau pakai Lupa password.", field: "sekarang" }],
   ["over_request_rate_limit", { text: "Kebanyakan nyoba. Tunggu beberapa menit, lalu coba lagi." }],
   [
     "over_email_send_rate_limit",
